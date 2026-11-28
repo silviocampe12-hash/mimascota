@@ -37,3 +37,5 @@
 .mascota-publica-identidad{display:flex;align-items:center;gap:.8rem;min-width:0}.mascota-publica-avatar{width:80px;height:80px;flex:none;border-radius:50%;object-fit:cover;background:#e8f1eb;display:grid;place-items:center;font-size:1.6rem;color:#27674e}
 .mascota-publica-identidad h1,.mascota-publica-identidad h2{margin:.1rem 0;overflow-wrap:anywhere}
 @media(max-width:360px){.mascota-social-cabecera{padding:.7rem;gap:.65rem}.mascota-social-cabecera>div:first-child,.mascota-social-cabecera .mimo-principal{width:70px;height:70px}.mascota-social-tabs>.mascota-social-boton{font-size:.75rem}.mascota-media-etiqueta{font-size:.55rem}}
+
+.mascota-info-visible{display:flex;flex-wrap:wrap;gap:.35rem .9rem;margin:.55rem 0}.mascota-info-visible p{margin:0;font-size:.85rem;overflow-wrap:anywhere}.mascota-info-visible:empty{display:none}

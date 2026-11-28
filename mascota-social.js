@@ -2,7 +2,7 @@
 import {h} from './seguridad.js?v=15';
 import {sb,resultado} from './supabase.js?v=11';
 import {almacen,cuentaAlmacen} from './almacenamiento.js?v=15';
-import {leerArchivo} from './multimedia.js?v=15';
+import {leerArchivo,validarArchivo} from './multimedia.js?v=15';
 const bucket=()=>sb.storage.from('mimo-publicaciones-v24');
 const rpc=(accion,datos={})=>resultado(sb.rpc('mimo_mascota_social',{accion,datos}));
 const lista=x=>Array.isArray(x)?x:[];
@@ -17,6 +17,42 @@ export function enlaceMascota(propietario,mascota){
 export function nombreMascotaLink(nombre,propietario,mascota){const href=enlaceMascota(propietario,mascota);return href?h('a',{href,class:'mascota-nombre-link'},nombre):h('span',{},nombre);}
 function ruta(o,p,m){if(!propietarioValido(o)||!idValido(p)||!idValido(m))throw Error('Identificador de archivo inválido');return o+'/'+p+'/'+m;}
 export async function subirMediaPublicacion(post,id,blob){await resultado(bucket().upload(ruta(cuentaAlmacen(),post,id),blob,{contentType:blob.type,upsert:false}));return {id,tipo:blob.type};}
+export const idPublicacionGaleria=a=>'gal-'+String(a.id);
+export const esVideoPublicacion=p=>lista(p.media).some(a=>String(a.tipo||'').startsWith('video/'));
+export function postGaleria(m,a){return {id:idPublicacionGaleria(a),mascotaId:m.id,autor:m.nombre,propietario:cuentaAlmacen(),formato:String(a.tipo||'').startsWith('video/')?'Video':'Fotos',texto:String(a.descripcion||'').slice(0,2000),media:[{id:a.id,tipo:a.tipo}],fecha:a.creadoEn,audiencia:'publico',visibilidad:'Comunidad',origen:'galeria',propio:true};}
+const audienciaAnterior=p=>['solo_yo','amigos','publico'].includes(p.audiencia)?p.audiencia:(p.visibilidad==='Comunidad'?'publico':'solo_yo');
+export async function sincronizarPublicacionAnterior(p){
+ const id=p.postId||p.id;
+ if(!idValido(id))throw Error('Identificador anterior inválido');
+ const existentes=await leerPublicacionesNube('mios');
+ const existente=existentes.find(x=>x.postId===id);
+ // Si ya se confirmó una copia, no la sobrescribimos con una versión antigua.
+ if(!existente){
+  const media=[];
+  for(const a of lista(p.media)){
+   if(!idValido(a.id))throw Error('Identificador de archivo anterior inválido');
+   const blob=await leerArchivo(a.id);if(!blob)throw Error('Falta un archivo original. Probá desde el dispositivo donde lo cargaste.');
+   validarArchivo(blob);
+   const path=ruta(cuentaAlmacen(),id,a.id);
+   let anterior;
+   try{anterior=await resultado(bucket().download(path));}catch{}
+   if(anterior){
+    if(anterior.type!==blob.type||anterior.size!==blob.size)throw Error('Existe un archivo diferente en la nube; no se sobrescribió.');
+   }else await subirMediaPublicacion(id,a.id,blob);
+   media.push({id:a.id,tipo:blob.type});
+  }
+  await guardarPublicacionNube({...p,id,media,audiencia:audienciaAnterior(p)});
+ }
+ // Quitamos solo el registro de la lista local después de confirmar el guardado.
+ // Los archivos originales siguen disponibles en IndexedDB.
+ if(!p.origen){
+  const raw=almacen.getItem('mimo_comunidad_v1');
+  if(raw){const d=JSON.parse(raw);if(Array.isArray(d.posts)){const anteriores=d.posts.filter(x=>x.id===id);if(anteriores.length){d.respaldoMigradas=[...lista(d.respaldoMigradas),...anteriores];d.posts=d.posts.filter(x=>x.id!==id);almacen.setItem('mimo_comunidad_v1',JSON.stringify(d));}}}
+ }
+}
+export async function dejarDeCompartirGaleria(a){
+ const id=idPublicacionGaleria(a);await borrarPublicacionNube({id,media:[{id:a.id,tipo:a.tipo}]});
+}
 export async function leerMediaPublicacion(m){if(m.ruta)return resultado(bucket().download(m.ruta));return leerArchivo(m.id);}
 export async function guardarPublicacionNube(p){return rpc('guardar',{id:p.postId||p.id,mascotaId:p.mascotaId,formato:p.formato,texto:p.texto,audiencia:p.audiencia,media:lista(p.media).map(m=>({id:m.id,tipo:m.tipo}))});}
 export async function borrarPublicacionNube(p){
@@ -26,7 +62,7 @@ export async function borrarPublicacionNube(p){
 }
 export async function leerPublicacionesNube(accion='mios',datos={}){
  const items=await rpc(accion,datos);
- return lista(items).map(p=>({...p,postId:p.id,id:p.propio?p.id:'nube:'+p.propietario+':'+p.id,remote:true,autorId:p.propietario+':'+p.mascotaId,mascota:p.autor,visibilidad:p.audiencia==='solo_yo'?'Privada':'Comunidad',media:lista(p.media).map(m=>({...m,ruta:ruta(p.propietario,p.id,m.id)}))}));
+ return lista(items).map(p=>({...p,origen:p.propio&&String(p.id).startsWith('gal-')?'galeria':undefined,postId:p.id,id:p.propio?p.id:'nube:'+p.propietario+':'+p.id,remote:true,autorId:p.propietario+':'+p.mascotaId,mascota:p.autor,visibilidad:p.audiencia==='solo_yo'?'Privada':'Comunidad',media:lista(p.media).map(m=>({...m,ruta:ruta(p.propietario,p.id,m.id)}))}));
 }
 const nota=t=>h('p',{class:'mascota-social-nota'},t);
 const card=(...c)=>h('article',{class:'mascota-social-card'},...c);
@@ -68,46 +104,79 @@ function grilla(items,reels=false){
 }
 function legacy(m){
  let ps=[];try{ps=lista(JSON.parse(almacen.getItem('mimo_comunidad_v1')||'{}').posts).filter(p=>p.mascotaId===m.id);}catch{}
- const gallery=lista(m.galeria).filter(x=>x.compartido===true).map(x=>({id:'gal:'+m.id+':'+x.id,formato:String(x.tipo).startsWith('image/')?'Fotos':'Video',texto:x.descripcion||'',media:[{id:x.id,tipo:x.tipo}],fecha:x.creadoEn,audiencia:'publico',origen:'galeria'}));
- return [...ps,...gallery].map(p=>({...p,autor:m.nombre,propio:true,local:true}));
+ const gallery=lista(m.galeria).filter(x=>x.compartido===true).map(x=>postGaleria(m,x));
+ return [...ps,...gallery].map(p=>({...p,mascotaId:m.id,autor:m.nombre,propietario:cuentaAlmacen(),audiencia:audienciaAnterior(p),propio:true,local:true}));
 }
 function etiqueta(p,propia){
+ if(p.local)return 'Pendiente de sincronizar';
  if(!propia)return '';
- if(p.local)return 'Solo en este dispositivo';
  return p.audiencia==='solo_yo'?'Solo para mí':p.audiencia==='amigos'?'Solo amigos':'Pública';
 }
 function publicacion(p,propia,propietario,m){
  return card(h('div',{class:'mascota-post-cab'},h('strong',{},nombreMascotaLink(p.autor,p.propietario||propietario,p.mascotaId||m.id)),h('span',{},fecha(p.fecha)),etiqueta(p,propia)?h('span',{class:'mascota-social-badge'},etiqueta(p,propia)):null),
  lista(p.media).length?h('div',{class:'mascota-post-medios'},...lista(p.media).map(m=>mediaNode(m,{video:p.formato==='Reel'}))):null,
  p.texto?h('p',{class:'mascota-post-texto'},p.texto):null,
- propia?h('a',{href:'#social',class:'mascota-social-link'},p.local?'Gestionar publicación local':'Gestionar en Comunidad'):null);
+ propia?h('a',{href:p.origen==='galeria'?'./#mascota':'./#social',class:'mascota-social-link'},p.origen==='galeria'?'Gestionar en galería':p.local?'Gestionar publicación local':'Gestionar en Comunidad'):null);
 }
-// propia=true solo para Mis mascotas; la vista pública nunca recibe la galería privada.
+// Solo el dueño ve originales locales o privados; el visitante recibe exclusivamente datos autorizados.
 export function panelSocialMascota(m,{propietario,propia=false,pestana='Publicaciones',navegacion=true}={}){
  const root=h('section',{class:'mascota-social-panel'}), nav=h('div',{class:'mascota-social-tabs',role:'group','aria-label':'Pestañas sociales'}), contenido=h('div',{class:'mascota-social-contenido'},nota('Cargando publicaciones…'));
- let actual=pestana,posts=[],cargado=false,error='';
+ const dueño=propia||propietario===cuentaAlmacen();
+ let original=propia?m:null;
+ if(dueño&&!original){try{original=lista(JSON.parse(almacen.getItem('mimo_mascotas')||'[]')).find(x=>x.id===m.id&&!x.demo)||null;}catch{}}
+ let actual=pestana,posts=[],mios=[],cargado=false,error='',mensaje='',sincronizando=false,mostrar=true,peticion=0;
  const opciones=['Publicaciones','Fotos','Reels'];
+ function pendientes(){
+  const ids=new Set(mios.map(p=>p.postId||p.id));return original?legacy(original).filter(p=>!ids.has(p.id)): [];
+ }
  function pintar(){
   if(navegacion)nav.replaceChildren(...opciones.map(t=>btn(t,()=>{actual=t;pintar();},{'aria-pressed':String(actual===t)})));
-  const local=propia?legacy(m):[];
-  const ids=new Set(posts.map(p=>p.postId||p.id));const visibles=[...posts,...local.filter(p=>!ids.has(p.id))].sort((a,b)=>(Date.parse(b.fecha)||0)-(Date.parse(a.fecha)||0));
-  const fotos=[],reels=[];
-  for(const p of visibles)for(const a of lista(p.media)){
-   const item={media:a,autor:p.autor||m.nombre,texto:p.texto,etiqueta:etiqueta(p,propia)};
-   if(String(a.tipo).startsWith('image/'))fotos.push(item);
-   else if(p.formato==='Reel'&&String(a.tipo).startsWith('video/'))reels.push(item);
+  const local=dueño?pendientes():[];
+  const visibles=[...posts,...local.filter(p=>propia||(mostrar&&p.audiencia!=='solo_yo'))].sort((a,b)=>(Date.parse(b.fecha)||0)-(Date.parse(a.fecha)||0));
+  const fotos=[],reels=[],usados=new Set();
+  function agregar(a,datos={}){
+   const tipo=String(a.tipo||'');
+   // Los adjuntos de una galería copiada conservan su id de archivo: no se cuentan dos veces.
+   const clave=a.src?'src:'+a.src:a.ruta&&!dueño?a.ruta:a.id||a.ruta;
+   if(!clave||usados.has(clave)||(!tipo.startsWith('image/')&&!tipo.startsWith('video/')))return;
+   usados.add(clave);
+   const item={media:a,autor:m.nombre,...datos};
+   if(tipo.startsWith('image/'))fotos.push(item);else reels.push(item);
   }
-  if(propia){const usados=new Set(fotos.map(x=>x.media.ruta||x.media.id));for(const a of lista(m.galeria))if(String(a.tipo).startsWith('image/')&&!usados.has(a.id))fotos.push({media:{id:a.id,tipo:a.tipo},autor:m.nombre,texto:a.descripcion,etiqueta:'Privada'});}
-  else for(const s of lista(m.galeria))if(typeof s==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(s))fotos.push({media:{src:s,tipo:'image/jpeg'},autor:m.nombre});
+  for(const p of visibles)for(const a of lista(p.media)){
+   agregar(a,{autor:p.autor||m.nombre,texto:p.texto,etiqueta:etiqueta(p,propia)||((p.formato==='Video')?'Video':'')});
+  }
+  if(propia&&original)for(const a of lista(original.galeria))agregar({id:a.id,tipo:a.tipo},{texto:a.descripcion,etiqueta:'Privada'});
+  if(!propia)for(const s of lista(m.galeria))if(typeof s==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(s))agregar({src:s,tipo:'image/jpeg'});
   const estad=h('div',{class:'mascota-social-estad'},...[[visibles.length,'Publicaciones'],[fotos.length,'Fotos'],[reels.length,'Reels']].map(([n,t])=>h('div',{},h('strong',{},String(n)),h('span',{},t))));
   const estado=error?nota('No se pudieron cargar las publicaciones en la nube: '+error):!cargado?nota('Consultando publicaciones en la nube…'):null;
+  const recuperacion=dueño&&cargado&&!error&&local.length?h('div',{class:'mascota-social-card'},
+   nota(local.length+' publicación(es) anterior(es) pendientes. Solo vos las ves hasta que se sincronicen.'),
+   btn(sincronizando?'Sincronizando…':'Sincronizar publicaciones anteriores',async()=>{
+    if(sincronizando||!confirm('¿Guardar las publicaciones anteriores en Supabase? Se mantendrá su audiencia original. Las que compartiste en Comunidad podrán verse por otros usuarios autorizados. Los archivos privados no compartidos no se publicarán.'))return;
+    sincronizando=true;mensaje='';pintar();let n=0,fallos=0,ultimo='';
+    for(const p of local){try{await sincronizarPublicacionAnterior(p);n++;}catch(e){fallos++;ultimo=e.message;}}
+    mensaje=n+' sincronizada(s).'+(fallos?' '+fallos+' pendiente(s): '+ultimo:'');
+    sincronizando=false;await cargar();
+   },{disabled:sincronizando})
+  ):null;
   let body;
   if(actual==='Fotos')body=grilla(fotos);
-  else if(actual==='Reels')body=grilla(reels,true);
-  else body=visibles.length?h('div',{class:'mascota-posts'},...visibles.map(p=>publicacion(p,propia,propietario,m))):nota('Todavía no hay publicaciones.');
-  contenido.replaceChildren(estad,estado,propia?h('a',{class:'mascota-social-boton mascota-social-primario',href:'#social'},'＋ Crear publicación'):null,propia&&actual==='Fotos'?nota('Solo vos ves tus archivos privados. Publicar una foto requiere elegir su audiencia.'):null,body);
+  else if(actual==='Reels')body=h('div',{},nota('Videos y reels de esta mascota.'),grilla(reels,true));
+  else body=visibles.length?h('div',{class:'mascota-posts'},...visibles.map(p=>publicacion(p,dueño,propietario,m))):nota('Todavía no hay publicaciones.');
+  contenido.replaceChildren(estad,estado,recuperacion,mensaje?h('p',{role:'status',class:'mascota-social-nota'},mensaje):null,
+   propia?h('a',{class:'mascota-social-boton mascota-social-primario',href:'#social'},'＋ Crear publicación'):null,
+   propia&&actual==='Fotos'?nota('Solo vos ves tus archivos privados. Publicar una foto requiere elegir su audiencia.'):null,body);
  }
- if(navegacion)root.append(nav);root.append(contenido);pintar();
- leerPublicacionesNube(propia?'mios':'perfil',propia?{}:{propietario,mascota:m.id}).then(xs=>{posts=xs.filter(p=>p.mascotaId===m.id);cargado=true;if(root.isConnected)pintar();}).catch(e=>{error=e.message;if(root.isConnected)pintar();});
+ async function cargar(){
+  const v=++peticion;
+  try{
+   const principal=leerPublicacionesNube(propia?'mios':'perfil',propia?{}:{propietario,mascota:m.id});
+   const [xs,propios,pref]=await Promise.all([principal,dueño&&!propia?leerPublicacionesNube('mios'):principal,dueño&&!propia?resultado(sb.rpc('mimo_preferencias_publicaciones',{accion:'leer'})):Promise.resolve({mostrar:true})]);
+   if(v!==peticion)return;posts=xs.filter(p=>p.mascotaId===m.id);mios=propios.filter(p=>p.mascotaId===m.id);mostrar=pref?.mostrar!==false;cargado=true;error='';
+   if(root.isConnected)pintar();
+  }catch(e){if(v===peticion){error=e.message;if(root.isConnected)pintar();}}
+ }
+ if(navegacion)root.append(nav);root.append(contenido);pintar();cargar();
  return root;
 }

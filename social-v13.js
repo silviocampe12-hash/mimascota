@@ -4,7 +4,7 @@ import {almacen,fijarCuenta} from './almacenamiento.js?v=15';
 import {prepararNube} from './nube.js?v=15';
 import {sincronizarFotoPublica} from './social-publico.js?v=16';
 import {datosMascotaPublica} from './perfiles-v17.js?v=17';
-import {nombreMascotaLink,panelSocialMascota,limpiarMediosSociales} from './mascota-social.js?v=24';
+import {nombreMascotaLink,panelSocialMascota,limpiarMediosSociales} from './mascota-social.js?v=25';
 const privacidadRpc=(accion,datos={})=>resultado(sb.rpc('mimo_v16',{accion,datos}));
 const root=document.getElementById('root'),status=document.getElementById('status'),logout=document.getElementById('salir');
 const rpc=(accion,datos={})=>resultado(sb.rpc('mimo_v13',{accion,datos}));
@@ -164,8 +164,8 @@ async function verFichaMascota(g){
         h('div',{class:'mascota-publica-identidad'},jpeg(m.foto)?h('img',{class:'mascota-publica-avatar',src:m.foto,alt:'Foto de '+m.nombre}):h('span',{class:'mascota-publica-avatar','aria-hidden':'true'},'🐾'),
           h('div',{},h('h1',{},m.nombre),note([m.especie,m.raza,m.edad].filter(Boolean).join(' · ')))),
         m.descripcion?h('p',{},m.descripcion):null,m.responsable?note('Responsable: '+m.responsable):null),
-        usuario!==user.id?h('div',{},note('Acciones sobre el responsable de la mascota'),profileActions({id:usuario,nombre:m.responsable,privado:m.privado,seguido:m.seguido})):h('a',{href:'./#mascota',class:'action'},'Mis mascotas'),
-        h('details',{},h('summary',{},'Información de la mascota'),...[['Raza',m.raza],['Sexo',m.sexo],['Tamaño',m.tamano],['Color',m.color]].filter(x=>x[1]).map(([t,v])=>h('p',{},h('strong',{},t+': '),v))),
+        usuario!==user.id?h('div',{},note('Acciones sobre el responsable de la mascota'),profileActions({id:usuario,nombre:m.responsable,privado:m.privado,seguido:m.seguido})):null,
+        h('div',{class:'mascota-info-visible'},...[['Sexo',m.sexo],['Tamaño',m.tamano],['Color',m.color]].filter(x=>x[1]).map(([t,v])=>h('p',{},h('strong',{},t+': '),v))),
         note(usuario===user.id?'Vista de tu perfil social: cada visitante solo ve la audiencia autorizada.':'Vista pública: no se muestran salud, ubicación privada ni documentación.')),
       panelSocialMascota(m,{propietario:usuario,propia:false})
     );
