@@ -3,7 +3,8 @@ import {h} from './seguridad.js?v=15';
 import {almacen,fijarCuenta} from './almacenamiento.js?v=15';
 import {prepararNube} from './nube.js?v=15';
 import {sincronizarFotoPublica} from './social-publico.js?v=16';
-import {datosMascotaPublica,fichaMascotaAmpliada} from './perfiles-v17.js?v=17';
+import {datosMascotaPublica} from './perfiles-v17.js?v=17';
+import {nombreMascotaLink,panelSocialMascota,limpiarMediosSociales} from './mascota-social.js?v=24';
 const privacidadRpc=(accion,datos={})=>resultado(sb.rpc('mimo_v16',{accion,datos}));
 const root=document.getElementById('root'),status=document.getElementById('status'),logout=document.getElementById('salir');
 const rpc=(accion,datos={})=>resultado(sb.rpc('mimo_v13',{accion,datos}));
@@ -23,12 +24,12 @@ const form=(t,fn,...children)=>h('form',{onsubmit:async e=>{e.preventDefault();c
 const date=x=>new Date(x).toLocaleString('es-AR',{dateStyle:'medium',timeStyle:'short'});
 const relative=x=>{let s=Math.max(0,Math.floor((Date.now()-Date.parse(x))/1000));if(s<60)return 'hace instantes';if(s<3600)return `hace ${Math.floor(s/60)} min`;if(s<86400)return `hace ${Math.floor(s/3600)} h`;return `hace ${Math.floor(s/86400)} d`;};
 const presence=x=>!x?'':Date.now()-Date.parse(x)<90000?'En línea (mensajes)':'Última actividad '+relative(x);
-function stop(){generation++;clearInterval(poll);poll=null;map?.remove();map=null;chatSig='';}
-function go(t){if(!tabs.includes(t))return;tab=t;active=null;const u=new URL(location.href);u.searchParams.set('vista',t);history.replaceState(null,'',u);window.dispatchEvent(new Event('mimo-navegacion'));render();}
+function stop(){limpiarMediosSociales();generation++;clearInterval(poll);poll=null;map?.remove();map=null;chatSig='';}
+function go(t){if(!tabs.includes(t))return;tab=t;active=null;const u=new URL(location.href);u.searchParams.set('vista',t);if(t==='buscar'){u.searchParams.delete('usuario');u.searchParams.delete('mascota');}history.replaceState(null,'',u);window.dispatchEvent(new Event('mimo-navegacion'));render();}
 for(const b of document.querySelectorAll('[data-tab]'))b.addEventListener('click',()=>go(b.dataset.tab));
 window.addEventListener('popstate',()=>{
   const next=new URLSearchParams(location.search).get('vista');
-  if(tabs.includes(next)){tab=next;render().catch(e=>notice(e.message,true));}
+  if(tabs.includes(next)){tab=next;if(next==='buscar'){const q=new URLSearchParams(location.search);searchQuery=(q.get('q')||'').trim().slice(0,80);searchFilter=['todos','mascotas','personas'].includes(q.get('filtro'))?q.get('filtro'):'todos';}render().catch(e=>notice(e.message,true));}
 });
 logout.addEventListener('click',async()=>{stop();await sb.auth.signOut({scope:'local'});location.replace('./');});
 async function boot(){if(!sb)throw Error('No se pudo cargar Supabase.');const {session}=await resultado(sb.auth.getSession());if(!session){root.replaceChildren(card(h('h1',{},'Ingresá a Mimo'),note('Necesitás iniciar sesión con tu cuenta.'),h('a',{href:'./',class:'action'},'Iniciar sesión')));notice();return;}const x=await resultado(sb.auth.getUser());user=x.user;if(!user)throw Error('Sesión no válida');fijarCuenta(user.id);await prepararNube({importar:false});await sincronizarFotoPublica().catch(e=>console.warn('Miniatura pública no sincronizada',e));logout.hidden=false;const r=await resultado(sb.from('permisos').select('rol').eq('usuario_id',user.id).maybeSingle());admin=['administrador','superadministrador'].includes(r?.rol);const enlaceAdmin=document.getElementById('nav-admin');if(enlaceAdmin)enlaceAdmin.hidden=!admin;profile=await rpc('mi_perfil');sb.auth.onAuthStateChange((event,s)=>{if(event==='SIGNED_OUT'||(s?.user?.id&&s.user.id!==user.id)){stop();location.replace('./');}});await render();}
@@ -39,7 +40,7 @@ async function render(){stop();const g=generation;notice();document.querySelecto
  if(tab==='buscar'){await searchProfiles(g);return;}
  if(tab==='mascota'){await verFichaMascota(g);return;}
  await messages(g);}
-function privacy(){const first=!profile?.id;root.replaceChildren(card(h('h1',{},first?'Activá tu perfil social':'Privacidad y perfil social'),note('El nombre que elijas aparecerá ante otros usuarios. No se publica tu correo, domicilio ni datos privados del perfil personal.'),form('Guardar configuración',async d=>{await rpc('guardar_perfil',{nombre:d.get('nombre'),modo:d.get('modo'),leidos:d.has('leidos'),presencia:d.has('presencia')});profile=await rpc('mi_perfil');notice('Configuración guardada');if(first){if(tab==='privacidad')tab='privacidad';const u=new URL(location.href);u.searchParams.set('vista',tab);history.replaceState(null,'',u);window.dispatchEvent(new Event('mimo-navegacion'));await render();}},field('nombre','Nombre visible',profile?.nombre||'',{required:true,maxlength:80}),select('modo','Quién puede enviarte mensajes',[['todos','Todos · mensajes directos'],['seguidos','Personas que sigo · otros en Solicitudes'],['nadie','Nadie']],profile?.modo||'seguidos'),check('leidos','Mostrar confirmaciones de lectura (recíprocas)',profile?.leidos??true),check('presencia','Mostrar en línea y última actividad (recíproco)',profile?.presencia??false),note('Las solicitudes no muestran confirmaciones. Una conversación aceptada permanece directa hasta que la bloquees o selecciones Nadie. El estado en línea refleja únicamente actividad en Mensajes.'))),card(h('h2',{},'Seguidores y bloqueos'),note('Las relaciones de esta sección se guardan en Supabase. Los seguidores del prototipo local de Comunidad no se importan.'),button('Buscar personas y mascotas',()=>go('buscar'))));}
+function privacy(){const first=!profile?.id;root.replaceChildren(card(h('h1',{},'Configuración y perfil'),h('div',{},h('h2',{},'Mi perfil personal'),note('Editá tus datos personales, foto, ubicación y roles.'),h('a',{class:'action',href:'./#persona'},'Mi perfil')),h('h2',{},first?'Activá tu perfil social':'Privacidad social'),note('El nombre que elijas aparecerá ante otros usuarios. No se publica tu correo, domicilio ni datos privados del perfil personal.'),form('Guardar configuración',async d=>{await rpc('guardar_perfil',{nombre:d.get('nombre'),modo:d.get('modo'),leidos:d.has('leidos'),presencia:d.has('presencia')});profile=await rpc('mi_perfil');notice('Configuración guardada');if(first){if(tab==='privacidad')tab='privacidad';const u=new URL(location.href);u.searchParams.set('vista',tab);history.replaceState(null,'',u);window.dispatchEvent(new Event('mimo-navegacion'));await render();}},field('nombre','Nombre visible',profile?.nombre||'',{required:true,maxlength:80}),select('modo','Quién puede enviarte mensajes',[['todos','Todos · mensajes directos'],['seguidos','Personas que sigo · otros en Solicitudes'],['nadie','Nadie']],profile?.modo||'seguidos'),check('leidos','Mostrar confirmaciones de lectura (recíprocas)',profile?.leidos??true),check('presencia','Mostrar en línea y última actividad (recíproco)',profile?.presencia??false),note('Las solicitudes no muestran confirmaciones. Una conversación aceptada permanece directa hasta que la bloquees o selecciones Nadie. El estado en línea refleja únicamente actividad en Mensajes.'))),card(h('h2',{},'Seguidores y bloqueos'),note('Las relaciones de esta sección se guardan en Supabase. Los seguidores del prototipo local de Comunidad no se importan.'),button('Buscar personas y mascotas',()=>go('buscar'))));}
 
 // Búsqueda pública: nombres de personas y mascotas proyectados desde su perfil real.
 let searchQuery=(new URLSearchParams(location.search).get('q')||'').trim().slice(0,80);
@@ -70,7 +71,7 @@ async function privacyExtras(g){
       button('Rechazar',async()=>{await privacidadRpc('rechazar',{persona:p.id});await render();})
     )):note('No tenés solicitudes pendientes.')
   ),card(h('h2',{},'Privacidad de mis publicaciones'),
-    note('Estas opciones se aplican de forma general; el candado de cada publicación permite elegir su audiencia. El feed todavía es un prototipo local, no una publicación compartida entre cuentas.'),
+    note('Estas opciones se aplican a Comunidad y al perfil público de tus mascotas. El candado de cada publicación permite elegir su audiencia. Las publicaciones antiguas y las reacciones locales no se importan automáticamente.'),
     form('Guardar preferencias',async d=>{
       await preferenciasRpc('guardar',{mostrar:d.has('mostrar'),comentarios:d.has('comentarios')});
       notice('Preferencias guardadas.');
@@ -130,7 +131,7 @@ function abrirFichaMascota(p,pet){
 function profileCard(p,pet=null){
   if(pet){
     return card(row(h('span',{class:'search-avatar','aria-hidden':'true'},'🐾'),
-      h('div',{},h('span',{class:'pill'},'Mascota'),h('h2',{},pet.nombre),
+      h('div',{},h('span',{class:'pill'},'Mascota'),h('h2',{},nombreMascotaLink(pet.nombre,p.id,pet.id)),
         note([pet.especie,pet.raza].filter(Boolean).join(' · ')))),
       button('Ver perfil',()=>abrirFichaMascota(p,pet),'primary')
     );
@@ -157,52 +158,45 @@ async function verFichaMascota(g){
     if(g!==generation)return;
     if(!m){root.replaceChildren(h('h1',{},'Mascota no disponible'),
       button('Volver a la búsqueda',()=>go('buscar')));return;}
-    root.replaceChildren(h('h1',{},'Perfil de mascota'),
-      button('‹ Volver a la búsqueda',()=>go('buscar')),
-      card(row(h('span',{class:'search-avatar','aria-hidden':'true'},'🐾'),
-        h('div',{},h('h2',{},m.nombre),note(m.especie))),
-        m.raza?h('p',{},h('strong',{},'Raza: '),m.raza):null,
-        m.sexo?h('p',{},h('strong',{},'Sexo: '),m.sexo):null,
-        m.tamano?h('p',{},h('strong',{},'Tamaño: '),m.tamano):null,
-        m.color?h('p',{},h('strong',{},'Color y características: '),m.color):null,
-        fichaMascotaAmpliada(m),
-        usuario!==user.id?h('div',{},note('Acciones sobre el responsable de la mascota'),profileActions({id:usuario,nombre:m.responsable,privado:m.privado,seguido:m.seguido})):null,
-        note('Ficha pública de la mascota. Los datos de salud, ubicación privada y documentos no se muestran.')
-      )
+    const jpeg=x=>typeof x==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(x);
+    root.replaceChildren(button('‹ Volver a la búsqueda',()=>go('buscar')),
+      card(h('div',{class:'mascota-publica-cabecera'},jpeg(m.portada)?h('img',{class:'mascota-publica-portada',src:m.portada,alt:'Portada'}):null,
+        h('div',{class:'mascota-publica-identidad'},jpeg(m.foto)?h('img',{class:'mascota-publica-avatar',src:m.foto,alt:'Foto de '+m.nombre}):h('span',{class:'mascota-publica-avatar','aria-hidden':'true'},'🐾'),
+          h('div',{},h('h1',{},m.nombre),note([m.especie,m.raza,m.edad].filter(Boolean).join(' · ')))),
+        m.descripcion?h('p',{},m.descripcion):null,m.responsable?note('Responsable: '+m.responsable):null),
+        usuario!==user.id?h('div',{},note('Acciones sobre el responsable de la mascota'),profileActions({id:usuario,nombre:m.responsable,privado:m.privado,seguido:m.seguido})):h('a',{href:'./#mascota',class:'action'},'Mis mascotas'),
+        h('details',{},h('summary',{},'Información de la mascota'),...[['Raza',m.raza],['Sexo',m.sexo],['Tamaño',m.tamano],['Color',m.color]].filter(x=>x[1]).map(([t,v])=>h('p',{},h('strong',{},t+': '),v))),
+        note(usuario===user.id?'Vista de tu perfil social: cada visitante solo ve la audiencia autorizada.':'Vista pública: no se muestran salud, ubicación privada ni documentación.')),
+      panelSocialMascota(m,{propietario:usuario,propia:false})
     );
   }catch(e){if(g===generation)root.replaceChildren(h('h1',{},'Perfil de mascota'),
     button('Volver a la búsqueda',()=>go('buscar')),
     note('No se pudo abrir la ficha: '+e.message));}
 }
 async function searchProfiles(g){
-  const results=h('div',{class:'grid',id:'search-results'});
-  const qField=field('q','Nombre de persona o mascota',searchQuery,{
-    type:'search',maxlength:80,placeholder:'Ej. Mora o María'
-  });
-  const filter=row(...[['todos','Todos'],['mascotas','Mascotas'],['personas','Personas']]
-    .map(([k,t])=>button(t,()=>{searchFilter=k;const u=new URL(location.href);u.searchParams.set('filtro',k);
-      history.replaceState(null,'',u);return render();},searchFilter===k?'primary':'')));
-  root.replaceChildren(
-    h('h1',{},'Buscar personas y mascotas'),
-    note('Los perfiles públicos aparecen automáticamente. Los perfiles privados solo muestran su foto y nombre hasta que acepten el seguimiento.'),
-    card(form('Buscar',async d=>{searchQuery=String(d.get('q')||'').trim().slice(0,80);const u=new URL(location.href);if(searchQuery)u.searchParams.set('q',searchQuery);else u.searchParams.delete('q');history.replaceState(null,'',u);await render();},qField),
-      button('Mostrar todos',async()=>{searchQuery='';searchFilter='todos';const u=new URL(location.href);u.searchParams.delete('q');u.searchParams.set('filtro','todos');history.replaceState(null,'',u);await render();}),filter),
-    results
-  );
-  try{
+  const results=h('div',{class:'grid',id:'search-results','aria-live':'polite'});
+  const qField=field('q','Nombre de persona o mascota',searchQuery,{type:'search',maxlength:80,placeholder:'Ej. Mora o María',autocomplete:'off'});
+  const input=qField.querySelector('input');let timer=null,peticion=0;
+  function guardarBusqueda(){const u=new URL(location.href);if(searchQuery)u.searchParams.set('q',searchQuery);else u.searchParams.delete('q');u.searchParams.set('filtro',searchFilter);u.searchParams.delete('usuario');u.searchParams.delete('mascota');history.replaceState(null,'',u);}
+  async function buscar(){
+    clearTimeout(timer);if(g!==generation||!results.isConnected)return;const v=++peticion;searchQuery=input.value.trim().slice(0,80);guardarBusqueda();results.replaceChildren();
+    if(!searchQuery)return;
     results.replaceChildren(note('Buscando perfiles…'));
-    const people=await buscarMascotas(searchQuery);
-    if(g!==generation)return;
-    const q=normalizeName(searchQuery),cards=[];
-    for(const p of people){
-      if(searchFilter!=='mascotas'&&(p.coincide_persona||!q))cards.push(profileCard(p));
-      if(searchFilter!=='personas'&&(!p.privado||p.seguido||p.id===user.id)){
-        for(const pet of p.mascotas)
-          if(!q||normalizeName(pet.nombre).includes(q))cards.push(profileCard(p,pet));
+    try{
+      const termino=searchQuery,people=await buscarMascotas(termino);
+      if(g!==generation||v!==peticion||termino!==input.value.trim())return;
+      const q=normalizeName(termino),cards=[];
+      for(const p of people){
+        if(searchFilter!=='mascotas'&&p.coincide_persona)cards.push(profileCard(p));
+        if(searchFilter!=='personas'&&(!p.privado||p.seguido||p.id===user.id))for(const pet of (p.mascotas||[]))if(normalizeName(pet.nombre).includes(q))cards.push(profileCard(p,pet));
       }
-    }
-    results.replaceChildren(...(cards.length?cards:[note('No encontramos perfiles con ese nombre.')]));
-  }catch(e){if(g===generation)results.replaceChildren(note('No se pudo buscar: '+e.message));}
+      results.replaceChildren(...(cards.length?cards:[note('No encontramos perfiles con ese nombre.')]));
+    }catch(e){if(g===generation&&v===peticion)results.replaceChildren(note('No se pudo buscar: '+e.message));}
+  }
+  const filter=row(...[['todos','Todos'],['mascotas','Mascotas'],['personas','Personas']].map(([k,t])=>button(t,async()=>{searchFilter=k;for(const b of filter.querySelectorAll('button'))b.classList.toggle('primary',b.textContent===t);await buscar();},searchFilter===k?'primary':'')));
+  input.addEventListener('input',()=>{if(g!==generation)return;clearTimeout(timer);peticion++;searchQuery=input.value.trim().slice(0,80);guardarBusqueda();results.replaceChildren();if(searchQuery)timer=setTimeout(buscar,300);});
+  root.replaceChildren(h('h1',{},'Buscar personas y mascotas'),card(form('Buscar',async()=>buscar(),qField),filter),results);
+  if(searchQuery)await buscar();
 }
 
 const cats=['Adopción','Castración','Vacunación','Encuentro','Solidario','Educación','Otro'];

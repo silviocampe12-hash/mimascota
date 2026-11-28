@@ -1,18 +1,20 @@
 // Mimo · router, estado y vistas
 import { h, limpiar, numero, leer, guardar } from './seguridad.js?v=15'
 import { VETS, PRODUCTOS } from './datos.js'
-import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=15'
+import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=24'
 import { crearVistaGuardias } from './guardias.js?v=15'
 import { crearAyuda } from './ayuda.js?v=15'
 import { crearBiblioteca } from './biblioteca.js?v=15'
-import { crearComunidad } from './comunidad.js?v=18'
+import { crearComunidad } from './comunidad.js?v=24'
 
-import { crearPersona, mascotasReales } from './usuario.js?v=16'
-import { accesoRuta, crearAdmin } from './admin.js?v=23'
-import { esAdmin, verificar, salir } from './sesion.js?v=23'
-import { crearEspeciales } from './perfiles-especiales.js?v=23'
+import { crearPersona, mascotasReales } from './usuario.js?v=24'
+import { accesoRuta, crearAdmin } from './admin.js?v=24'
+import { esAdmin, verificar, salir } from './sesion.js?v=24'
+import { crearEspeciales } from './perfiles-especiales.js?v=24'
 
 import { misTurnosVista } from './turnos.js?v=23'
+
+import { limpiarMediosSociales } from './mascota-social.js?v=24'
 
 /* ───────── Estado ───────── */
 const estado = {
@@ -93,6 +95,7 @@ const iniciarMapa = () => {
 /* ───────── Router ───────── */
 function render() {
   limpiarMedios()
+  limpiarMediosSociales()
   ayuda.limpiar()
   comunidad.limpiar()
   persona.limpiar()

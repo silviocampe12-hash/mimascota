@@ -3,6 +3,7 @@ import { avatar, COLORES, crearMascota,cargarMascotas,guardarMascotas,obtenerMas
 import { validarArchivo,guardarArchivoNube as guardarArchivo,leerArchivoNube as leerArchivo,borrarArchivoNube as borrarArchivo } from './multimedia.js?v=15';
 import { editorMascotaPublica } from './perfiles-v17.js?v=17';
 import { cuentaAlmacen } from './almacenamiento.js?v=15';
+import { nombreMascotaLink,panelSocialMascota } from './mascota-social.js?v=24';
 const H = h, boton = (texto,fn,clase='btn') => H('button',{type:'button',class:clase,onclick:async e=>{const b=e.currentTarget;b.disabled=true;try{await fn(e);}catch(error){aviso(error);}finally{b.disabled=false;}}},texto);
 const card = (...hijos) => H('article',{class:'tarjeta'},...hijos);
 const fila = (...hijos) => H('div',{class:'fila'},...hijos);
@@ -72,12 +73,12 @@ function edad(m) {
   return `${Math.max(0,Number(hoy.slice(0,4))-Number(n.slice(0,4))-(hoy.slice(5)<n.slice(5)?1:0))} años`;
 }
 export function crearVistaMascotas(render) {
-  let mascotas=[], fallo=null, seleccion=null, tab='Perfil', categoria='vacunas', editId=null, nuevo=false, editarPerfil=false;
+  let mascotas=[], fallo=null, seleccion=null, tab='Publicaciones', categoria='vacunas', editId=null, nuevo=false, editarPerfil=false;
   try { mascotas=cargarMascotas(); seleccion=obtenerMascotaSeleccionadaId(); } catch(e) { fallo=e; }
   const actual=()=>mascotas.find(m=>m.id===seleccion);
   async function persistir(next) { await guardarMascotas(next); mascotas=next; }
   async function cambiar(id,fn) { if(!mascotas.some(m=>m.id===id)) throw Error('El perfil ya no existe.'); await persistir(mascotas.map(m=>m.id===id?fn(m):m)); }
-  function elegir(id) { guardarMascotaSeleccionadaId(id); seleccion=id; tab='Perfil'; editId=null; nuevo=false; editarPerfil=false; render(); }
+  function elegir(id) { guardarMascotaSeleccionadaId(id); seleccion=id; tab='Publicaciones'; editId=null; nuevo=false; editarPerfil=false; render(); }
   function actualizar(m,datos) { return cambiar(m.id,x=>({...x,...datos})); }
   function ficha(m) {
     if(editarPerfil) return card(H('h2',{},'Editar perfil'),formulario(perfilCampos,m,async d=>{
@@ -123,12 +124,20 @@ export function crearVistaMascotas(render) {
     if(fallo) return card(H('h1',{},'Mis mascotas'),H('p',{},'No se pudo abrir el almacenamiento. No se sobrescribieron tus datos.'),vacio(fallo.message));
     const m=actual();
     if(nuevo) return H('section',{class:'mimo-pila'},H('h1',{},'Agregar mascota'),card(formulario(perfilCampos,{especie:'perro'},async d=>{if(!d.nombre.trim()||!d.especie.trim())throw Error('Completá nombre y especie.');if(d.nacimiento&&d.nacimiento>fechaLocal())throw Error('La fecha de nacimiento no puede ser futura.');const pet=crearMascota(d);await persistir([...mascotas,pet]);elegir(pet.id);})),boton('Cancelar',()=>{nuevo=false;render();},'chip'));
-    if(!m) return H('section',{class:'mimo-pila'},H('h1',{},'Mis mascotas'),vacio('Tus mascotas se guardan de forma privada en Supabase.'),H('div',{class:'grilla'},mascotas.map(p=>card(retrato(p),H('h2',{},p.nombre),H('p',{},`${p.especie} · ${edad(p)}${p.demo?' · Ejemplo':''}`),boton('Abrir perfil',()=>elegir(p.id))))),boton('Agregar mascota',()=>{nuevo=true;render();}));
-    const tabs={Perfil:ficha,Salud:salud,Agenda:agenda,Actividad:actividad,Galería:galeria};
-    return H('section',{class:'mimo-pila'},fila(boton('Todas mis mascotas',()=>elegir(null),'chip'),boton('Agregar mascota',()=>{nuevo=true;render();},'chip')),H('div',{class:'hero'},retrato(m),H('div',{},H('h1',{},m.nombre),H('p',{},`${m.especie} · ${edad(m)}${m.demo?' · Ejemplo ficticio':''}`))),fila(Object.keys(tabs).map(t=>H('button',{type:'button',class:'chip','aria-pressed':String(tab===t),onclick:()=>{tab=t;editId=null;editarPerfil=false;render();}},t))),tabs[tab](m),tab==='Perfil'&&!editarPerfil&&!m.demo?editorMascotaPublica(m,cuentaAlmacen()):null,boton('Eliminar perfil',async()=>{if(!confirm(`¿Eliminar a ${m.nombre} y todos sus registros guardados?`))return;try{await persistir(eliminarMascota(mascotas,m.id));elegir(null);const ids=[...m.galeria.map(a=>a.id),...Object.values(m.salud).flat().map(r=>r.archivoId).filter(Boolean)];await Promise.all(ids.map(borrarArchivo));}catch(e){aviso(e);}},'chip'));
+    if(!m) return H('section',{class:'mimo-pila'},H('h1',{},'Mis mascotas'),vacio('Tus mascotas se guardan de forma privada en Supabase.'),H('div',{class:'grilla'},mascotas.map(p=>card(retrato(p),H('h2',{},p.demo?p.nombre:nombreMascotaLink(p.nombre,cuentaAlmacen(),p.id)),H('p',{},`${p.especie} · ${edad(p)}${p.demo?' · Ejemplo':''}`),boton('Abrir perfil',()=>elegir(p.id))))),boton('Agregar mascota',()=>{nuevo=true;render();}));
+    const sociales=['Publicaciones','Fotos','Reels'], privadas={Datos:ficha,Salud:salud,Agenda:agenda,Actividad:actividad,'Galería privada':galeria};
+    const cambiarTab=t=>{tab=t;editId=null;editarPerfil=false;render();};
+    const social=sociales.includes(tab);
+    return H('section',{class:'mimo-pila'},fila(boton('Todas mis mascotas',()=>elegir(null),'chip'),boton('Agregar mascota',()=>{nuevo=true;render();},'chip')),
+      H('div',{class:'mascota-social-cabecera'},retrato(m),H('div',{},H('h1',{},m.demo?m.nombre:nombreMascotaLink(m.nombre,cuentaAlmacen(),m.id)),H('p',{},[m.especie,edad(m),m.demo?'Ejemplo ficticio':''].filter(Boolean).join(' · ')),m.sobreMi?H('p',{},m.sobreMi):null,!m.demo?vacio('Tocá el nombre para abrir su perfil público.'):null)),
+      H('div',{class:'mascota-social-tabs',role:'group','aria-label':'Perfil social de la mascota'},...sociales.map(t=>H('button',{type:'button',class:'mascota-social-boton','aria-pressed':String(tab===t),onclick:()=>cambiarTab(t)},t))),
+      H('div',{class:'mascota-privadas',role:'group','aria-label':'Datos privados y cuidados'},...Object.keys(privadas).map(t=>H('button',{type:'button',class:'chip','aria-pressed':String(tab===t),onclick:()=>cambiarTab(t)},t))),
+      social?panelSocialMascota(m,{propietario:cuentaAlmacen(),propia:true,pestana:tab,navegacion:false}):privadas[tab](m),
+      tab==='Datos'&&!editarPerfil&&!m.demo?editorMascotaPublica(m,cuentaAlmacen()):null,
+      tab==='Datos'?boton('Eliminar perfil',async()=>{if(!confirm(`¿Eliminar a ${m.nombre} y todos sus registros guardados?`))return;try{await persistir(eliminarMascota(mascotas,m.id));elegir(null);const ids=[...m.galeria.map(a=>a.id),...Object.values(m.salud).flat().map(r=>r.archivoId).filter(Boolean)];await Promise.all(ids.map(borrarArchivo));}catch(e){aviso(e);}},'chip'):null);
   }
   function publicaciones() {
-    return mascotas.flatMap(m=>m.galeria.filter(a=>a.compartido===true).map(a=>card(fila(retrato(m,true),H('h3',{},m.nombre)),medio(a.id,a.tipo),H('p',{},a.descripcion||''),vacio('Publicación de demostración local'),boton('Dejar de compartir',async()=>{await actualizar(m,{galeria:m.galeria.map(x=>x.id===a.id?{...x,compartido:false}:x)});render();},'chip'))));
+    return mascotas.flatMap(m=>m.galeria.filter(a=>a.compartido===true).map(a=>card(fila(retrato(m,true),H('h3',{},m.demo?m.nombre:nombreMascotaLink(m.nombre,cuentaAlmacen(),m.id))),medio(a.id,a.tipo),H('p',{},a.descripcion||''),vacio('Publicación de demostración local'),boton('Dejar de compartir',async()=>{await actualizar(m,{galeria:m.galeria.map(x=>x.id===a.id?{...x,compartido:false}:x)});render();},'chip'))));
   }
   return {vista,publicaciones,colores:()=>({c1:actual()?.c1||'#5B3DF5',c2:actual()?.c2||'#FFC9B5'})};
 }
