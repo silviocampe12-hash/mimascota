@@ -86,3 +86,14 @@ body.mimo-menu-activo>header.mimo-legacy-header{display:none}
  2.272727%{opacity:1;transform:none}
  27.272727%,100%{opacity:0;transform:none}
 }
+
+/* Buscar y Perfil en la fila superior, publicidad inmediatamente debajo en móviles. */
+@media(max-width:560px){
+ body.mimo-menu-activo{padding-top:7.35rem}
+ .mimo-nav .mimo-top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:3.5rem 3rem;gap:.1rem .4rem;align-content:center}
+ .mimo-nav .mimo-banner{display:contents}
+ .mimo-nav .mimo-brand{grid-column:1;grid-row:1;align-self:center}
+ .mimo-nav .mimo-actions{grid-column:2;grid-row:1;align-self:center;justify-self:end}
+ .mimo-nav .mimo-publicidad{grid-column:1/-1;grid-row:2}
+ .mimo-nav .mimo-search-panel{top:4.15rem}
+}

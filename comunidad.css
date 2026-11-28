@@ -63,3 +63,10 @@
 .social-audiencia{display:grid;gap:.55rem;padding:.85rem;border-radius:.85rem;border:1px solid #d4cce9;background:#f8f6ff;font-size:.92rem}
 .social-audiencia .social-fila{gap:.45rem}
 .social-audiencia select{width:100%;min-width:0;border:1px solid #c9c1e4;border-radius:.7rem;background:white;color:inherit;padding:.65rem;font:inherit}
+
+.social-cabecera .social-mimos-titulo,.social-mimos-titulo{font-family:Georgia,'Times New Roman',serif;font-size:clamp(2.65rem,9vw,4rem);font-weight:700;letter-spacing:-.055em;line-height:1.2;color:#27674e}
+.social-mimos-o{position:relative;display:inline-block}
+.social-mimos-huella{position:absolute;left:50%;top:.06em;transform:translateX(-50%);width:.49em;height:.25em;display:flex;align-items:center;justify-content:space-between;gap:.035em}
+.social-mimos-huella i{display:block;width:.13em;height:.16em;border-radius:50%;background:currentColor;transform:rotate(-18deg)}
+.social-mimos-huella i:nth-child(2){transform:translateY(-.07em)}
+.social-mimos-huella i:nth-child(3){transform:rotate(18deg)}

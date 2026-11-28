@@ -1,0 +1,55 @@
+// La misma foto pública encuadrada se utiliza en Mis mascotas y en la ficha pública.
+import {h} from './seguridad.js?v=15';
+import {rpcPerfiles} from './perfiles-v17.js?v=28';
+const valido=s=>typeof s==='string'&&s.length<=180000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(s);
+const SIZE=320;
+export function encuadre(w,h,zoom=1,x=0,y=0){
+ if(!(w>0&&h>0))throw Error('Foto inválida');
+ const escala=SIZE/Math.min(w,h)*Math.max(1,Math.min(3,zoom));
+ const ancho=w*escala,alto=h*escala;
+ return {ancho,alto,x:(SIZE-ancho)/2+(ancho-SIZE)/2*Math.max(-1,Math.min(1,x)),y:(SIZE-alto)/2+(alto-SIZE)/2*Math.max(-1,Math.min(1,y))};
+}
+export function retratoPublicoPropio(m,fallback){
+ const box=h('div',{class:'mascota-foto-circulo'},fallback);
+ if(!m.demo)rpcPerfiles('mi_mascota',{mascota:m.id}).then(d=>{if(box.isConnected&&valido(d.foto))box.replaceChildren(h('img',{src:d.foto,alt:'Foto de '+m.nombre}));}).catch(()=>{});
+ return box;
+}
+export function abrirEncuadrador(m,alGuardar){
+ const dialog=h('dialog',{class:'mascota-media-dialog mascota-recorte-dialog','aria-label':'Cambiar foto de perfil'});
+ const archivo=h('input',{type:'file',accept:'image/jpeg,image/png,image/webp,image/avif,image/gif'});
+ const canvas=h('canvas',{width:SIZE,height:SIZE,'aria-label':'Vista previa circular de la foto'});
+ const estado=h('p',{class:'mascota-social-nota',role:'status','aria-live':'polite'},'Elegí una imagen para ajustar el encuadre.');
+ const rango=(label,min,max,step,value)=>{const input=h('input',{type:'range',min,max,step,value,disabled:true,'aria-label':label});return {input,node:h('label',{},label,input)};};
+ const z=rango('Zoom',1,3,.01,1),x=rango('Posición horizontal',-1,1,.01,0),y=rango('Posición vertical',-1,1,.01,0);
+ let imagen=null,cargando=false,guardando=false,revision=0;
+ const guardar=h('button',{type:'button',class:'mascota-social-boton mascota-social-primario',disabled:true},'Guardar foto de perfil');
+ const cerrar=h('button',{type:'button',class:'mascota-social-boton',onclick:()=>{if(!guardando)dialog.close();}},'Cancelar');
+ function pintar(){
+  if(!imagen)return;
+  const r=encuadre(imagen.width,imagen.height,Number(z.input.value),Number(x.input.value),Number(y.input.value)),ctx=canvas.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,SIZE,SIZE);ctx.drawImage(imagen,r.x,r.y,r.ancho,r.alto);
+ }
+ function habilitar(si){for(const r of [z,x,y])r.input.disabled=!si;guardar.disabled=!si;}
+ for(const r of [z,x,y])r.input.addEventListener('input',pintar);
+ let arrastre=null;
+ canvas.addEventListener('pointerdown',e=>{if(!imagen||guardando)return;arrastre={x:e.clientX,y:e.clientY,px:Number(x.input.value),py:Number(y.input.value)};canvas.setPointerCapture(e.pointerId);});
+ canvas.addEventListener('pointermove',e=>{if(!arrastre||!imagen)return;const r=encuadre(imagen.width,imagen.height,Number(z.input.value)),k=SIZE/canvas.getBoundingClientRect().width;x.input.value=String(Math.max(-1,Math.min(1,arrastre.px+(e.clientX-arrastre.x)*k*2/Math.max(1,r.ancho-SIZE))));y.input.value=String(Math.max(-1,Math.min(1,arrastre.py+(e.clientY-arrastre.y)*k*2/Math.max(1,r.alto-SIZE))));pintar();});
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,()=>{arrastre=null;});
+ archivo.addEventListener('change',async()=>{
+  const v=++revision;habilitar(false);cargando=true;if(imagen){imagen.close();imagen=null;}
+  try{const f=archivo.files[0];if(!f||!['image/jpeg','image/png','image/webp','image/avif','image/gif'].includes(f.type)||f.size>12*1024*1024)throw Error('Elegí una imagen JPG, PNG, WebP, AVIF o GIF de hasta 12 MB.');
+   const b=await createImageBitmap(f);if(v!==revision||!dialog.isConnected){b.close();return;}imagen=b;z.input.value='1';x.input.value='0';y.input.value='0';pintar();habilitar(true);estado.textContent='Arrastrá la foto o ajustá los controles hasta que quede como querés.';
+  }catch(e){if(v===revision)estado.textContent=e.message;}finally{if(v===revision)cargando=false;}
+ });
+ guardar.addEventListener('click',async()=>{
+  if(!imagen||cargando||guardando)return;
+  guardando=true;habilitar(false);cerrar.disabled=true;archivo.disabled=true;estado.textContent='Guardando…';
+  try{pintar();let foto='';for(const q of [.92,.8,.65,.45,.3]){foto=canvas.toDataURL('image/jpeg',q);if(valido(foto))break;}if(!valido(foto))throw Error('No se pudo comprimir la imagen.');
+   await rpcPerfiles('foto_mascota',{mascota:m.id,foto});guardando=false;dialog.close();alGuardar();
+  }catch(e){estado.textContent=e.message;guardando=false;habilitar(true);cerrar.disabled=false;archivo.disabled=false;}
+ });
+ dialog.addEventListener('cancel',e=>{if(guardando)e.preventDefault();});
+ dialog.addEventListener('close',()=>{revision++;if(imagen)imagen.close();dialog.remove();},{once:true});
+ dialog.append(h('h2',{},'Cambiar foto de perfil'),h('p',{class:'mascota-social-nota'},'La foto se verá así en el círculo del perfil. Se mostrará también en el perfil público según tu privacidad; no se creará una publicación.'),archivo,h('div',{class:'mascota-recorte-preview'},canvas),z.node,x.node,y.node,estado,h('div',{class:'fila'},cerrar,guardar));
+ document.body.append(dialog);dialog.showModal();
+}

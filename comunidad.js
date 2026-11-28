@@ -1,6 +1,6 @@
 import { almacen,cuentaAlmacen } from './almacenamiento.js?v=15';
 import { obtenerMascotaSeleccionadaId } from './mascotas.js?v=15';
-import { nombreMascotaLink,fuentePublicaciones,subirMediaPublicacion,leerMediaPublicacion,guardarPublicacionNube,borrarPublicacionNube,esVideoPublicacion } from './mascota-social.js?v=26';
+import { nombreMascotaLink,fuentePublicaciones,subirMediaPublicacion,leerMediaPublicacion,guardarPublicacionNube,borrarPublicacionNube,esVideoPublicacion } from './mascota-social.js?v=28';
 // Comunidad y perfiles consumen la misma fuente de publicaciones; las interacciones conservan su almacenamiento local.
 import { h } from './seguridad.js?v=15';
 import { POSTS } from './datos.js';
@@ -196,7 +196,7 @@ export function crearComunidad(render){
   }
   function vista(){
     try{estado=cargarComunidad();fallo='';}catch(e){fallo=e.message;}
-    if(fallo)return card(h('h1',{},'Comunidad'),nota('No se pudieron leer tus datos: '+fallo));
+    if(fallo)return card(h('h1',{class:'social-mimos-titulo','aria-label':'mimos'},'mim',h('span',{class:'social-mimos-o'},'o',h('span',{class:'social-mimos-huella','aria-hidden':'true'},h('i',{}),h('i',{}),h('i',{}))),'s'),nota('No se pudieron leer tus datos: '+fallo));
     const ctx=fuentes();
     const area=h('div',{class:'social-feed'},nota('Consultando publicaciones…'));
     fuentePublicaciones({feed:true}).then(r=>{
@@ -207,7 +207,7 @@ export function crearComunidad(render){
       area.replaceChildren(...(filtradas.length?filtradas.map(p=>publicacion(p,ctx)):[card(nota('No hay publicaciones para mostrar con estos filtros.'))]));
       if(r.error)area.prepend(nota('No se completó la recuperación automática: '+r.error));
     }).catch(e=>{if(area.isConnected)area.replaceChildren(nota('No se pudo consultar: '+e.message));});
-    return h('section',{class:'social-feed'},h('header',{class:'social-cabecera'},h('h1',{},'Comunidad'),nota('Compartí el día a día de tus mascotas. Las publicaciones se vinculan automáticamente a sus perfiles; las reacciones y comentarios todavía son locales.'),buscarPersonas()),editor(ctx),h('nav',{class:'social-tabs','aria-label':'Filtros de Comunidad'},filtros.map(t=>btn(t,()=>{filtro=t;comentando=null;render();},{'aria-pressed':String(t===filtro)}))),h('div',{class:'social-busqueda'},h('form',{onsubmit:e=>{e.preventDefault();q=texto(new FormData(e.currentTarget).get('q'),100);render();}},h('input',{type:'search',name:'q',value:q,placeholder:'Buscar publicaciones','aria-label':'Buscar publicaciones'}),h('button',{class:'btn',type:'submit'},'Buscar'))),estado.ocultos.length?btn('Restaurar publicaciones ocultas',intentar(()=>{cambiar('ocultos',[]);render();})):null,area);
+    return h('section',{class:'social-feed'},h('header',{class:'social-cabecera'},h('h1',{class:'social-mimos-titulo','aria-label':'mimos'},'mim',h('span',{class:'social-mimos-o'},'o',h('span',{class:'social-mimos-huella','aria-hidden':'true'},h('i',{}),h('i',{}),h('i',{}))),'s'),nota('Compartí el día a día de tus mascotas. Las publicaciones se vinculan automáticamente a sus perfiles; las reacciones y comentarios todavía son locales.'),buscarPersonas()),editor(ctx),h('nav',{class:'social-tabs','aria-label':'Filtros de Comunidad'},filtros.map(t=>btn(t,()=>{filtro=t;comentando=null;render();},{'aria-pressed':String(t===filtro)}))),h('div',{class:'social-busqueda'},h('form',{onsubmit:e=>{e.preventDefault();q=texto(new FormData(e.currentTarget).get('q'),100);render();}},h('input',{type:'search',name:'q',value:q,placeholder:'Buscar publicaciones','aria-label':'Buscar publicaciones'}),h('button',{class:'btn',type:'submit'},'Buscar'))),estado.ocultos.length?btn('Restaurar publicaciones ocultas',intentar(()=>{cambiar('ocultos',[]);render();})):null,area);
   }
   return {vista,limpiar};
 }

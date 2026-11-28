@@ -226,7 +226,7 @@ export function panelSocialMascota(m,{propietario,propia=false,pestana='Publicac
   const estad=h('div',{class:'mascota-social-estad'},...[[estados.length,'Publicaciones'],[fotos.length,'Fotos'],[reels.length,'Reels']].map(([n,t])=>h('div',{},h('strong',{},cargado?String(n):'—'),h('span',{},t))));
   const estado=error?nota('No se completó la recuperación automática: '+error):!cargado?nota('Consultando publicaciones…'):pendientes?nota('Hay contenido anterior pendiente de recuperar desde el dispositivo original.'):null;
   const body=actual==='Fotos'?grilla(fotos):actual==='Reels'?grilla(reels,true):estados.length?h('div',{class:'mascota-posts'},...estados.map(p=>publicacion(p,propia,propietario,m))):nota('Todavía no hay estados escritos.');
-  contenido.replaceChildren(estad,estado,propia?h('a',{class:'mascota-social-boton mascota-social-primario',href:'#social'},'＋ Crear publicación'):null,cargado?body:null);
+  contenido.replaceChildren(...[estad,estado,propia?h('a',{class:'mascota-social-boton mascota-social-primario',href:'#social'},'＋ Crear publicación'):null,cargado?body:null].filter(x=>x!=null));
  }
  async function cargar(){
   if(ocupado)return;ocupado=true;const v=++peticion;
