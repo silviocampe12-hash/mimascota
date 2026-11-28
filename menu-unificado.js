@@ -21,7 +21,19 @@
     currentUrl.searchParams.get('filtro') : 'todos';
 
   nav.innerHTML = `
-    <div class="mimo-top"><div class="mimo-actions">
+    <div class="mimo-top"><div class="mimo-banner">
+      <span class="mimo-brand">Mimos</span>
+      <div class="mimo-publicidad" role="region" aria-label="Publicidades ficticias de demostración">
+        <div class="mimo-anuncio mimo-anuncio-uno">
+          <span class="mimo-anuncio-logo mimo-logo-construccion"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 16 18 5l13 11M9 14v16h18V14M15 30V20h6v10M24 9V5h5v9"/><path d="m12 13 12 10m0-10L12 23" class="mimo-logo-detalle"/></svg></span>
+          <span class="mimo-anuncio-copy"><span class="mimo-anuncio-nombre"><strong>Constructora X</strong><small>Demo</small></span><span class="mimo-anuncio-eslogan">Construimos futuro.</span></span>
+        </div>
+        <div class="mimo-anuncio mimo-anuncio-dos">
+          <span class="mimo-anuncio-logo mimo-logo-huella"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 30C7 31 6 22 12 20c3-1 3-5 6-5s3 4 6 5c6 2 5 11-6 10Z"/><ellipse cx="8" cy="13" rx="3" ry="4"/><ellipse cx="16" cy="8" rx="3" ry="4"/><ellipse cx="25" cy="10" rx="3" ry="4"/><ellipse cx="30" cy="18" rx="2.5" ry="3.5"/></svg></span>
+          <span class="mimo-anuncio-copy"><span class="mimo-anuncio-nombre"><strong>Huella Verde</strong><small>Demo</small></span><span class="mimo-anuncio-eslogan">Cuidamos cada huella.</span></span>
+        </div>
+      </div>
+    </div><div class="mimo-actions">
       <div class="mimo-search-anchor">
         <button type="button" class="mimo-search-toggle" data-search-toggle aria-label="Abrir búsqueda" aria-controls="mimo-busqueda-global" aria-expanded="false">
           ${svg('search')}<span>Buscar</span>
@@ -72,7 +84,6 @@
       <a href="./invitaciones.html">Perfiles institucionales</a>
     </section>
     <div class="mimo-bottom">
-      <a class="mimo-brand" href="${route('mascota')}" aria-label="Mimos: mis mascotas">Mimos</a>
       <a class="mimo-bottom-destino" data-nav="comunidad" href="${route('social')}" aria-label="Ir a Comunidad">${svg('community')}<span>Comunidad</span></a>
       <button type="button" data-menu="explorar" aria-controls="menu-explorar" aria-expanded="false">${svg('explore')}<span>Explorar</span></button>
       <button type="button" data-menu="ayudar" aria-controls="menu-ayudar" aria-expanded="false">${svg('help')}<span>Ayudar</span></button>
