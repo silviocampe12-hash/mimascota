@@ -4,7 +4,7 @@ import {almacen,fijarCuenta} from './almacenamiento.js?v=15';
 import {prepararNube} from './nube.js?v=15';
 import {sincronizarFotoPublica} from './social-publico.js?v=16';
 import {datosMascotaPublica} from './perfiles-v17.js?v=17';
-import {nombreMascotaLink,panelSocialMascota,limpiarMediosSociales} from './mascota-social.js?v=25';
+import {nombreMascotaLink,panelSocialMascota,limpiarMediosSociales} from './mascota-social.js?v=26';
 const privacidadRpc=(accion,datos={})=>resultado(sb.rpc('mimo_v16',{accion,datos}));
 const root=document.getElementById('root'),status=document.getElementById('status'),logout=document.getElementById('salir');
 const rpc=(accion,datos={})=>resultado(sb.rpc('mimo_v13',{accion,datos}));
@@ -150,17 +150,15 @@ function profileCard(p,pet=null){
 async function verFichaMascota(g){
   const args=new URLSearchParams(location.search);
   const usuario=args.get('usuario'),mascota=args.get('mascota');
-  root.replaceChildren(h('h1',{},'Perfil de mascota'),button('‹ Volver a la búsqueda',()=>go('buscar')),
+  root.replaceChildren(h('h1',{},'Perfil de mascota'),
     note('Cargando ficha pública…'));
   if(!usuario||!mascota){root.append(note('Mascota no disponible.'));return;}
   try{
     const m=await datosMascotaPublica(usuario,mascota);
     if(g!==generation)return;
-    if(!m){root.replaceChildren(h('h1',{},'Mascota no disponible'),
-      button('Volver a la búsqueda',()=>go('buscar')));return;}
+    if(!m){root.replaceChildren(h('h1',{},'Mascota no disponible'));return;}
     const jpeg=x=>typeof x==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(x);
-    root.replaceChildren(button('‹ Volver a la búsqueda',()=>go('buscar')),
-      card(h('div',{class:'mascota-publica-cabecera'},jpeg(m.portada)?h('img',{class:'mascota-publica-portada',src:m.portada,alt:'Portada'}):null,
+    root.replaceChildren(card(h('div',{class:'mascota-publica-cabecera'},jpeg(m.portada)?h('img',{class:'mascota-publica-portada',src:m.portada,alt:'Portada'}):null,
         h('div',{class:'mascota-publica-identidad'},jpeg(m.foto)?h('img',{class:'mascota-publica-avatar',src:m.foto,alt:'Foto de '+m.nombre}):h('span',{class:'mascota-publica-avatar','aria-hidden':'true'},'🐾'),
           h('div',{},h('h1',{},m.nombre),note([m.especie,m.raza,m.edad].filter(Boolean).join(' · ')))),
         m.descripcion?h('p',{},m.descripcion):null,m.responsable?note('Responsable: '+m.responsable):null),
@@ -170,7 +168,6 @@ async function verFichaMascota(g){
       panelSocialMascota(m,{propietario:usuario,propia:false})
     );
   }catch(e){if(g===generation)root.replaceChildren(h('h1',{},'Perfil de mascota'),
-    button('Volver a la búsqueda',()=>go('buscar')),
     note('No se pudo abrir la ficha: '+e.message));}
 }
 async function searchProfiles(g){
