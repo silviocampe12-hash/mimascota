@@ -4,7 +4,7 @@ import { validarArchivo,guardarArchivoNube as guardarArchivo,leerArchivoNube as 
 import { editorMascotaPublica } from './perfiles-v17.js?v=29';
 import { retratoPublicoPropio,abrirEncuadrador } from './foto-mascota.js?v=29';
 import { cuentaAlmacen } from './almacenamiento.js?v=15';
-import { nombreMascotaLink,panelSocialMascota,contadoresSeguimiento,postGaleria,sincronizarPublicacionAnterior,dejarDeCompartirGaleria } from './mascota-social.js?v=30';
+import { nombreMascotaLink,panelSocialMascota,contadoresSeguimiento,postGaleria,sincronizarPublicacionAnterior,dejarDeCompartirGaleria } from './mascota-social.js?v=32';
 const H = h, boton = (texto,fn,clase='btn') => H('button',{type:'button',class:clase,onclick:async e=>{const b=e.currentTarget;b.disabled=true;try{await fn(e);}catch(error){aviso(error);}finally{b.disabled=false;}}},texto);
 const card = (...hijos) => H('article',{class:'tarjeta'},...hijos);
 const fila = (...hijos) => H('div',{class:'fila'},...hijos);
