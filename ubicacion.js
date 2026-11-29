@@ -30,3 +30,24 @@ export function capturarUbicacion(geo=globalThis.navigator?.geolocation){
   },e=>reject(Error(({1:'Permiso de ubicación denegado. Habilitalo en el navegador.',2:'No se pudo determinar la ubicación. Probá desde el celular.',3:'No se obtuvo ubicación a tiempo. Volvé a intentarlo.'})[e.code]||'No se pudo obtener la ubicación.')),{enableHighAccuracy:true,maximumAge:0,timeout:20000});
  });
 }
+
+// Centro de ciudad, nunca la ubicación GPS ni el domicilio privado.
+// Geocodificación por nombre, país y región; caché por localidad.
+const centrosPendientes=new Map();
+export async function centroCiudad(u){
+ const zona=ubicacionPublica(u);if(!zona)return null;
+ const key='mimo_centro_ciudad_v1:'+zona.claveCiudad;
+ const valido=c=>Array.isArray(c)&&c.length===2&&c.every(Number.isFinite)&&Math.abs(c[0])<=90&&Math.abs(c[1])<=180;
+ try{const c=JSON.parse(localStorage.getItem(key));if(valido(c))return c;}catch{}
+ if(centrosPendientes.has(key))return centrosPendientes.get(key);
+ const consultar=async()=>{
+  const url=new URL('https://geocoding-api.open-meteo.com/v1/search');
+  url.search=new URLSearchParams({name:zona.ciudad+', '+zona.provincia,countryCode:zona.pais,count:'30',language:'es',format:'json'});
+  const r=await fetch(url,{signal:AbortSignal.timeout(10000),referrerPolicy:'no-referrer'});if(!r.ok)throw Error('No se pudo consultar la ciudad');
+  const data=await r.json();const lista=(data.results||[]).filter(x=>x.country_code===zona.pais&&clave(x.name)===clave(zona.ciudad)&&String(x.feature_code||'').startsWith('P')&&valido([x.latitude,x.longitude]));
+  const exactos=lista.filter(x=>clave(x.admin1)===clave(zona.provincia));const candidato=exactos[0]||lista[0];
+  if(!candidato)return null;
+  const c=[candidato.latitude,candidato.longitude];try{localStorage.setItem(key,JSON.stringify(c));}catch{}return c;
+ };
+ const p=consultar().finally(()=>centrosPendientes.delete(key));centrosPendientes.set(key,p);return p;
+}
