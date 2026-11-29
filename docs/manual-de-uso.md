@@ -83,3 +83,7 @@ Ayudar → Adopción y ayuda / Perdidos y encontrados permite explorar el protot
 - Si se detecta un problema de privacidad, dejá de compartir, cerrá sesión en equipos compartidos y avisá al responsable del piloto por el canal que el equipo confirme. No hay todavía un centro formal de soporte ni eliminación integral de cuenta desde la interfaz.
 
 Los datos y tiempos de este manual describen v28, no una promesa de funcionamiento ininterrumpido. Consultá la [revisión técnica](seguridad-v28.md).
+
+## Actualización v29 — interfaz de prueba
+
+Mensajes se encuentra arriba junto a Perfil. La búsqueda de perfiles se abre desde la barra de Comunidad; los filtros de resultados se conservan. Abajo quedan Comunidad, Explorar, Ayudar y Guardia. Para publicar, pulsá el cuadrado con +, escribí o usá cámara/galería y confirmá. La audiencia de nuevas publicaciones se configura en Configuración y perfil → Privacidad de mis publicaciones; se conserva por cuenta en este navegador, empieza en Solo para mí y no modifica publicaciones anteriores. El menú junto al nombre de la mascota abre sus cuidados privados; las tres pestañas sociales incluyen sus contadores. Se retiró el editor de galería pública opcional, sin borrar datos anteriores. Perfil → Paleta de prueba permite elegir una de nueve identidades cromáticas; se conserva localmente. El diseño visual está pendiente de revisión en dispositivos reales.

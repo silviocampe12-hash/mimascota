@@ -58,3 +58,7 @@ Abrir `http://localhost:8000/`. **Advertencia:** una copia sin reconfigurar sigu
 Cambios acotados a la tarea, revisión de permisos del servidor antes de modificar funcionalidades, commits descriptivos, pruebas con datos ficticios, verificación de la rama y despliegue. No copiar contraseñas, tokens, claves secretas, datos personales ni exportaciones reales a GitHub. No alterar `main` ni Supabase de producción por defecto.
 
 No se identificó un archivo LICENSE en la raíz. La licencia y titularidad del código, marca y recursos deberán definirse expresamente; que el código sea consultable no equivale a una autorización general de reutilización.
+
+### Actualización visual v29
+
+Navegación simplificada, editor de publicaciones plegable, audiencia predeterminada local por cuenta, pestañas sociales con contadores y selector temporal de nueve paletas en Perfil. No modifica el esquema de datos. Los documentos de seguridad v28 conservan su alcance histórico.

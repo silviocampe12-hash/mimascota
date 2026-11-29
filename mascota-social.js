@@ -218,15 +218,13 @@ function publicacion(p,propia,propietario,m){
 export function panelSocialMascota(m,{propietario,propia=false,pestana='Publicaciones',navegacion=true}={}){
  const root=h('section',{class:'mascota-social-panel'}),nav=h('div',{class:'mascota-social-tabs',role:'group','aria-label':'Pestañas sociales'}),contenido=h('div',{class:'mascota-social-contenido'},nota('Cargando publicaciones…'));
  let actual=pestana,posts=[],cargado=false,error='',pendientes=0,peticion=0,ocupado=false;
- const opciones=['Publicaciones','Fotos','Reels'];
  function pintar(){
-  if(navegacion)nav.replaceChildren(...opciones.map(t=>btn(t,()=>{actual=t;pintar();},{'aria-pressed':String(actual===t)})));
   const {estados,fotos,reels}=separarPublicaciones(posts);
   for(const item of [...fotos,...reels])item.etiqueta=etiqueta(item.post,propia);
-  const estad=h('div',{class:'mascota-social-estad'},...[[estados.length,'Publicaciones'],[fotos.length,'Fotos'],[reels.length,'Reels']].map(([n,t])=>h('div',{},h('strong',{},cargado?String(n):'—'),h('span',{},t))));
+  nav.replaceChildren(...[[estados.length,'Publicaciones'],[fotos.length,'Fotos'],[reels.length,'Reels']].map(([n,t])=>h('button',{type:'button',class:'mascota-social-boton','aria-pressed':String(actual===t),onclick:()=>{actual=t;pintar();}},h('strong',{},cargado?String(n):'—'),h('span',{},t))));
   const estado=error?nota('No se completó la recuperación automática: '+error):!cargado?nota('Consultando publicaciones…'):pendientes?nota('Hay contenido anterior pendiente de recuperar desde el dispositivo original.'):null;
   const body=actual==='Fotos'?grilla(fotos):actual==='Reels'?grilla(reels,true):estados.length?h('div',{class:'mascota-posts'},...estados.map(p=>publicacion(p,propia,propietario,m))):nota('Todavía no hay estados escritos.');
-  contenido.replaceChildren(...[estad,estado,propia?h('a',{class:'mascota-social-boton mascota-social-primario',href:'#social'},'＋ Crear publicación'):null,cargado?body:null].filter(x=>x!=null));
+  contenido.replaceChildren(...[estado,propia?h('a',{class:'mascota-social-boton mascota-social-primario',href:'#social'},'＋ Crear publicación'):null,cargado?body:null].filter(x=>x!=null));
  }
  async function cargar(){
   if(ocupado)return;ocupado=true;const v=++peticion;
@@ -238,7 +236,7 @@ export function panelSocialMascota(m,{propietario,propia=false,pestana='Publicac
    if(root.isConnected&&cambio)pintar();
   }catch(e){if(v===peticion){error=e.message;cargado=true;if(root.isConnected)pintar();}}finally{ocupado=false;}
  }
- if(navegacion)root.append(nav);root.append(contenido);pintar();cargar();
+ root.append(nav);root.append(contenido);pintar();cargar();
  // Actualizar automáticamente si se publica desde otra pestaña o dispositivo.
  const reloj=setInterval(()=>{if(!root.isConnected){clearInterval(reloj);return;}if(!document.hidden&&!document.querySelector('dialog.mascota-media-dialog[open]'))cargar();},15000);
  return root;

@@ -1,6 +1,7 @@
+import {audienciaPredeterminada} from './audiencia-publicaciones.js?v=29';
 import { almacen,cuentaAlmacen } from './almacenamiento.js?v=15';
 import { obtenerMascotaSeleccionadaId } from './mascotas.js?v=15';
-import { nombreMascotaLink,fuentePublicaciones,subirMediaPublicacion,leerMediaPublicacion,guardarPublicacionNube,borrarPublicacionNube,esVideoPublicacion } from './mascota-social.js?v=28';
+import { nombreMascotaLink,fuentePublicaciones,subirMediaPublicacion,leerMediaPublicacion,guardarPublicacionNube,borrarPublicacionNube,esVideoPublicacion } from './mascota-social.js?v=29';
 // Comunidad y perfiles consumen la misma fuente de publicaciones; las interacciones conservan su almacenamiento local.
 import { h } from './seguridad.js?v=15';
 import { POSTS } from './datos.js';
@@ -89,7 +90,7 @@ function iconoCamara(){
   const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');circle.setAttribute('cx','12');circle.setAttribute('cy','13');circle.setAttribute('r','4');svg.append(path,circle);return svg;
 }
 export function crearComunidad(render){
-  let estado,fallo='',filtro='Todo',q='',editId=null,comentando=null,cloudPosts=[];
+  let estado,fallo='',filtro='Todo',q='',editId=null,comentando=null,cloudPosts=[],compositorAbierto=false;
   try{estado=cargarComunidad();}catch(e){fallo=e.message;}
   const urls=new Set();
   const limpiar=()=>{for(const u of urls)URL.revokeObjectURL(u);urls.clear();};
@@ -108,10 +109,10 @@ export function crearComunidad(render){
   }
   function editor(ctx){
     const p=cloudPosts.find(x=>x.id===editId&&x.propio)||estado.posts.find(x=>x.id===editId);
-    if(!ctx.perfil.activo)return card(h('h2',{},'Crear publicación'),nota('Completá tu perfil personal y registrá una mascota real para publicar.'),h('a',{class:'btn',href:'#persona'},'Completar mi perfil'));
+    if(!ctx.perfil.activo)return card(h('h2',{},'Crear publicación'),nota('Completá tu perfil personal y registrá una mascota real para publicar.'),h('a',{class:'btn',href:'#persona'},'Completar mi perfil'),btn('Cancelar',()=>{compositorAbierto=false;editId=null;render();}));
     // La recuperación automática conserva el id y la audiencia original.
     ctx={...ctx,mascotas:ctx.mascotas.filter(m=>!m.demo)};
-    if(!ctx.mascotas.length)return card(h('h2',{},'Crear publicación'),nota('Para publicar, primero registrá una mascota.'),h('a',{class:'btn',href:'#mascota'},'Ir a Mis mascotas'));
+    if(!ctx.mascotas.length)return card(h('h2',{},'Crear publicación'),nota('Para publicar, primero registrá una mascota.'),h('a',{class:'btn',href:'#mascota'},'Ir a Mis mascotas'),btn('Cancelar',()=>{compositorAbierto=false;editId=null;render();}));
     // La mascota única se asigna automáticamente; con varias se muestra un selector obligatorio.
     const seleccion=ctx.mascotas.find(m=>m.id===(p?.mascotaId||obtenerMascotaSeleccionadaId()))?.id||ctx.mascotas[0].id;
     const mascotas=ctx.mascotas.length>1?h('select',{name:'mascota',required:true},ctx.mascotas.map(m=>option(m.id,seleccion,m.nombre))):h('input',{type:'hidden',name:'mascota',value:seleccion});
@@ -141,7 +142,7 @@ export function crearComunidad(render){
       const seleccionados=[...input.files];input.value='';if(!seleccionados.length)return;
       try{detectarFormato(seleccionados);files=seleccionados;mostrarAdjuntos();}catch(e){alert(e.message);}
     });
-    const textoInput=h('textarea',{name:'texto',rows:3,maxlength:2000,placeholder:'¿Qué querés compartir hoy?','aria-label':'Texto de la publicación'},p?.texto||'');
+    const textoInput=h('textarea',{name:'texto',rows:3,maxlength:2000,'aria-label':'Texto de la publicación'},p?.texto||'');
     const f=h('form',{class:'social-editor',onsubmit:intentar(async e=>{
       e.preventDefault();const form=e.currentTarget,b=form.querySelector('button[type=submit]');if(b.disabled)return;
       b.disabled=true;const nuevos=[];let persistido=false;
@@ -152,23 +153,16 @@ export function crearComunidad(render){
         const m=fuentes().mascotas.find(x=>x.id===d.get('mascota'));if(!m)throw Error('Seleccioná una mascota registrada.');
         if(!p&&t==='Video')t=await revisarVideo(seleccionados[0]);
         if(!p){if(subidosPara!==files){subidos=[];subidosPara=files;}for(let i=subidos.length;i<seleccionados.length;i++){const file=seleccionados[i],blob=t==='Fotos'?await prepararFoto(file):file;const id=nuevoId();subidos.push(await subirMediaPublicacion(nuevoPostId,id,blob));}nuevos.push(...subidos);}
-        const audiencia=['solo_yo','amigos','publico'].includes(d.get('audiencia'))?d.get('audiencia'):'solo_yo';
+        const audiencia=p?(['solo_yo','amigos','publico'].includes(p.audiencia)?p.audiencia:p.visibilidad==='Comunidad'?'publico':'solo_yo'):audienciaPredeterminada();
         const post={id:p?.postId||p?.id||nuevoPostId,autorId:'local',propio:true,mascotaId:m.id,formato:t,texto:body,media:p?.media||nuevos,fecha:p?.fecha||new Date().toISOString(),
           audiencia,visibilidad:audiencia==='solo_yo'?'Privada':'Comunidad',comentarios:preferenciasComunidad().comentarios};
-        if(!p||p.remote){await guardarPublicacionNube(post);}else{cambiar('posts',cargarComunidad().posts.map(x=>x.id===p.id?post:x));}persistido=true;editId=null;filtro=audiencia==='solo_yo'||!preferenciasComunidad().mostrar?'Mis publicaciones':'Todo';q='';render();
+        if(!p||p.remote){await guardarPublicacionNube(post);}else{cambiar('posts',cargarComunidad().posts.map(x=>x.id===p.id?post:x));}persistido=true;editId=null;compositorAbierto=false;filtro=audiencia==='solo_yo'||!preferenciasComunidad().mostrar?'Mis publicaciones':'Todo';q='';render();
       }catch(err){// No borrar adjuntos de nube ante una respuesta de guardado ambigua.
         throw err;}finally{b.disabled=false;}
     })},h('div',{class:'social-compositor'},textoInput,p?null:boton),p?null:menu,galeria,camara,grabar,adjuntos,
       p&&p.media.length?nota('Podés editar el texto y las opciones. Los archivos adjuntos se conservan.'):null,
       campoMascota,
-      h('label',{class:'social-audiencia'},fila(h('span',{'aria-hidden':'true'},'🔒'),h('strong',{},'Quién puede ver esta publicación')),
-        h('select',{name:'audiencia','aria-label':'Privacidad de esta publicación'},
-          option('solo_yo',p?.audiencia||(p?.visibilidad==='Privada'?'solo_yo':preferenciasComunidad().mostrar?'publico':'solo_yo'),'Solo para mí'),
-          option('amigos',p?.audiencia||(p?.visibilidad==='Privada'?'solo_yo':preferenciasComunidad().mostrar?'publico':'solo_yo'),'Solo amigos (personas que sigo)'),
-          option('publico',p?.audiencia||(p?.visibilidad==='Privada'?'solo_yo':preferenciasComunidad().mostrar?'publico':'solo_yo'),'Público (todos en la app)')
-        )),
-      nota(p&&!p.remote?'Este contenido anterior se recuperará automáticamente cuando estén disponibles sus archivos.':'La publicación se guarda en Supabase según la audiencia elegida. La visibilidad general se administra en Configuración y perfil.'),
-      fila(h('button',{type:'submit',class:'btn'},p?'Guardar cambios':'Publicar'),p?btn('Cancelar edición',()=>{editId=null;render();}):null));
+      fila(h('button',{type:'submit',class:'btn'},p?'Guardar cambios':'Publicar'),btn('Cancelar',()=>{editId=null;compositorAbierto=false;render();})));
     return card(h('h2',{},p?'Editar publicación':'Crear publicación'),f);
   }
   function reportar(p){return intentar(()=>{const motivo=prompt('Motivo de la denuncia (no incluyas información privada):');if(!motivo?.trim())return;cambiar('denuncias',[...estado.denuncias,{id:nuevoId(),post:p.id,motivo:texto(motivo,500),fecha:new Date().toISOString()}]);alert('Denuncia guardada localmente. Aún no se envía a moderación.');});}
@@ -178,7 +172,7 @@ export function crearComunidad(render){
   }
   function publicacion(p,ctx){
     const liked=estado.likes.includes(p.id),saved=estado.guardados.includes(p.id),count=estado.comentarios.filter(x=>x.post===p.id).length;
-    return card(autor(p),fila(h('span',{class:'social-etiqueta'},p.formato==='Texto'?'Publicación':p.formato),(p.audiencia==='amigos'?h('span',{class:'social-etiqueta'},'Solo amigos'):p.visibilidad==='Privada'?h('span',{class:'social-etiqueta'},'Solo para mí'):null)),p.media.length?h('div',{class:p.formato==='Fotos'&&p.media.length>1?'social-fotos':'social-contenido'},p.media.map(m=>medio(m,p.formato==='Reel'))):null,p.texto?.trim()?h('p',{class:p.media.length?'social-texto social-pie':'social-texto'},p.texto):null,p.origen==='galeria'?h('a',{href:'#mascota'},'Gestionar desde Mi mascota'):null,h('div',{class:'social-interacciones'},h('button',{type:'button',class:'me-gusta','aria-pressed':String(liked),onclick:toggle('likes',p.id),'aria-label':'Dar o quitar huellita'},huella(p.avatarPet?.tipo||p.avatarPet?.especie||'perro'),String((p.baseLikes||0)+(liked?1:0))),btn(`Comentarios (${count})`,()=>{comentando=comentando===p.id?null:p.id;render();},{'aria-expanded':String(comentando===p.id)}),btn(saved?'Guardado':'Guardar',toggle('guardados',p.id),{'aria-pressed':String(saved)}),h('details',{class:'social-menu'},h('summary',{'aria-label':'Más opciones'},'···'),fila(p.propio&&!p.origen?btn('Editar',()=>{editId=p.id;render();document.querySelector('.social-editor')?.scrollIntoView({block:'center'});}):null,p.propio&&!p.origen?btn('Eliminar',quitar(p)):null,btn('Ocultar',toggle('ocultos',p.id)),btn('Denunciar',reportar(p))))),comentando===p.id?comentarios(p,ctx):null);
+    return card(autor(p),fila(h('span',{class:'social-etiqueta'},p.formato==='Texto'?'Publicación':p.formato),(p.audiencia==='amigos'?h('span',{class:'social-etiqueta'},'Solo amigos'):p.visibilidad==='Privada'?h('span',{class:'social-etiqueta'},'Solo para mí'):null)),p.media.length?h('div',{class:p.formato==='Fotos'&&p.media.length>1?'social-fotos':'social-contenido'},p.media.map(m=>medio(m,p.formato==='Reel'))):null,p.texto?.trim()?h('p',{class:p.media.length?'social-texto social-pie':'social-texto'},p.texto):null,p.origen==='galeria'?h('a',{href:'#mascota'},'Gestionar desde Mi mascota'):null,h('div',{class:'social-interacciones'},h('button',{type:'button',class:'me-gusta','aria-pressed':String(liked),onclick:toggle('likes',p.id),'aria-label':'Dar o quitar huellita'},huella(p.avatarPet?.tipo||p.avatarPet?.especie||'perro'),String((p.baseLikes||0)+(liked?1:0))),btn(`Comentarios (${count})`,()=>{comentando=comentando===p.id?null:p.id;render();},{'aria-expanded':String(comentando===p.id)}),btn(saved?'Guardado':'Guardar',toggle('guardados',p.id),{'aria-pressed':String(saved)}),h('details',{class:'social-menu'},h('summary',{'aria-label':'Más opciones'},'···'),fila(p.propio&&!p.origen?btn('Editar',()=>{editId=p.id;compositorAbierto=true;render();document.querySelector('.social-editor')?.scrollIntoView({block:'center'});}):null,p.propio&&!p.origen?btn('Eliminar',quitar(p)):null,btn('Ocultar',toggle('ocultos',p.id)),btn('Denunciar',reportar(p))))),comentando===p.id?comentarios(p,ctx):null);
   }
   // Buscador de perfiles, independiente del filtro local de publicaciones.
   function buscarPersonas(){
@@ -196,7 +190,7 @@ export function crearComunidad(render){
   }
   function vista(){
     try{estado=cargarComunidad();fallo='';}catch(e){fallo=e.message;}
-    if(fallo)return card(h('h1',{class:'social-mimos-titulo','aria-label':'mimos'},'mim',h('span',{class:'social-mimos-o'},'o',h('span',{class:'social-mimos-huella','aria-hidden':'true'},h('i',{}),h('i',{}),h('i',{}))),'s'),nota('No se pudieron leer tus datos: '+fallo));
+    if(fallo)return card(h('h1',{class:'social-mimos-titulo mimo-wordmark','aria-label':'mimos'},'mim',h('span',{class:'mimo-wordmark-o'},'o',h('span',{class:'mimo-wordmark-paw','aria-hidden':'true'},h('i',{}),h('i',{}),h('i',{}))),'s'),nota('No se pudieron leer tus datos: '+fallo));
     const ctx=fuentes();
     const area=h('div',{class:'social-feed'},nota('Consultando publicaciones…'));
     fuentePublicaciones({feed:true}).then(r=>{
@@ -207,7 +201,7 @@ export function crearComunidad(render){
       area.replaceChildren(...(filtradas.length?filtradas.map(p=>publicacion(p,ctx)):[card(nota('No hay publicaciones para mostrar con estos filtros.'))]));
       if(r.error)area.prepend(nota('No se completó la recuperación automática: '+r.error));
     }).catch(e=>{if(area.isConnected)area.replaceChildren(nota('No se pudo consultar: '+e.message));});
-    return h('section',{class:'social-feed'},h('header',{class:'social-cabecera'},h('h1',{class:'social-mimos-titulo','aria-label':'mimos'},'mim',h('span',{class:'social-mimos-o'},'o',h('span',{class:'social-mimos-huella','aria-hidden':'true'},h('i',{}),h('i',{}),h('i',{}))),'s'),nota('Compartí el día a día de tus mascotas. Las publicaciones se vinculan automáticamente a sus perfiles; las reacciones y comentarios todavía son locales.'),buscarPersonas()),editor(ctx),h('nav',{class:'social-tabs','aria-label':'Filtros de Comunidad'},filtros.map(t=>btn(t,()=>{filtro=t;comentando=null;render();},{'aria-pressed':String(t===filtro)}))),h('div',{class:'social-busqueda'},h('form',{onsubmit:e=>{e.preventDefault();q=texto(new FormData(e.currentTarget).get('q'),100);render();}},h('input',{type:'search',name:'q',value:q,placeholder:'Buscar publicaciones','aria-label':'Buscar publicaciones'}),h('button',{class:'btn',type:'submit'},'Buscar'))),estado.ocultos.length?btn('Restaurar publicaciones ocultas',intentar(()=>{cambiar('ocultos',[]);render();})):null,area);
+    return h('section',{class:'social-feed'},h('header',{class:'social-cabecera'},h('h1',{class:'social-mimos-titulo mimo-wordmark','aria-label':'mimos'},'mim',h('span',{class:'mimo-wordmark-o'},'o',h('span',{class:'mimo-wordmark-paw','aria-hidden':'true'},h('i',{}),h('i',{}),h('i',{}))),'s'),buscarPersonas()),compositorAbierto||editId?editor(ctx):btn('＋',()=>{compositorAbierto=true;render();},{class:'social-crear-cuadrado','aria-label':'Crear publicación',title:'Crear publicación'}),h('nav',{class:'social-tabs','aria-label':'Filtros de Comunidad'},filtros.map(t=>btn(t,()=>{filtro=t;comentando=null;render();},{'aria-pressed':String(t===filtro)}))),estado.ocultos.length?btn('Restaurar publicaciones ocultas',intentar(()=>{cambiar('ocultos',[]);render();})):null,area);
   }
   return {vista,limpiar};
 }

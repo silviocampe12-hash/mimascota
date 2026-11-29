@@ -1,6 +1,6 @@
 // La misma foto pública encuadrada se utiliza en Mis mascotas y en la ficha pública.
 import {h} from './seguridad.js?v=15';
-import {rpcPerfiles} from './perfiles-v17.js?v=28';
+import {rpcPerfiles} from './perfiles-v17.js?v=29';
 const valido=s=>typeof s==='string'&&s.length<=180000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(s);
 const SIZE=320;
 export function encuadre(w,h,zoom=1,x=0,y=0){

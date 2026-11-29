@@ -70,3 +70,5 @@
 .social-mimos-huella i{display:block;width:.13em;height:.16em;border-radius:50%;background:currentColor;transform:rotate(-18deg)}
 .social-mimos-huella i:nth-child(2){transform:translateY(-.07em)}
 .social-mimos-huella i:nth-child(3){transform:rotate(18deg)}
+
+.social-crear-cuadrado{justify-self:start;display:grid;place-items:center;width:46px;height:46px;border:1.5px solid var(--mimo-primary);border-radius:.65rem;background:var(--mimo-surface);color:var(--mimo-primary);font-size:1.8rem;font-weight:700;line-height:1;cursor:pointer}

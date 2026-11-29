@@ -1,4 +1,4 @@
-/* Navegación única Mimos: cabecera, barra inferior, menús y búsqueda. */
+/* Navegación única Mimos: cabecera, barra inferior y menús. */
 body.mimo-menu-activo{padding-top:4.2rem;padding-bottom:calc(5.9rem + env(safe-area-inset-bottom))}
 .mimo-nav[hidden],.mimo-nav [hidden]{display:none!important}
 nav.mimo-nav{position:fixed;inset:auto 0 0;z-index:1200;display:block;overflow:visible;background:#fff;color:#233b34;border-top:1px solid #dce5df;box-shadow:0 -3px 20px #132b261c;font:600 .88rem/1.2 system-ui,sans-serif}
@@ -9,10 +9,10 @@ nav.mimo-nav{position:fixed;inset:auto 0 0;z-index:1200;display:block;overflow:v
 .mimo-nav :focus-visible{outline:3px solid #27674e;outline-offset:2px}
 .mimo-nav .mimo-top{position:fixed;top:0;left:0;right:0;height:4.15rem;background:#fff;border-bottom:1px solid #dce5df;box-shadow:0 2px 12px #132b2609;padding:.35rem max(.65rem,calc((100% - 1080px)/2));display:flex;justify-content:space-between;align-items:center;gap:.5rem;z-index:1210}
 .mimo-nav .mimo-actions{display:flex;align-items:center;gap:.45rem}
-.mimo-nav .mimo-search-anchor,.mimo-nav .mimo-perfil-anchor{position:relative;display:flex;flex:none}
-.mimo-nav .mimo-search-toggle,.mimo-nav .mimo-perfil-anchor>button{display:flex;flex-direction:column;gap:.1rem;padding:.25rem .6rem;min-width:4rem;min-height:3.5rem;font-size:.78rem}
-.mimo-nav .mimo-search-toggle svg,.mimo-nav .mimo-perfil-anchor>button svg{width:30px;height:30px;stroke-width:2}
-.mimo-nav .mimo-bottom{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:.05rem;min-height:4.85rem;padding:.4rem .3rem calc(.4rem + env(safe-area-inset-bottom))}
+.mimo-nav .mimo-perfil-anchor{position:relative;display:flex;flex:none}
+.mimo-nav .mimo-perfil-anchor>button{display:flex;flex-direction:column;gap:.1rem;padding:.25rem .6rem;min-width:4rem;min-height:3.5rem;font-size:.78rem}
+.mimo-nav .mimo-perfil-anchor>button svg{width:30px;height:30px;stroke-width:2}
+.mimo-nav .mimo-bottom{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:.05rem;min-height:4.85rem;padding:.4rem .3rem calc(.4rem + env(safe-area-inset-bottom))}
 .mimo-nav .mimo-bottom>a:not(.mimo-urgencias),.mimo-nav .mimo-bottom>button{display:flex;flex-direction:column;gap:.18rem;align-items:center;justify-content:center;min-width:0;min-height:3.8rem;padding:.15rem .1rem;font-size:clamp(.59rem,2.45vw,.77rem);line-height:1.15;text-align:center;overflow-wrap:anywhere}
 .mimo-nav .mimo-bottom .mimo-urgencias{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-self:stretch;gap:.1rem;min-width:0;padding:0 0 .05rem;color:#a52332;background:transparent;border:0;font-weight:850;font-size:clamp(.65rem,2.35vw,.8rem);text-align:center;overflow:visible}
 .mimo-nav .mimo-sos-circle{position:absolute;bottom:1.65rem;left:50%;transform:translateX(-50%);width:clamp(45px,13vw,57px);aspect-ratio:1;border:3px solid #fff;border-radius:50%;background:#b52235;color:#fff;box-shadow:0 3px 10px #9b203957,0 0 0 1px #e9b5bb;display:grid;place-items:center}
@@ -25,14 +25,6 @@ nav.mimo-nav{position:fixed;inset:auto 0 0;z-index:1200;display:block;overflow:v
 .mimo-nav .mimo-panel a:hover,.mimo-nav .mimo-panel button:hover{background:#e5efe9}
 .mimo-nav .mimo-close{position:absolute;top:.4rem;right:.5rem;font-size:1.5rem;width:2.5rem;height:2.5rem}
 .mimo-nav .mimo-perfil-anchor>.mimo-panel{position:absolute;top:calc(100% + .5rem);right:0;bottom:auto;left:auto;transform:none;width:min(315px,calc(100vw - 1rem));max-height:calc(100dvh - 10rem);border-radius:1rem;box-shadow:0 8px 32px #132b2626}
-.mimo-nav .mimo-search-panel{position:absolute;top:calc(100% + .55rem);right:0;width:min(390px,calc(100vw - 1rem));background:white;border:1px solid #dce5df;border-radius:1rem;box-shadow:0 8px 32px #132b2626;padding:1rem;z-index:1212}
-.mimo-nav .mimo-search-panel label{display:block;font-size:.88rem;font-weight:700;margin:0 0 .45rem}
-.mimo-nav .mimo-search-field{display:flex;align-items:stretch;gap:.3rem}
-.mimo-nav .mimo-search-field input{flex:1;min-width:0;padding:.7rem;border:1px solid #a6c1ae;border-radius:.65rem;font:inherit;color:#233b34;background:#fff}
-.mimo-nav .mimo-search-field button{flex:none;background:#27674e;color:#fff;padding:.55rem .7rem}
-.mimo-nav .mimo-search-filtros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem;margin-top:.65rem}
-.mimo-nav .mimo-search-filtros button{font-size:.83rem;min-height:2.45rem;border:1px solid #dce5df;padding:.35rem .2rem}
-.mimo-nav .mimo-search-filtros button[aria-pressed=true]{background:#e5efe9;color:#174a34;border-color:#27674e}
 body.mimo-menu-activo>header.mimo-legacy-header{display:none}
 .mimo-salida-oculta{display:none!important}
 @media(max-width:390px){
@@ -72,7 +64,6 @@ body.mimo-menu-activo>header.mimo-legacy-header{display:none}
  .mimo-nav .mimo-top{height:7.3rem;flex-direction:column;align-items:stretch;justify-content:center;gap:.1rem;padding:.3rem .55rem}
  .mimo-nav .mimo-banner{flex:none;height:3rem;gap:.5rem}
  .mimo-nav .mimo-actions{align-self:flex-end}
- .mimo-nav .mimo-search-panel{position:fixed;top:7.45rem;right:.5rem}
  .mimo-nav .mimo-anuncio{justify-content:flex-start}
  .mimo-nav .mimo-anuncio-nombre strong{font-size:.82rem}
  .mimo-nav .mimo-anuncio-eslogan{font-size:.72rem}
@@ -95,5 +86,8 @@ body.mimo-menu-activo>header.mimo-legacy-header{display:none}
  .mimo-nav .mimo-brand{grid-column:1;grid-row:1;align-self:center}
  .mimo-nav .mimo-actions{grid-column:2;grid-row:1;align-self:center;justify-self:end}
  .mimo-nav .mimo-publicidad{grid-column:1/-1;grid-row:2}
- .mimo-nav .mimo-search-panel{top:4.15rem}
 }
+
+.mimo-nav .mimo-header-messages{display:flex;flex-direction:column;gap:.1rem;padding:.25rem .6rem;min-width:4rem;min-height:3.5rem;font-size:.78rem}.mimo-nav .mimo-header-messages svg{width:30px;height:30px;stroke-width:2}
+.mimo-nav .mimo-bottom>a:not(.mimo-urgencias)[aria-current=page],.mimo-nav .mimo-bottom>button[data-current=true],.mimo-nav .mimo-bottom>button[aria-expanded=true]{background:transparent!important;color:var(--mimo-primary)!important;box-shadow:inset 0 -2px var(--mimo-primary);font-weight:800}
+.mimo-nav .mimo-paleta-label{display:grid;gap:.4rem;padding:.7rem .55rem;font-size:.85rem}.mimo-nav .mimo-paleta-label select{width:100%;min-width:0;font:inherit;padding:.5rem;border:1px solid var(--mimo-border);border-radius:.5rem;background:var(--mimo-surface);color:var(--mimo-text)}

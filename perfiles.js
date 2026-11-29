@@ -1,10 +1,10 @@
 import { h } from './seguridad.js?v=15';
 import { avatar, COLORES, crearMascota,cargarMascotas,guardarMascotas,obtenerMascotaSeleccionadaId,guardarMascotaSeleccionadaId,nuevoId,fechaLocal,eliminarMascota } from './mascotas.js?v=15';
 import { validarArchivo,guardarArchivoNube as guardarArchivo,leerArchivoNube as leerArchivo,borrarArchivoNube as borrarArchivo } from './multimedia.js?v=15';
-import { editorMascotaPublica } from './perfiles-v17.js?v=28';
-import { retratoPublicoPropio,abrirEncuadrador } from './foto-mascota.js?v=28';
+import { editorMascotaPublica } from './perfiles-v17.js?v=29';
+import { retratoPublicoPropio,abrirEncuadrador } from './foto-mascota.js?v=29';
 import { cuentaAlmacen } from './almacenamiento.js?v=15';
-import { nombreMascotaLink,panelSocialMascota,postGaleria,sincronizarPublicacionAnterior,dejarDeCompartirGaleria } from './mascota-social.js?v=28';
+import { nombreMascotaLink,panelSocialMascota,postGaleria,sincronizarPublicacionAnterior,dejarDeCompartirGaleria } from './mascota-social.js?v=29';
 const H = h, boton = (texto,fn,clase='btn') => H('button',{type:'button',class:clase,onclick:async e=>{const b=e.currentTarget;b.disabled=true;try{await fn(e);}catch(error){aviso(error);}finally{b.disabled=false;}}},texto);
 const card = (...hijos) => H('article',{class:'tarjeta'},...hijos);
 const fila = (...hijos) => H('div',{class:'fila'},...hijos);
@@ -131,11 +131,10 @@ export function crearVistaMascotas(render) {
     const sociales=['Publicaciones','Fotos','Reels'], privadas={Datos:ficha,Salud:salud,Agenda:agenda,Actividad:actividad,'Galería privada':galeria};
     const cambiarTab=t=>{tab=t;editId=null;editarPerfil=false;render();};
     const social=sociales.includes(tab);
+    const menuCuidados=H('details',{class:'mascota-cuidados-menu'},H('summary',{'aria-label':'Datos y cuidados de la mascota'},'☰'),H('div',{class:'mascota-cuidados-lista'},...Object.keys(privadas).map(t=>H('button',{type:'button',class:'chip','aria-pressed':String(tab===t),onclick:()=>cambiarTab(t)},t))));
     return H('section',{class:'mimo-pila'},fila(boton('Todas mis mascotas',()=>elegir(null),'chip'),boton('Agregar mascota',()=>{nuevo=true;render();},'chip')),
-      H('div',{class:'mascota-social-cabecera'},H('div',{class:'mascota-foto-col'},retratoPublicoPropio(m,retrato(m)),!m.demo?boton('Cambiar foto de perfil',()=>abrirEncuadrador(m,render),'mascota-cambiar-foto'):null),H('div',{},H('h1',{},m.demo?m.nombre:nombreMascotaLink(m.nombre,cuentaAlmacen(),m.id)),H('p',{},[m.especie,edad(m),m.demo?'Ejemplo ficticio':''].filter(Boolean).join(' · ')),m.sobreMi?H('p',{},m.sobreMi):null,!m.demo?vacio('Tocá el nombre para abrir su perfil público.'):null)),
-      H('div',{class:'mascota-social-tabs',role:'group','aria-label':'Perfil social de la mascota'},...sociales.map(t=>H('button',{type:'button',class:'mascota-social-boton','aria-pressed':String(tab===t),onclick:()=>cambiarTab(t)},t))),
-      H('div',{class:'mascota-privadas',role:'group','aria-label':'Datos privados y cuidados'},...Object.keys(privadas).map(t=>H('button',{type:'button',class:'chip','aria-pressed':String(tab===t),onclick:()=>cambiarTab(t)},t))),
-      social?panelSocialMascota(m,{propietario:cuentaAlmacen(),propia:true,pestana:tab,navegacion:false}):privadas[tab](m),
+      H('div',{class:'mascota-social-cabecera'},H('div',{class:'mascota-foto-col'},retratoPublicoPropio(m,retrato(m)),!m.demo?boton('Cambiar foto de perfil',()=>abrirEncuadrador(m,render),'mascota-cambiar-foto'):null),H('div',{},H('div',{class:'mascota-nombre-fila'},H('h1',{},m.demo?m.nombre:nombreMascotaLink(m.nombre,cuentaAlmacen(),m.id)),menuCuidados),H('p',{},[m.especie,edad(m),m.demo?'Ejemplo ficticio':''].filter(Boolean).join(' · ')),m.sobreMi?H('p',{},m.sobreMi):null,!m.demo?vacio('Tocá el nombre para abrir su perfil público.'):null)),
+      social?panelSocialMascota(m,{propietario:cuentaAlmacen(),propia:true,pestana:tab}):H('div',{class:'mimo-pila'},boton('Volver a publicaciones',()=>cambiarTab('Publicaciones'),'chip'),privadas[tab](m)),
       tab==='Datos'&&!editarPerfil&&!m.demo?editorMascotaPublica(m,cuentaAlmacen()):null,
       tab==='Datos'?boton('Eliminar perfil',async()=>{if(!confirm(`¿Eliminar a ${m.nombre} y todos sus registros guardados?`))return;try{await persistir(eliminarMascota(mascotas,m.id));elegir(null);const ids=[...m.galeria.map(a=>a.id),...Object.values(m.salud).flat().map(r=>r.archivoId).filter(Boolean)];await Promise.all(ids.map(borrarArchivo));}catch(e){aviso(e);}},'chip'):null);
   }
