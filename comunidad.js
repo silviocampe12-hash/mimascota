@@ -215,8 +215,7 @@ export function crearComunidad(render){
       const visibles=filtrarFeed(items,estado,filtro,q),ids=new Set(visibles.map(p=>p.id));
       for(const [k,nodo] of tarjetas)if(!ids.has(k)){nodo.remove();tarjetas.delete(k);}
       area.querySelector('[data-feed-vacio]')?.remove();
-      let cursor=avisoFeed?.nextSibling||area.firstChild;
-      if(cursor===avisoFeed)cursor=avisoFeed.nextSibling;
+      let cursor=avisoFeed ? avisoFeed.nextSibling : area.firstChild;
       for(const p of visibles){let nodo=tarjetas.get(p.id);if(!nodo){nodo=publicacion(p,ctx);tarjetas.set(p.id,nodo);}else nodo.actualizar(forzar&&id===p.id);if(nodo!==cursor)area.insertBefore(nodo,cursor);cursor=nodo.nextSibling;}
       if(!visibles.length){const vacio=card(nota('No hay publicaciones para mostrar con estos filtros.'));vacio.dataset.feedVacio='1';area.append(vacio);}
     }
