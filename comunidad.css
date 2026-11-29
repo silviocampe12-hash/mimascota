@@ -72,3 +72,5 @@
 .social-mimos-huella i:nth-child(3){transform:rotate(18deg)}
 
 .social-crear-cuadrado{justify-self:start;display:grid;place-items:center;width:46px;height:46px;border:1.5px solid var(--mimo-primary);border-radius:.65rem;background:var(--mimo-surface);color:var(--mimo-primary);font-size:1.8rem;font-weight:700;line-height:1;cursor:pointer}
+
+.social-comentario-cab{display:flex;justify-content:space-between;align-items:center;gap:.5rem}.social-comentario-menu{position:relative;margin-left:auto}.social-comentario-menu summary{list-style:none;cursor:pointer;padding:.2rem .55rem;font-size:1.35rem;line-height:1.2;min-width:32px;text-align:center}.social-comentario-menu summary::-webkit-details-marker{display:none}.social-comentario-opciones{position:absolute;right:0;top:100%;z-index:10;display:grid;gap:.3rem;min-width:125px;background:var(--mimo-surface);border:1px solid var(--mimo-border);padding:.4rem;border-radius:.6rem;box-shadow:0 4px 16px #0003}.social-comentario-opciones button{text-align:left}.social-feed [hidden]{display:none!important}
