@@ -39,7 +39,7 @@
           <h2>Mi cuenta</h2><button type="button" class="mimo-close" aria-label="Cerrar menú">×</button>
           <a href="${route('mascota')}">Mis mascotas</a>
           <a href="${route('turnos')}">Mis turnos</a>
-          <label class="mimo-paleta-label">Paleta de prueba<select id="mimo-paleta" aria-label="Paleta de colores temporal"></select></label>
+          <label class="mimo-paleta-label">Paleta de prueba<select id="mimo-paleta" aria-label="Paleta de colores temporal"></select></label><label class="mimo-paleta-label">Apariencia<select id="mimo-tema" aria-label="Modo de apariencia"><option value="claro">Modo claro</option><option value="oscuro">Modo oscuro</option><option value="sistema">Según el dispositivo</option></select></label>
           <a href="./social-v13.html?vista=privacidad">Configuración y perfil</a>
           <a href="${route('admin')}" id="nav-admin" hidden>Administración</a>
           ${home?'<button type="button" id="cerrar-sesion">Cerrar sesión</button>':'<button type="button" data-salir>Cerrar sesión</button>'}
