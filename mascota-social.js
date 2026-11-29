@@ -215,13 +215,13 @@ function publicacion(p,propia,propietario,m){
  h('p',{class:'mascota-post-texto'},p.texto),resumenInteracciones(p));
 }
 // Las tres pestañas y sus contadores se derivan exclusivamente del mismo listado de Comunidad.
-export function panelSocialMascota(m,{propietario,propia=false,pestana='Publicaciones',navegacion=true}={}){
+export function panelSocialMascota(m,{propietario,propia=false,pestana='Fotos',navegacion=true}={}){
  const root=h('section',{class:'mascota-social-panel'}),nav=h('div',{class:'mascota-social-tabs',role:'group','aria-label':'Pestañas sociales'}),contenido=h('div',{class:'mascota-social-contenido'},nota('Cargando publicaciones…'));
  let actual=pestana,posts=[],cargado=false,error='',pendientes=0,peticion=0,ocupado=false;
  function pintar(){
   const {estados,fotos,reels}=separarPublicaciones(posts);
   for(const item of [...fotos,...reels])item.etiqueta=etiqueta(item.post,propia);
-  nav.replaceChildren(...[[estados.length,'Publicaciones'],[fotos.length,'Fotos'],[reels.length,'Reels']].map(([n,t])=>h('button',{type:'button',class:'mascota-social-boton','aria-pressed':String(actual===t),onclick:()=>{actual=t;pintar();}},h('strong',{},cargado?String(n):'—'),h('span',{},t))));
+  nav.replaceChildren(...[[fotos.length,'Fotos'],[reels.length,'Reels'],[estados.length,'Publicaciones']].map(([n,t])=>h('button',{type:'button',class:'mascota-social-boton','aria-pressed':String(actual===t),onclick:()=>{actual=t;pintar();}},h('strong',{},cargado?String(n):'—'),h('span',{},t))));
   const estado=error?nota('No se completó la recuperación automática: '+error):!cargado?nota('Consultando publicaciones…'):pendientes?nota('Hay contenido anterior pendiente de recuperar desde el dispositivo original.'):null;
   const body=actual==='Fotos'?grilla(fotos):actual==='Reels'?grilla(reels,true):estados.length?h('div',{class:'mascota-posts'},...estados.map(p=>publicacion(p,propia,propietario,m))):nota('Todavía no hay estados escritos.');
   contenido.replaceChildren(...[estado,propia?h('a',{class:'mascota-social-boton mascota-social-primario',href:'#social'},'＋ Crear publicación'):null,cargado?body:null].filter(x=>x!=null));
@@ -240,4 +240,11 @@ export function panelSocialMascota(m,{propietario,propia=false,pestana='Publicac
  // Actualizar automáticamente si se publica desde otra pestaña o dispositivo.
  const reloj=setInterval(()=>{if(!root.isConnected){clearInterval(reloj);return;}if(!document.hidden&&!document.querySelector('dialog.mascota-media-dialog[open]'))cargar();},15000);
  return root;
+}
+
+// Los seguimientos existentes pertenecen a la cuenta responsable, no a cada mascota.
+export function contadoresSeguimiento(propietario,mascota){
+ const seguidores=h('strong',{},'—'),seguidos=h('strong',{},'—');
+ const box=h('div',{class:'mascota-seguimientos',title:'Seguimientos de la cuenta responsable'},h('span',{},seguidores,' Seguidores'),h('span',{},seguidos,' Seguidos'));
+ sb.rpc('mimo_contadores_seguimiento_v1',{propietario,mascota}).then(({data,error})=>{if(error||!data){box.title='Contadores no disponibles';return;}seguidores.textContent=String(data.seguidores);seguidos.textContent=String(data.seguidos);}).catch(()=>{box.title='Contadores no disponibles';});return box;
 }
