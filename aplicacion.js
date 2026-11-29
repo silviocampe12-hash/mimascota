@@ -5,7 +5,7 @@ import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=30'
 import { crearVistaGuardias } from './guardias.js?v=15'
 import { crearAyuda } from './ayuda.js?v=15'
 import { crearBiblioteca } from './biblioteca.js?v=15'
-import { crearComunidad } from './comunidad.js?v=30'
+import { crearComunidad } from './comunidad.js?v=31'
 
 import { crearPersona, mascotasReales } from './usuario.js?v=24'
 import { accesoRuta, crearAdmin } from './admin.js?v=29'
