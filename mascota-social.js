@@ -58,7 +58,7 @@ export async function borrarPublicacionNube(p){
  if(paths.length)await resultado(bucket().remove(paths)).catch(e=>console.warn('Archivos no referenciados, privados: ',e.message));
 }
 export async function leerPublicacionesNube(accion='mios',datos={}){
- const items=await rpc(accion,datos);
+ const items=accion==='feed_local'?await resultado(sb.rpc('mimo_feed_local_v1')):await rpc(accion,datos);
  return lista(items).map(p=>{
   const galeria=p.propio&&String(p.id).startsWith('gal-')&&p.media?.[0]?.id;
   // Mantener la clave histórica de las interacciones de la galería.
@@ -128,7 +128,7 @@ export function sincronizarAutomaticamente(){
  })().finally(()=>{importacion=null;});
  return importacion;
 }
-export async function fuentePublicaciones({propietario=cuentaAlmacen(),mascota=null,propia=true,feed=false}={}){
+export async function fuentePublicaciones({propietario=cuentaAlmacen(),mascota=null,propia=true,feed=false,ambito='global'}={}){
  if(propietario!==cuentaAlmacen()){
   return {posts:await leerPublicacionesNube('perfil',{propietario,mascota}),error:'',pendientes:0};
  }
@@ -137,7 +137,7 @@ export async function fuentePublicaciones({propietario=cuentaAlmacen(),mascota=n
  const pendientesMascota=mascota?propias.filter(p=>p.mascotaId===mascota&&p.local).length:s.pendientes;
  if(feed){
   let otras=[],error=s.error;
-  try{otras=await leerPublicacionesNube('feed');}catch(e){error=error||e.message;}
+  try{otras=await leerPublicacionesNube(ambito==='local'?'feed_local':'feed');}catch(e){error=error||e.message;}
   return {posts:[...new Map([...otras.filter(p=>!p.propio),...propias].map(p=>[p.id,p])).values()],propias,error,pendientes:s.pendientes};
  }
  let posts=propias;
