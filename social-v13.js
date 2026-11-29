@@ -5,7 +5,7 @@ import {almacen,fijarCuenta} from './almacenamiento.js?v=15';
 import {prepararNube} from './nube.js?v=15';
 import {sincronizarFotoPublica} from './social-publico.js?v=16';
 import {datosMascotaPublica} from './perfiles-v17.js?v=29';
-import {nombreMascotaLink,panelSocialMascota,limpiarMediosSociales} from './mascota-social.js?v=29';
+import {nombreMascotaLink,panelSocialMascota,contadoresSeguimiento,limpiarMediosSociales} from './mascota-social.js?v=30';
 const privacidadRpc=(accion,datos={})=>resultado(sb.rpc('mimo_v16',{accion,datos}));
 const root=document.getElementById('root'),status=document.getElementById('status'),logout=document.getElementById('salir');
 const rpc=(accion,datos={})=>resultado(sb.rpc('mimo_v13',{accion,datos}));
@@ -168,7 +168,7 @@ async function verFichaMascota(g){
         usuario!==user.id?h('div',{},note('Acciones sobre el responsable de la mascota'),profileActions({id:usuario,nombre:m.responsable,privado:m.privado,seguido:m.seguido})):null,
         h('div',{class:'mascota-info-visible'},...[['Sexo',m.sexo],['Tamaño',m.tamano],['Color',m.color]].filter(x=>x[1]).map(([t,v])=>h('p',{},h('strong',{},t+': '),v))),
         note(usuario===user.id?'Vista de tu perfil social: cada visitante solo ve la audiencia autorizada.':'Vista pública: no se muestran salud, ubicación privada ni documentación.')),
-      panelSocialMascota(m,{propietario:usuario,propia:false})
+      contadoresSeguimiento(usuario,mascota),panelSocialMascota(m,{propietario:usuario,propia:false})
     );
   }catch(e){if(g===generation)root.replaceChildren(h('h1',{},'Perfil de mascota'),
     note('No se pudo abrir la ficha: '+e.message));}
