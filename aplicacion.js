@@ -5,16 +5,17 @@ import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=30'
 import { crearVistaGuardias } from './guardias.js?v=15'
 import { crearAyuda } from './ayuda.js?v=15'
 import { crearBiblioteca } from './biblioteca.js?v=15'
-import { crearComunidad } from './comunidad.js?v=31'
+import { crearComunidad } from './comunidad.js?v=32'
 
-import { crearPersona, mascotasReales } from './usuario.js?v=24'
+import { centroCiudad } from './ubicacion.js?v=32'
+import { crearPersona, mascotasReales, perfilVisible } from './usuario.js?v=24'
 import { accesoRuta, crearAdmin } from './admin.js?v=29'
-import { esAdmin, verificar, salir } from './sesion.js?v=30'
+import { esAdmin, verificar, salir } from './sesion.js?v=32'
 import { crearEspeciales } from './perfiles-especiales.js?v=29'
 
 import { misTurnosVista } from './turnos.js?v=23'
 
-import { limpiarMediosSociales } from './mascota-social.js?v=30'
+import { limpiarMediosSociales } from './mascota-social.js?v=32'
 
 /* ───────── Estado ───────── */
 const estado = {
@@ -44,7 +45,7 @@ const vistas = {
 
   mapa: () => h('section', {},
     h('h1', {}, 'Mapa'),
-    h('p', { class: 'suave' }, 'Ubicaciones ficticias de demostración. No utilizar como información de emergencia.'),
+    h('p', { class: 'suave', id:'mapa-zona',role:'status' }, 'Centrando el mapa en tu ciudad…'),
     chips(['Todos', 'Veterinaria', 'Tienda', 'Peluquería', 'Parque'], estado.filtroMapa, (f) => { estado.filtroMapa = f; render() }),
     h('div', { id: 'mapa', role: 'application', 'aria-label': 'Mapa de lugares para mascotas' })),
 
@@ -82,14 +83,26 @@ const vistas = {
 
 /* ───────── Mapa (Leaflet) ───────── */
 let mapa
-const iniciarMapa = () => {
+const iniciarMapa = async () => {
   mapa?.remove()
-  mapa = L.map('mapa').setView([-31.4201, -64.1888], 13)
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapa)
-  VETS.filter((v) => estado.filtroMapa === 'Todos' || v.tipo === estado.filtroMapa).forEach((v) => {
-    const icono = L.divIcon({ className: '', html: `<span class="pin">${v.h24 ? '🚑' : '🐾'}</span>`, iconSize: [30, 30] })
-    L.marker([v.lat, v.lng], { icon: icono }).addTo(mapa).bindPopup(h('div', {}, h('strong', {}, v.nombre), h('br'), `${v.tipo} · Ejemplo ficticio`))
-  })
+  const el=document.getElementById('mapa'), aviso=document.getElementById('mapa-zona'), zona=perfilVisible().ubicacion;
+  if(!globalThis.L){aviso.textContent='Mapa no disponible.';return;}
+  const actual=mapa=L.map(el).setView([0,0],2);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap · Datos de ciudad: GeoNames vía Open-Meteo'}).addTo(actual);
+  let movido=false;actual.on('dragstart zoomstart',()=>{movido=true;});
+  if(!zona){aviso.textContent='Completá tu ciudad en Mi perfil para centrar el mapa.';return;}
+  try{
+    const c=await centroCiudad(zona);if(mapa!==actual||!el.isConnected)return;
+    if(!c){aviso.textContent='No encontramos tu ciudad. Revisá el país, provincia y ciudad en Mi perfil.';return;}
+    if(!movido)actual.setView(c,13);
+    aviso.textContent=zona.ciudad+' · '+zona.provincia+' · '+zona.nombrePais;
+    // Los puntos ficticios solo pertenecen a Córdoba capital; nunca se trasladan.
+    const normal=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    if(zona.pais==='AR'&&normal(zona.provincia)==='cordoba'&&normal(zona.ciudad)==='cordoba'){
+      aviso.textContent+=' · Los puntos son ejemplos ficticios, no datos de emergencia.';
+      VETS.filter(v=>estado.filtroMapa==='Todos'||v.tipo===estado.filtroMapa).forEach(v=>L.marker([v.lat,v.lng]).addTo(actual).bindPopup(h('div',{},h('strong',{},v.nombre),h('br'),v.tipo+' · Ejemplo ficticio')));
+    }else aviso.textContent+=' · Aún no hay puntos verificados en el directorio de esta ciudad.';
+  }catch(e){if(mapa===actual&&el.isConnected)aviso.textContent='No se pudo localizar tu ciudad. Revisá la conexión o desplazá el mapa manualmente.';}
 }
 
 /* ───────── Router ───────── */
