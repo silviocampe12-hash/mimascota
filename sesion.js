@@ -25,7 +25,7 @@ export function pantallaAcceso(modo='login',mensaje=''){
  const aviso=h('p',{class:'pronto',role:'status'},mensaje);const titulo={login:'Iniciar sesión',registro:'Crear cuenta',recuperar:'Recuperar contraseña',cambiar:'Elegir nueva contraseña'}[modo];
  const btn=(texto,fn)=>h('button',{type:'button',class:'chip',onclick:fn},texto);
  const form=h('form',{class:'mimo-form',onsubmit:async e=>{
-  e.preventDefault();const f=e.currentTarget,b=f.querySelector('button[type=submit]');b.disabled=true;aviso.textContent='Conectando…';
+  e.preventDefault();const f=e.currentTarget,b=f.querySelector('button[type=submit]');b.disabled=true;aviso.textContent='Conectando…';if(modo==='login'){const figura=h('span',{class:'mimo-carga-escena mimo-carga-mini','aria-hidden':'true'});figura.innerHTML=globalThis.MimoAnimales?.carga()||'';aviso.prepend(figura);}
   try{const a=exigirCliente().auth,d=new FormData(f),email=String(d.get('email')||'').trim(),password=String(d.get('password')||'');
    if(modo==='login'){await resultado(a.signInWithPassword({email,password}));await entrar();}
    if(modo==='registro'){const x=await resultado(a.signUp({email,password,options:{emailRedirectTo:REDIRECT_URL}}));if(x.session)await entrar();else pantallaAcceso('login','Si el registro está habilitado, revisá tu correo y confirmá la cuenta.');}
