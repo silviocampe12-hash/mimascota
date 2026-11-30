@@ -120,7 +120,7 @@ function render() {
   persona.limpiar()
   const fragmento=location.hash.slice(1),[solicitada,detalle]=fragmento.split('/');
   let ruta = ['agregar-mascota','eliminar-mascota'].includes(solicitada)?'mascota':Object.hasOwn(vistas,solicitada)?solicitada:'mascota';
-  if(fragmento!==ultimaRuta){if(ruta==='mascota'){let id=null;try{id=detalle?decodeURIComponent(detalle):null;}catch{}perfiles.prepararRuta(solicitada==='agregar-mascota'?'agregar':solicitada==='eliminar-mascota'?'eliminar':'perfil',id);}if(ruta!=='publicar')comunidad.nuevaPublicacion();ultimaRuta=fragmento;}
+  if(fragmento!==ultimaRuta){if(ruta==='mascota'){let id=null;try{id=detalle?decodeURIComponent(detalle):null;}catch{}perfiles.prepararRuta(solicitada==='agregar-mascota'?'agregar':solicitada==='eliminar-mascota'?'eliminar':'perfil',id);}if(ruta!=='publicar'||detalle!=='editar')comunidad.nuevaPublicacion();ultimaRuta=fragmento;}
   // El rol proviene de Supabase; RLS protege las operaciones del directorio.
   const administrador = esAdmin()
   let tieneMascota = false
