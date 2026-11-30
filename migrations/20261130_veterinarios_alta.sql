@@ -3,6 +3,8 @@
 begin;
 -- Identifica nuevas invitaciones sin alterar las existentes.
 alter table mimo_v12_privado.invitaciones add column if not exists finalidad text not null default 'responsable' check(finalidad in ('responsable','veterinario'));
+-- Fichas anteriores permanecen identificadas como legado; todo nuevo veterinario exige alta.
+alter table public.perfiles_especiales add column if not exists alta_veterinaria_requerida boolean not null default false;
 create table if not exists mimo_v12_privado.vet_alta (
  perfil_id uuid primary key references public.perfiles_especiales(id),
  titular uuid unique references auth.users(id),
@@ -103,6 +105,7 @@ begin
     insert into public.perfiles_especiales_privados(id,contacto,notas) values(p,'','');
    end if;
    insert into mimo_v12_privado.vet_alta(perfil_id,correo_invitado) values(p,destino);
+   update public.perfiles_especiales f set alta_veterinaria_requerida=true where f.id=p;
   end if;
   perform 1 from public.perfiles_especiales f where f.id=p and f.estado<>'Archivado' for update;
   if not found then raise exception 'Ficha archivada'; end if;
@@ -203,10 +206,12 @@ end $$;
 create or replace function mimo_v12_privado.vet_proteger_publicacion()
 returns trigger language plpgsql security definer set search_path='' as $$
 begin
- if new.estado='Publicado local' and exists(select 1 from mimo_v12_privado.vet_alta a where a.perfil_id=new.id) and not exists(select 1 from mimo_v12_privado.vet_alta a where a.perfil_id=new.id and a.solicita and mimo_v12_privado.vet_aprobado(new.id) and new.tipo='veterinario' and new.autorizado and a.profesional->>'matricula'=new.matricula and a.profesional->>'nombre'=new.nombre and ((a.profesional->>'jurisdiccion')||' · '||(a.profesional->>'entidad'))=new.autoridad and a.profesional->>'pais'=new.pais and a.profesional->>'provincia'=new.provincia and a.profesional->>'localidad'=new.ciudad and a.profesional->>'especies'=new.especies and coalesce(a.profesional->>'cobertura','')=new.zona and coalesce(a.profesional->>'especialidades','')=new.especialidad and coalesce(a.profesional->>'descripcion','')=new.descripcion) then raise exception 'La ficha veterinaria requiere revisión y consentimiento'; end if;
+ if tg_op='INSERT' and new.tipo='veterinario' then new.alta_veterinaria_requerida:=true; end if;
+ if tg_op='UPDATE' and old.alta_veterinaria_requerida and (not new.alta_veterinaria_requerida or new.tipo<>'veterinario') then raise exception 'La ficha veterinaria no puede pasar al flujo anterior'; end if;
+ if new.estado='Publicado local' and (new.alta_veterinaria_requerida or exists(select 1 from mimo_v12_privado.vet_alta a where a.perfil_id=new.id)) and not exists(select 1 from mimo_v12_privado.vet_alta a where a.perfil_id=new.id and a.solicita and mimo_v12_privado.vet_aprobado(new.id) and new.tipo='veterinario' and new.autorizado and a.profesional->>'matricula'=new.matricula and a.profesional->>'nombre'=new.nombre and ((a.profesional->>'jurisdiccion')||' · '||(a.profesional->>'entidad'))=new.autoridad and a.profesional->>'pais'=new.pais and a.profesional->>'provincia'=new.provincia and a.profesional->>'localidad'=new.ciudad and a.profesional->>'especies'=new.especies and coalesce(a.profesional->>'cobertura','')=new.zona and coalesce(a.profesional->>'especialidades','')=new.especialidad and coalesce(a.profesional->>'descripcion','')=new.descripcion) then raise exception 'La ficha veterinaria requiere revisión y consentimiento'; end if;
  return new;
 end $$;
-create trigger vet_proteger_publicacion before update on public.perfiles_especiales for each row execute function mimo_v12_privado.vet_proteger_publicacion();
+create trigger vet_proteger_publicacion before insert or update on public.perfiles_especiales for each row execute function mimo_v12_privado.vet_proteger_publicacion();
 create or replace function mimo_v12_privado.vet_retira_responsable()
 returns trigger language plpgsql security definer set search_path='' as $$
 begin
@@ -223,7 +228,9 @@ create or replace function public.mimo_vet_v1(accion text,datos jsonb default '{
 returns jsonb language sql set search_path='' as $$ select mimo_v12_privado.vet_operar(accion,datos) $$;
 revoke all on function mimo_v12_privado.vet_confirmado(),mimo_v12_privado.vet_admin(),mimo_v12_privado.vet_titular(uuid),mimo_v12_privado.vet_aprobado(uuid),mimo_v12_privado.vet_campos(jsonb,text[]),mimo_v12_privado.vet_completo(jsonb,text[]),mimo_v12_privado.vet_datos(uuid),mimo_v12_privado.vet_operar(text,jsonb),mimo_v12_privado.vet_proteger_publicacion() from public,anon,authenticated;
 revoke all on function public.mimo_vet_v1(text,jsonb) from public,anon;
-grant execute on function mimo_v12_privado.vet_operar(text,jsonb),public.mimo_vet_v1(text,jsonb) to authenticated;
+grant execute on function mimo_v12_privado.vet_operar(text,jsonb),public.mimo_vet_v1(text,jsonb),mimo_v12_privado.vet_aprobado(uuid),mimo_v12_privado.vet_admin() to authenticated;
+-- Refuerzo restrictivo: mantiene RLS y los permisos históricos de las fichas de legado.
+create policy vet_lectura_gestionada on public.perfiles_especiales as restrictive for select to authenticated using (not alta_veterinaria_requerida or mimo_v12_privado.vet_aprobado(id) or mimo_v12_privado.vet_admin());
 -- Conserva la API institucional y excluye el circuito veterinario de las operaciones antiguas.
 CREATE OR REPLACE FUNCTION mimo_v12_privado.operar(accion text, datos jsonb)
  RETURNS jsonb
@@ -248,6 +255,7 @@ begin
  select exists(select 1 from public.permisos p where p.usuario_id=u and p.rol in ('administrador','superadministrador')) into admin;
  if accion in ('crear','listar_admin','revocar','quitar','revisar','crear_ficha') and not admin then raise exception 'Acceso administrativo requerido.'; end if;
  if accion='crear_ficha' then
+   if datos->>'tipo'='veterinario' then raise exception 'Usá Invitar veterinario'; end if;
    insert into public.perfiles_especiales(tipo,nombre,pais,provincia,ciudad,organizacion)
    values(datos->>'tipo',trim(datos->>'nombre'),upper(trim(datos->>'pais')),trim(datos->>'provincia'),trim(datos->>'ciudad'),case when datos->>'tipo'='rescatista' then datos->>'organizacion' else '' end)
    returning id into perfil;
@@ -266,11 +274,11 @@ begin
    token := datos->>'token';
    if token is null or token !~ '^[0-9a-f]{64}$' then raise exception 'Invitación inválida.'; end if;
    -- Bloqueo en el mismo orden que crear: primero ficha, luego invitación.
-   select i.perfil_id into perfil from mimo_v12_privado.invitaciones i where i.huella=sha256(convert_to(token,'UTF8')) and i.finalidad='responsable';
+   select i.perfil_id into perfil from mimo_v12_privado.invitaciones i where i.huella=sha256(convert_to(token,'UTF8')) and i.finalidad='responsable' and not exists(select 1 from mimo_v12_privado.vet_alta v where v.perfil_id=i.perfil_id);
    perform 1 from public.perfiles_especiales p where p.id=perfil and p.estado<>'Archivado' for update;
    if not found then raise exception 'Invitación inválida, vencida o revocada.'; end if;
    update mimo_v12_privado.invitaciones i set usado_en=now(),usado_por=u
-    where i.huella=sha256(convert_to(token,'UTF8')) and i.finalidad='responsable' and i.correo=correo_actual and i.usado_en is null and i.revocado_en is null and i.vence_en>now() returning * into inv;
+    where i.huella=sha256(convert_to(token,'UTF8')) and i.finalidad='responsable' and not exists(select 1 from mimo_v12_privado.vet_alta v where v.perfil_id=i.perfil_id) and i.correo=correo_actual and i.usado_en is null and i.revocado_en is null and i.vence_en>now() returning * into inv;
    if not found then raise exception 'Invitación inválida, vencida, usada, revocada o destinada a otro correo.'; end if;
    insert into mimo_v12_privado.responsables(perfil_id,usuario_id) values(inv.perfil_id,u) on conflict do nothing;
    return jsonb_build_object('perfil_id',inv.perfil_id);
@@ -287,7 +295,7 @@ begin
    return jsonb_build_object('ok',true);
  elsif accion='listar_admin' then
    return jsonb_build_object(
-    'fichas',(select coalesce(jsonb_agg(jsonb_build_object('id',p.id,'nombre',p.nombre,'tipo',p.tipo,'estado',p.estado) order by p.nombre),'[]'::jsonb) from public.perfiles_especiales p),
+    'fichas',(select coalesce(jsonb_agg(jsonb_build_object('id',p.id,'nombre',p.nombre,'tipo',p.tipo,'estado',p.estado,'alta_veterinaria_requerida',p.alta_veterinaria_requerida) order by p.nombre),'[]'::jsonb) from public.perfiles_especiales p),
     'invitaciones',(select coalesce(jsonb_agg(jsonb_build_object('id',i.id,'perfil_id',i.perfil_id,'nombre',p.nombre,'correo',i.correo,'vence_en',i.vence_en,'estado',case when i.usado_en is not null then 'Usada' when i.revocado_en is not null then 'Revocada' when i.vence_en<=now() then 'Vencida' else 'Pendiente' end) order by i.creado_en desc),'[]'::jsonb) from mimo_v12_privado.invitaciones i join public.perfiles_especiales p on p.id=i.perfil_id where i.finalidad='responsable'),
     'responsables',(select coalesce(jsonb_agg(jsonb_build_object('perfil_id',r.perfil_id,'usuario_id',r.usuario_id,'nombre',p.nombre,'correo',a.email)),'[]'::jsonb) from mimo_v12_privado.responsables r join public.perfiles_especiales p on p.id=r.perfil_id join auth.users a on a.id=r.usuario_id),
     'propuestas',(select coalesce(jsonb_agg(jsonb_build_object('id',s.id,'nombre',p.nombre,'zona',s.zona,'especies',s.especies,'descripcion',s.descripcion,'estado',s.estado) order by s.creado_en desc),'[]'::jsonb) from mimo_v12_privado.propuestas s join public.perfiles_especiales p on p.id=s.perfil_id where s.estado='Pendiente'));
