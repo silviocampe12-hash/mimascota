@@ -1,21 +1,22 @@
+import {aparienciaVista,configuracionVista} from './apariencia.js?v=38';
 // Mimo · router, estado y vistas
 import { h, limpiar, numero, leer, guardar } from './seguridad.js?v=15'
 import { VETS, PRODUCTOS } from './datos.js'
-import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=34'
+import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=38'
 import { crearVistaGuardias } from './guardias.js?v=15'
 import { crearAyuda } from './ayuda.js?v=33'
 import { crearBiblioteca } from './biblioteca.js?v=15'
-import { crearComunidad } from './comunidad.js?v=34'
+import { crearComunidad } from './comunidad.js?v=38'
 
 import { centroCiudad } from './ubicacion.js?v=32'
 import { crearPersona, mascotasReales, perfilVisible } from './usuario.js?v=24'
 import { accesoRuta, crearAdmin } from './admin.js?v=34'
-import { esAdmin, verificar, salir } from './sesion.js?v=34'
+import { esAdmin, verificar, salir } from './sesion.js?v=38'
 import { crearEspeciales } from './perfiles-especiales.js?v=34'
 
 import { misTurnosVista } from './turnos.js?v=23'
 
-import { limpiarMediosSociales } from './mascota-social.js?v=33'
+import { limpiarMediosSociales } from './mascota-social.js?v=38'
 
 /* ───────── Estado ───────── */
 const estado = {
@@ -42,6 +43,9 @@ const chips = (lista, actual, alElegir) => h('div', { class: 'fila' }, lista.map
 /* ───────── Vistas ───────── */
 const vistas = {
   social: comunidad.vista,
+  publicar: comunidad.publicar,
+  configuracion: configuracionVista,
+  apariencia: aparienciaVista,
 
   mapa: () => h('section', {},
     h('h1', {}, 'Mapa'),
@@ -107,14 +111,16 @@ const iniciarMapa = async () => {
 }
 
 /* ───────── Router ───────── */
+let ultimaRuta=null;
 function render() {
   limpiarMedios()
   limpiarMediosSociales()
   ayuda.limpiar()
   comunidad.limpiar()
   persona.limpiar()
-  const solicitada = location.hash.slice(1)
-  let ruta = Object.hasOwn(vistas, solicitada) ? solicitada : 'mascota'
+  const fragmento=location.hash.slice(1),[solicitada,detalle]=fragmento.split('/');
+  let ruta = ['agregar-mascota','eliminar-mascota'].includes(solicitada)?'mascota':Object.hasOwn(vistas,solicitada)?solicitada:'mascota';
+  if(fragmento!==ultimaRuta){if(ruta==='mascota'){let id=null;try{id=detalle?decodeURIComponent(detalle):null;}catch{}perfiles.prepararRuta(solicitada==='agregar-mascota'?'agregar':solicitada==='eliminar-mascota'?'eliminar':'perfil',id);}if(ruta!=='publicar')comunidad.nuevaPublicacion();ultimaRuta=fragmento;}
   // El rol proviene de Supabase; RLS protege las operaciones del directorio.
   const administrador = esAdmin()
   let tieneMascota = false
