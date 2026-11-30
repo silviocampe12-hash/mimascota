@@ -76,6 +76,20 @@
       </button>
     </div>`;
 
+  // Reservar el alto real del banner y los controles, también con zoom o fuente grande.
+  const topBar=nav.querySelector('.mimo-top'), bottomBar=nav.querySelector('.mimo-bottom');
+  function medirBarras(){
+    if(nav.hidden||!topBar||!bottomBar)return;
+    const root=document.documentElement;
+    const top=Math.ceil(topBar.getBoundingClientRect().height);
+    const bottom=Math.ceil(nav.getBoundingClientRect().height);
+    if(top>0)root.style.setProperty('--mimo-top-height',top+'px');
+    if(bottom>0)root.style.setProperty('--mimo-bottom-height',bottom+'px');
+  }
+  if(typeof ResizeObserver==='function'){const obs=new ResizeObserver(medirBarras);obs.observe(topBar);obs.observe(bottomBar);}
+  window.addEventListener('resize',medirBarras,{passive:true});
+  window.visualViewport?.addEventListener('resize',medirBarras,{passive:true});
+  medirBarras();
   const panels = [...nav.querySelectorAll('[data-panel]')];
   const triggers = [...nav.querySelectorAll('[data-menu]')];
   let opened = null;
@@ -133,7 +147,7 @@
   }
   function visibility(){
     document.body.classList.toggle('mimo-menu-activo',!nav.hidden);
-    if(nav.hidden){closeMenus();}
+    if(nav.hidden){closeMenus();}else medirBarras();
   }
   if (!nav.classList.contains('dock')) {
     const old = document.getElementById('salir');
