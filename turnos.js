@@ -46,14 +46,14 @@ function calendario(fecha,mes,seleccionar,mover,gestor=false){
  }
  c.append(g);return c;
 }
-export function turneroPerfil(perfil='demo'){
+export function turneroPerfil(perfil='demo',tipoFijo=null){
  if(!document.querySelector('link[href*="turnos.css"]'))document.head.append(h('link',{rel:'stylesheet',href:'./turnos.css?v=23'}));
  const demo=perfil==='demo', root=h('section',{class:'turnos-modulo'});
- let tipo='veterinaria', fecha=hoy(), mes=fechaUTC(fecha), duracion=1, seleccion=null, datos=null, version=0, nombreMascota='', servicio='', cargando=false;
+ let tipo=tipoFijo||'veterinaria', fecha=hoy(), mes=fechaUTC(fecha), duracion=1, seleccion=null, datos=null, version=0, nombreMascota='', servicio='', cargando=false;
  const msg=h('p',{class:'turnos-estado',role:'status','aria-live':'polite'}), cuerpo=h('div',{}), tabs=h('div',{class:'turnos-pestanas',role:'group','aria-label':'Tipo de agenda'});
  function parametros(){return {perfil,tipo,fecha};}
  function cabecera(){
-  tabs.replaceChildren(...Object.keys(etiquetas).map(k=>btn(etiquetas[k],()=>{if(tipo===k)return;tipo=k;duracion=1;seleccion=null;servicio='';datos=null;msg.textContent='';cargar();},tipo===k?'turnos-elegido':'',{'aria-pressed':tipo===k})));
+  tabs.replaceChildren(...Object.keys(etiquetas).filter(k=>!tipoFijo||k===tipoFijo).map(k=>btn(etiquetas[k],()=>{if(tipo===k)return;tipo=k;duracion=1;seleccion=null;servicio='';datos=null;msg.textContent='';cargar();},tipo===k?'turnos-elegido':'',{'aria-pressed':tipo===k})));
  }
  async function cargar(silencioso=false){
   silencioso=silencioso===true;const g=++version;cabecera();cargando=true;
@@ -62,12 +62,33 @@ export function turneroPerfil(perfil='demo'){
   catch(e){if(g===version){cargando=false;if(silencioso){msg.textContent='No se pudo actualizar la disponibilidad. Reintentando…';return;}cuerpo.replaceChildren(nota('No se pudo cargar la agenda: '+e.message),btn('Reintentar',()=>cargar()));}}
  }
  function disponible(hh,d=duracion){
+  if(datos?.gestionada)return !!datos.activa&&(datos.slots||[]).includes(hh);
   if(!datos?.activa||hh<9||hh+d>20||Date.parse(fecha+'T'+hora(hh)+':00-03:00')<=Date.now())return false;
   return !(datos.ocupados||[]).some(o=>hh<o.hora+o.duracion&&hh+d>o.hora);
+ }
+ function pintarGestionada(){
+  const d=datos,bloques=[],c=d.config||{},recargar=async(t,extraDatos={})=>{await rpc(t,{...parametros(),...extraDatos});await cargar();cambio();};
+  const input=(name,type,value,attrs={})=>h('input',{name,type,value,...attrs});
+  const tiempo=x=>String(x||'').slice(0,5);
+  const local=s=>new Intl.DateTimeFormat('sv-SE',{timeZone:zona,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(s)).replace(' ','T');
+  function form(t,fn,...campos){return h('form',{class:'turnos-form',onsubmit:async e=>{e.preventDefault();const form=e.currentTarget,b=form.querySelector('button[type=submit]');if(b.disabled)return;b.disabled=true;try{await fn(new FormData(form));msg.textContent='Cambios guardados.';}catch(err){msg.textContent=err.message;}finally{b.disabled=false;}}},...campos,h('button',{type:'submit',class:'turnos-boton turnos-primario'},t));}
+  if(d.gestor){
+   const dias=h('fieldset',{},h('legend',{},'Días de atención'),...['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map((x,i)=>label(x,h('input',{type:'checkbox',name:'dias',value:i+1,checked:(c.dias||[1,2,3,4,5]).includes(i+1)}))));
+   bloques.push(card(h('h3',{},'Configuración profesional'),nota(d.activa?'Reservas públicas habilitadas.':d.habilitada?'Agenda preparada; la publicación requiere aprobación.':'Recepción de turnos desactivada.'),form('Guardar disponibilidad',fd=>recargar('configurar',{dias:fd.getAll('dias').map(Number),apertura:fd.get('apertura'),cierre:fd.get('cierre'),minutos:Number(fd.get('minutos')),servicios:[...new Set(String(fd.get('servicios')).split(/\n/).map(x=>x.trim()).filter(Boolean))]}),dias,label('Apertura',input('apertura','time',tiempo(c.apertura)||'09:00',{required:true})),label('Cierre',input('cierre','time',tiempo(c.cierre)||'20:00',{required:true})),label('Duración (minutos)',input('minutos','number',c.minutos||30,{required:true,min:15,max:240,step:15})),label('Servicios (uno por línea)',h('textarea',{name:'servicios',required:true,rows:4,maxlength:2400},(c.servicios||servicios[tipo]).join('\n')))),c.perfil?btn(d.habilitada?'Desactivar recepción':'Activar recepción',ejecutar(null,msg,()=>recargar('habilitar',{habilitada:!d.habilitada}))):null));
+   bloques.push(card(h('h3',{},'Bloquear horarios'),form('Bloquear intervalo',fd=>recargar('bloquear',{inicio:fd.get('inicio'),fin:fd.get('fin')}),label('Desde (Argentina)',input('inicio','datetime-local','',{required:true})),label('Hasta (Argentina)',input('fin','datetime-local','',{required:true}))),...(d.bloqueos||[]).map(b=>fila(nota(cuando(b.inicio)+' – '+cuando(b.fin)),btn('Desbloquear',ejecutar(null,msg,()=>recargar('desbloquear',{id:b.id})))))));
+  }
+  bloques.push(calendario(fecha,mes,s=>{fecha=s;mes=fechaUTC(s);seleccion=null;cargar();},m=>{mes=m;pintar();},d.gestor));
+  if(d.activa){
+   bloques.push(card(h('h3',{},'Horarios disponibles'),nota('Duración: '+d.minutos+' minutos · horario argentino'),(d.slots||[]).length?h('div',{class:'turnos-horas'},...d.slots.map(s=>btn(timeFmt.format(new Date(s)),()=>{seleccion=s;pintar();},seleccion===s?'turnos-elegido':'',{'aria-pressed':seleccion===s}))):nota('No hay disponibilidad para esta fecha.')));
+   if(seleccion!==null&&disponible(seleccion))bloques.push(card(h('h3',{},'Confirmar reserva'),nota(cuando(seleccion)),form('Reservar',async fd=>{await recargar('reservar',{inicio:seleccion,mascota:fd.get('mascota'),servicio:fd.get('servicio')});seleccion=null;nombreMascota='';servicio='';pintar();},label('Mascota',input('mascota','text',nombreMascota,{required:true,maxlength:80,oninput:e=>nombreMascota=e.currentTarget.value})),label('Servicio',h('select',{name:'servicio',required:true,onchange:e=>servicio=e.currentTarget.value},...d.servicios.map(s=>h('option',{value:s,selected:s===servicio},s)))))));
+  }else bloques.push(nota('No recibe reservas públicas en este momento.'));
+  bloques.push(card(h('h3',{},d.gestor?'Reservas del día':'Mis reservas'),...(d.turnos||[]).map(t=>h('div',{class:'turnos-reserva'},fila(h('strong',{},franja(t)),h('span',{class:'turnos-etiqueta'},estados[t.estado]||t.estado)),h('p',{},t.mascota+' · '+t.servicio),t.estado==='reservado'&&(d.gestor||puedeCancelar(t))?btn('Cancelar',ejecutar(null,msg,async()=>{if(confirm('¿Cancelar reserva?'))await recargar('cancelar',{id:t.id});}),'turnos-peligro'):null,d.gestor&&t.estado==='reservado'&&Date.parse(t.inicio)>Date.now()?form('Reprogramar',fd=>recargar('reprogramar',{id:t.id,inicio:fd.get('inicio')}),label('Nuevo horario',input('inicio','datetime-local',local(t.inicio),{required:true}))):null,d.gestor&&t.estado==='reservado'&&Date.parse(t.inicio)<=Date.now()?btn('Marcar atendido',ejecutar(null,msg,()=>recargar('atender',{id:t.id}))):null))));
+  cuerpo.replaceChildren(...bloques);
  }
  function pintar(){
   if(!datos||cargando)return;
   const d=datos, bloques=[];
+  if(d.gestionada){pintarGestionada();return;}
   if(d.puede_habilitar)bloques.push(card(h('strong',{},d.activa?'Agenda habilitada':'Agenda deshabilitada'),nota('El responsable decide si este servicio recibe reservas.'),btn(d.activa?'Deshabilitar nuevas reservas':'Habilitar agenda',ejecutar(null,msg,async()=>{if(!d.activa&&!confirm('¿Confirmás que el titular autorizó habilitar los turnos de este servicio?'))return;await rpc('habilitar',{perfil,tipo,habilitada:!d.activa});await cargar();msg.textContent='Configuración guardada.';}))));
   bloques.push(calendario(fecha,mes,s=>{fecha=s;mes=fechaUTC(s);seleccion=null;msg.textContent='';cargar();},m=>{mes=m;pintar();},d.gestor));
   if(d.activa){
