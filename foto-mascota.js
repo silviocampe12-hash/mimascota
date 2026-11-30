@@ -63,8 +63,13 @@ export function portadaMascotaPropia(m,alGuardar){
  const archivo=h('input',{type:'file',accept:'image/jpeg,image/png,image/webp,image/avif',hidden:true});
  const guardar=async portada=>{await resultado(sb.rpc('mimo_portada_mascota_v1',{mascota:m.id,portada}));alGuardar();};
  archivo.addEventListener('change',async()=>{const f=archivo.files[0];if(!f)return;archivo.disabled=true;estado.textContent='Guardando portada…';try{if(!f.type.startsWith('image/')||f.size>12*1024*1024)throw Error('Elegí una imagen de hasta 12 MB.');const b=await createImageBitmap(f);try{const c=document.createElement('canvas');c.width=900;c.height=360;const x=c.getContext('2d'),r=Math.max(c.width/b.width,c.height/b.height);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,(c.width-b.width*r)/2,(c.height-b.height*r)/2,b.width*r,b.height*r);let portada='';for(const q of [.85,.65,.45,.25]){portada=c.toDataURL('image/jpeg',q);if(valido(portada))break;}if(!valido(portada))throw Error('No se pudo comprimir la portada');await guardar(portada);}finally{b.close();}}catch(e){estado.textContent=e.message;}finally{archivo.disabled=false;archivo.value='';}});
- const quitar=h('button',{type:'button',class:'chip',hidden:true,onclick:async()=>{if(!confirm('¿Quitar la portada?'))return;quitar.disabled=true;try{await guardar('');}catch(e){estado.textContent=e.message;}finally{quitar.disabled=false;}}},'Quitar portada');
- box.append(h('div',{class:'fila'},h('button',{type:'button',class:'chip',onclick:()=>archivo.click()},'Cambiar portada'),quitar),archivo,estado);
- rpcPerfiles('mi_mascota',{mascota:m.id}).then(d=>{if(box.isConnected&&valido(d.portada)){imagen.src=d.portada;imagen.hidden=false;box.querySelector('.mascota-portada-vacia').hidden=true;quitar.hidden=false;}}).catch(e=>{estado.textContent=e.message;});
+ const quitar=h('button',{type:'button',disabled:true,onclick:async()=>{menu.open=false;if(!confirm('¿Quitar la portada?'))return;quitar.disabled=true;try{await guardar('');}catch(e){estado.textContent=e.message;}finally{quitar.disabled=false;}}},'Quitar portada');
+ const resumen=h('summary',{'aria-label':'Opciones de foto de portada',title:'Opciones de portada'},'⋮');
+ const cambiar=h('button',{type:'button',onclick:()=>{menu.open=false;archivo.click();}},'Cambiar portada');
+ const menu=h('details',{class:'mascota-portada-menu'},resumen,h('div',{class:'mascota-portada-opciones'},cambiar,quitar));
+ menu.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){e.preventDefault();menu.open=false;resumen.focus();}});
+ menu.addEventListener('focusout',e=>{if(e.relatedTarget&&!menu.contains(e.relatedTarget))menu.open=false;});
+ box.append(menu,archivo,estado);
+ rpcPerfiles('mi_mascota',{mascota:m.id}).then(d=>{if(box.isConnected&&valido(d.portada)){imagen.src=d.portada;imagen.hidden=false;box.querySelector('.mascota-portada-vacia').hidden=true;quitar.disabled=false;}}).catch(e=>{estado.textContent=e.message;});
  return box;
 }
