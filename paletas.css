@@ -301,3 +301,113 @@ nav.mimo-nav .mimo-bottom button.mimo-urgencias[aria-expanded=true] .mimo-sos-ci
  #layout .chat-tabs>button{flex:1;min-width:0;padding-inline:.35rem;font-size:.86rem}
  #layout .chat-empty{min-height:250px}
 }
+
+/* v38 — una sola cabecera, seis destinos inferiores, apariencia centralizada. */
+body.mimo-menu-activo{--mimo-top-default:4.25rem;padding-top:calc(var(--mimo-top-height,var(--mimo-top-default)) + .65rem)}
+body.mimo-menu-activo nav.mimo-nav{padding:0;overflow:visible}
+body.mimo-menu-activo nav.mimo-nav .mimo-top{
+ display:grid;grid-template-columns: minmax(0,1fr) 46px;grid-template-rows:1fr;
+ height:4.25rem;gap:.35rem;padding:.4rem .65rem;align-items:center;
+}
+nav.mimo-nav .mimo-banner{
+ display:block;position:relative;isolation:isolate;overflow:hidden;width:100%;height:3.35rem;
+ grid-column:1;grid-row:1;
+}
+nav.mimo-nav .mimo-brand{
+ position:absolute;z-index:2;top:50%;left:calc(50% + 23px);transform:translate(-50%,-50%);
+ font-size:clamp(1.8rem,6vw,2.25rem);animation:mimo-logo-ciclo 20s linear infinite;
+}
+nav.mimo-nav .mimo-actions{grid-column:2;grid-row:1;align-self:center;justify-self:end}
+nav.mimo-nav .mimo-perfil-anchor>button.mimo-hamburguesa{
+ width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:.65rem;display:grid;place-items:center
+}
+nav.mimo-nav .mimo-hamburguesa svg{width:28px;height:28px}
+nav.mimo-nav .mimo-publicidad{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+nav.mimo-nav .mimo-anuncio{
+ justify-content:center;transform:translateX(-105%);opacity:0;
+ animation:mimo-anuncio-ciclo 40s linear infinite;gap:.45rem;padding:.2rem .4rem;
+}
+nav.mimo-nav .mimo-anuncio-dos{animation-delay:20s}
+nav.mimo-nav .mimo-anuncio-copy{min-width:0}
+nav.mimo-nav .mimo-anuncio-nombre strong{font-size:clamp(.77rem,3.3vw,.98rem)}
+nav.mimo-nav .mimo-anuncio-eslogan{font-size:clamp(.64rem,2.8vw,.8rem)}
+nav.mimo-nav .mimo-carrera-publicitaria{
+ position:absolute;top:50%;left:0;width:100%;height:3rem;display:flex;align-items:center;gap:.1rem;
+ z-index:3;color:var(--mimo-primary);pointer-events:none;
+ transform:translate(-100%,-50%);animation:mimo-carrera-ciclo 20s linear infinite;
+}
+nav.mimo-nav .mimo-carrera-publicitaria .mimo-animal{width:54px;height:44px;fill:currentColor;stroke:none}
+nav.mimo-nav .mimo-carrera-publicitaria .mimo-animal path[stroke],nav.mimo-nav .mimo-carrera-publicitaria .mimo-animal g{stroke:currentColor}
+.mimo-animal{overflow:visible;transform-origin:50% 65%}
+.mimo-animal .mimo-patas-atras{transform-origin:35% 65%;animation:mimo-paso .3s ease-in-out infinite alternate}
+.mimo-animal .mimo-patas-adelante{transform-origin:60% 65%;animation:mimo-paso .3s ease-in-out infinite alternate-reverse}
+@keyframes mimo-paso{from{transform:rotate(-22deg)}to{transform:rotate(24deg)}}
+@keyframes mimo-logo-ciclo{0%,42%{opacity:1}47%,96%{opacity:0}100%{opacity:1}}
+@keyframes mimo-carrera-ciclo{0%,39%{transform:translate(-100%,-50%);opacity:0}40%{transform:translate(-40%,-50%);opacity:1}53%{transform:translate(115%,-50%);opacity:1}54%,100%{transform:translate(115%,-50%);opacity:0}}
+@keyframes mimo-anuncio-ciclo{0%,26%{opacity:0;transform:translateX(-105%)}30%,46%{opacity:1;transform:translateX(0)}49%{opacity:0;transform:translateX(105%)}50%,100%{opacity:0;transform:translateX(105%)}}
+nav.mimo-nav .mimo-bottom{
+ grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.9fr) repeat(3,minmax(0,.666667fr));
+ gap:.15rem;padding:.35rem .15rem calc(.35rem + env(safe-area-inset-bottom));min-height:4.3rem;
+}
+nav.mimo-nav .mimo-bottom>a:not(.mimo-urgencias),nav.mimo-nav .mimo-bottom>button{
+ padding:.3rem .1rem;min-height:3.5rem;gap:.2rem;white-space:normal;font-size:clamp(.60rem,2.35vw,.82rem);border-radius:.55rem;
+}
+nav.mimo-nav .mimo-bottom svg{width:24px;height:24px}
+nav.mimo-nav .mimo-bottom button.mimo-urgencias{
+ position:static;align-self:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:.3rem .1rem!important;min-height:3.5rem;gap:.2rem;color:#a52332!important;background:transparent!important;
+}
+nav.mimo-nav .mimo-sos-text{
+ display:grid;place-items:center;min-height:24px;font:850 clamp(.67rem,2.5vw,.9rem)/1 system-ui,sans-serif;color:#b52235;letter-spacing:-.05em;
+}
+:root[data-tema="oscuro"] nav.mimo-nav .mimo-bottom button.mimo-urgencias,:root[data-tema="oscuro"] nav.mimo-nav .mimo-sos-text{color:#ff9ca6!important}
+nav.mimo-nav .mimo-bottom button.mimo-urgencias[aria-expanded=true]{outline:1px solid currentColor;outline-offset:-2px}
+nav.mimo-nav .mimo-bottom [data-menu="mascotas"] svg{fill:currentColor;stroke-width:1.2}
+nav.mimo-nav .mimo-perfil-anchor>.mimo-panel{max-height:calc(100dvh - 5.6rem);width:min(360px,calc(100vw - 1.3rem));top:calc(100% + .8rem)}
+.mimo-menu-mascotas-lista{border-top:1px solid var(--mimo-menu-borde);margin-top:.75rem;padding-top:.7rem}
+.mimo-menu-mascotas-lista h3{font-size:.93rem;margin:.2rem .3rem .5rem;color:var(--mimo-text)}
+nav.mimo-nav .mimo-panel .mimo-menu-mascota{background:var(--mimo-menu-fila);color:var(--mimo-text)}
+#vista>.social-comunidad>.social-fondo{top:var(--mimo-top-height,4.25rem);height:calc(100% - var(--mimo-top-height,4.25rem) - var(--mimo-bottom-height,4.3rem))}
+#vista>.social-publicar{background:transparent;max-width:43rem}
+#vista>.social-publicar .social-editor{margin:0}
+#vista>.social-publicar .social-editor textarea{min-height:9rem}
+#vista>.apariencia-pagina{max-width:55rem;margin-inline:auto;background:transparent}
+.apariencia-card{display:grid;gap:.8rem;padding:1rem}
+.apariencia-card h2,.apariencia-card p{margin:0}
+.apariencia-modos,.apariencia-paletas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.65rem}
+.apariencia-modos button{min-height:44px}
+.apariencia-paleta{display:grid;gap:.6rem;justify-items:start;text-align:left;min-height:84px;padding:.8rem;border:1px solid var(--mimo-border);border-radius:.8rem;background:var(--mimo-surface);color:var(--mimo-text);font-weight:600;cursor:pointer}
+.apariencia-paleta[aria-pressed=true]{border:2px solid var(--mimo-primary);background:var(--mimo-soft);color:var(--mimo-text)}
+:root[data-tema="oscuro"] #vista .apariencia-paleta[aria-pressed=true]{background:var(--mimo-soft);color:var(--mimo-text);border-color:var(--mimo-primary)}
+.apariencia-muestras{display:flex;gap:.25rem}
+.apariencia-muestras i{width:1.65rem;height:1.65rem;border-radius:50%;border:1px solid #8888;background:var(--muestra-a)}
+.apariencia-muestras i:nth-child(2){background:var(--muestra-b)}
+.apariencia-muestras i:nth-child(3){background:var(--muestra-c)}
+.apariencia-muestras[data-muestra=mandarina]{--muestra-a:#C74917;--muestra-b:#6247C7;--muestra-c:#FFF8F0}
+.apariencia-muestras[data-muestra=salvia]{--muestra-a:#357665;--muestra-b:#BF4D25;--muestra-c:#F9F7EF}
+.apariencia-muestras[data-muestra=uva]{--muestra-a:#5637C4;--muestra-b:#67801C;--muestra-c:#F5F2FF}
+.apariencia-muestras[data-muestra=mango]{--muestra-a:#D96632;--muestra-b:#236A55;--muestra-c:#F1FBF4}
+.apariencia-muestras[data-muestra=cacao]{--muestra-a:#8D5139;--muestra-b:#F0A46D;--muestra-c:#FFF7EB}
+.apariencia-muestras[data-muestra=oceano]{--muestra-a:#27687C;--muestra-b:#E77B48;--muestra-c:#F1F8FB}
+.apariencia-muestras[data-muestra=lavanda]{--muestra-a:#7051B8;--muestra-b:#FFB38A;--muestra-c:#F7F2FF}
+.apariencia-muestras[data-muestra=oliva]{--muestra-a:#64723B;--muestra-b:#E6B44D;--muestra-c:#FAF8EB}
+.apariencia-muestras[data-muestra=frambuesa]{--muestra-a:#A43F68;--muestra-b:#FFC1A8;--muestra-c:#FFF5F5}
+.apariencia-fondo-preview{width:100%;max-height:240px;aspect-ratio:16/9;object-fit:cover;border-radius:.8rem}
+.apariencia-pagina [hidden]{display:none!important}
+.mimo-carga{min-height:65dvh;display:grid;align-content:center;justify-items:center;gap:.8rem;color:var(--mimo-primary)}
+.mimo-carga-escena{position:relative;width:min(290px,80vw);height:100px;border-bottom:2px solid var(--mimo-border);overflow:hidden}
+.mimo-carga-animales{position:absolute;inset:0;animation:mimo-carga-correr 2.4s ease-in-out infinite alternate}
+.mimo-carga-animales .mimo-animal{position:absolute;left:calc(50% - 45px);bottom:.3rem;width:90px;height:72px;opacity:0;animation:mimo-carga-especie 3.6s linear infinite}
+.mimo-carga-animales .mimo-animal-gato{animation-delay:1.2s}
+.mimo-carga-animales .mimo-animal-caballo{animation-delay:2.4s}
+@keyframes mimo-carga-correr{from{transform:translateX(-25%)}to{transform:translateX(25%)}}
+@keyframes mimo-carga-especie{0%{opacity:0;scale:.86}5%,29%{opacity:1;scale:1}34%,100%{opacity:0;scale:.86}}
+@media(prefers-reduced-motion:reduce){
+ nav.mimo-nav .mimo-brand{animation:mimo-logo-ciclo 20s steps(1,end) infinite}
+ nav.mimo-nav .mimo-carrera-publicitaria{display:none}
+ nav.mimo-nav .mimo-anuncio{animation:mimo-anuncio-estatico-v38 40s steps(1,end) infinite;transform:none}
+ nav.mimo-nav .mimo-anuncio-dos{animation-delay:20s}
+ .mimo-carga-animales,.mimo-carga-animales .mimo-animal,.mimo-animal .mimo-patas-atras,.mimo-animal .mimo-patas-adelante{animation:none}
+ .mimo-carga-animales .mimo-animal-perro{opacity:1}
+}
+@keyframes mimo-anuncio-estatico-v38{0%,26%{opacity:0}27%,49%{opacity:1}50%,100%{opacity:0}}
