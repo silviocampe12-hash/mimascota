@@ -1,0 +1,47 @@
+/* Dos perritos en la cabecera publicitaria. No modifica la pantalla de carga. */
+nav.mimo-nav .mimo-carrera-publicitaria {
+  --perro-duracion: 1.8s; /* 12 cuadros / 1.8 s = 6.67 fps */
+  --perro-ancho: 64px;
+  gap: .25rem;
+  animation-name: mimo-carrera-perros;
+}
+.mimo-carrera-publicitaria .mimo-dog-runner {
+  display: block;
+  flex: 0 0 var(--perro-ancho);
+  width: var(--perro-ancho);
+  aspect-ratio: 358 / 230;
+  background-color: var(--mimo-primary);
+  -webkit-mask: url("./perro.svg") no-repeat 0% 0% / 1200% 100%;
+  mask: url("./perro.svg") no-repeat 0% 0% / 1200% 100%;
+  mask-mode: alpha;
+  animation: mimo-perro-fotogramas var(--perro-duracion) steps(1,end) infinite;
+}
+.mimo-carrera-publicitaria .mimo-dog-runner--dos {
+  animation-delay: -.45s;
+}
+/* Se conserva el ciclo de 20 s del banner y se alarga el paso de 2.6 a 4.1 s. */
+@keyframes mimo-carrera-perros {
+  0%,32% { transform: translate(-140px,-50%); opacity: 0; }
+  32.5% { transform: translate(-140px,-50%); opacity: 1; }
+  53% { transform: translate(105%,-50%); opacity: 1; }
+  54%,100% { transform: translate(105%,-50%); opacity: 0; }
+}
+@keyframes mimo-perro-fotogramas {
+  0.000000% { -webkit-mask-position: 0.000000% 0%; mask-position: 0.000000% 0%; }
+  8.333333% { -webkit-mask-position: 9.090909% 0%; mask-position: 9.090909% 0%; }
+  16.666667% { -webkit-mask-position: 18.181818% 0%; mask-position: 18.181818% 0%; }
+  25.000000% { -webkit-mask-position: 27.272727% 0%; mask-position: 27.272727% 0%; }
+  33.333333% { -webkit-mask-position: 36.363636% 0%; mask-position: 36.363636% 0%; }
+  41.666667% { -webkit-mask-position: 45.454545% 0%; mask-position: 45.454545% 0%; }
+  50.000000% { -webkit-mask-position: 54.545455% 0%; mask-position: 54.545455% 0%; }
+  58.333333% { -webkit-mask-position: 63.636364% 0%; mask-position: 63.636364% 0%; }
+  66.666667% { -webkit-mask-position: 72.727273% 0%; mask-position: 72.727273% 0%; }
+  75.000000% { -webkit-mask-position: 81.818182% 0%; mask-position: 81.818182% 0%; }
+  83.333333% { -webkit-mask-position: 90.909091% 0%; mask-position: 90.909091% 0%; }
+  91.666667% { -webkit-mask-position: 100.000000% 0%; mask-position: 100.000000% 0%; }
+  100% { -webkit-mask-position: 100% 0%; mask-position: 100% 0%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  nav.mimo-nav .mimo-carrera-publicitaria { display: none; animation: none; }
+  .mimo-carrera-publicitaria .mimo-dog-runner { animation: none; }
+}
