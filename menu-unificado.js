@@ -90,7 +90,7 @@
       <div class="mimo-menu-mascotas-lista" id="mimo-menu-mascotas-lista" aria-live="polite"></div>
     </section>
     <div class="mimo-bottom">
-      <a data-nav="publicar" href="${route('publicar')}" aria-label="Crear publicación">${svg('sos')}<span>Publicar</span></a>
+      <a data-nav="publicar" href="${route('publicar/nueva')}" aria-label="Crear publicación">${svg('sos')}<span>Publicar</span></a>
       <a class="mimo-bottom-destino" data-nav="comunidad" href="${route('social')}" aria-label="Ir a Comunidad">${svg('community')}<span>Comunidad</span></a>
       <button type="button" data-menu="mascotas" aria-controls="menu-mascotas" aria-expanded="false" aria-label="Mis mascotas">${svg('paw')}<span>Mascotas</span></button>
       <button type="button" data-menu="explorar" aria-controls="menu-explorar" aria-expanded="false">${svg('explore')}<span>Explorar</span></button>
