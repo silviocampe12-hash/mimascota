@@ -11,7 +11,7 @@ import { centroCiudad } from './ubicacion.js?v=32'
 import { crearPersona, mascotasReales, perfilVisible } from './usuario.js?v=24'
 import { accesoRuta, crearAdmin } from './admin.js?v=33'
 import { esAdmin, verificar, salir } from './sesion.js?v=33'
-import { crearEspeciales } from './perfiles-especiales.js?v=29'
+import { crearEspeciales } from './perfiles-especiales.js?v=33'
 
 import { misTurnosVista } from './turnos.js?v=23'
 
