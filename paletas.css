@@ -458,6 +458,7 @@ nav.mimo-nav .mimo-top .mimo-perfil-anchor>button.mimo-hamburguesa[aria-expanded
 /* v42 — Comunidad: un único disparador de texto, tres grupos independientes. */
 #vista .social-filtro-desplegable{position:relative;min-width:0;display:grid;gap:.25rem;justify-items:start}
 #vista .social-filtro-desplegable>button.social-filtrar{
+ display:inline-flex;align-items:center;gap:.45rem;
  appearance:none;background:transparent!important;color:var(--mimo-text)!important;
  border:0!important;border-radius:0;box-shadow:none!important;
  padding:.4rem 0;min-height:40px;font:inherit;font-weight:650;cursor:pointer;
