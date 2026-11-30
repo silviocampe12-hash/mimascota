@@ -1,3 +1,4 @@
+import {guardiasPublicasVista} from './veterinarios.js?v=44';
 import { almacen } from './almacenamiento.js?v=15';
 // Mimo: guardias veterinarias. Prototipo local, sin verificación profesional.
 import { h } from './seguridad.js?v=15';
@@ -37,7 +38,9 @@ const suave=texto=>h('p',{class:'suave'},texto);
 const fila=(...hijos)=>h('div',{class:'fila'},...hijos);
 const campo=(name,etiqueta,type='text',value='',required=true)=>h('label',{class:'mimo-campo'},etiqueta,h('input',{name,type,value,required,maxlength:150}));
 const mostrarFecha=v=>formato.format(instante(v));
-export function crearVistaGuardias(render) {
+export function crearVistaGuardias(render) {return guardiasPublicasVista;}
+// Prototipo histórico conservado para una migración revisada; ya no se ofrece como guardia pública.
+function crearVistaGuardiasLocal(render) {
   let guardias=[], error='', gestion=false, editId=null;
   try {
     const datos=JSON.parse(almacen.getItem(KEY)||'[]');
