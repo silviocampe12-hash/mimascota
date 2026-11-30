@@ -12,11 +12,25 @@
     explore: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
     help: '<path d="M12 20s-8-4.5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6.5-8 11-8 11Z"/>',
     messages: '<path d="M20 11.5a8 8 0 0 1-8 8 8 8 0 0 1-3.5-.8L4 20l1.3-4.5A8 8 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/>',
-    sos: '<path d="M12 5v14M5 12h14"/>'
+    sos: '<path d="M12 5v14M5 12h14"/>',
+    vet: '<path d="M4 4v6a5 5 0 0 0 10 0V4M2 4h4m6 0h4M9 15v2a4 4 0 0 0 8 0v-2"/><circle cx="18" cy="12" r="3"/>',
+    paw: '<ellipse cx="5.5" cy="9" rx="2" ry="3"/><ellipse cx="10" cy="5.5" rx="2" ry="3"/><ellipse cx="15" cy="5.5" rx="2" ry="3"/><ellipse cx="19.5" cy="9" rx="2" ry="3"/><path d="M12 12c-4 0-7 4-6 7 1 3 4 2 6 1 2 1 5 2 6-1 1-3-2-7-6-7Z"/>',
+    bird: '<path d="M3 19c4-3 5-6 5-10a5 5 0 0 1 10 0l3 2-3 1c-1 5-5 7-10 7H3Z"/><path d="M10 14c3 0 5-2 5-4"/><circle cx="15" cy="8" r=".5"/>',
+    map: '<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2V5Zm6-2v16m6-14v16"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+    book: '<path d="M12 5C9 3 5 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-2-1-6-1-9 1Zm0 0v15"/>',
+    bag: '<path d="M5 8h14l2 13H3L5 8Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/>',
+    store: '<path d="M4 10v11h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0Zm6 11v-6h6v6"/>',
+    people: '<circle cx="9" cy="7" r="3"/><path d="M2 20v-2a7 7 0 0 1 14 0v2m2-16a3 3 0 0 1 0 6m1 4a5 5 0 0 1 3 4v2"/>',
+    shield: '<path d="M12 3 3 7v5c0 4 4 7 9 9 5-2 9-5 9-9V7l-9-4Z"/><path d="m8 12 3 3 5-6"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="8"/>',
+    logout: '<path d="M10 3H4v18h6m4-14 5 5-5 5m-5-5h12"/>',
+    chevron: '<path d="m9 5 7 7-7 7"/>'
   };
   const svg = (key) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + icon[key] + '</svg>';
 
   nav.innerHTML = `
+    <div class="mimo-menu-overlay" aria-hidden="true" hidden></div>
     <div class="mimo-top"><div class="mimo-banner">
       <span class="mimo-brand mimo-wordmark" aria-label="mimos">mim<span class="mimo-wordmark-o">o<span class="mimo-wordmark-paw" aria-hidden="true"><i></i><i></i><i></i></span></span>s</span>
       <div class="mimo-publicidad" role="region" aria-label="Publicidades ficticias de demostración">
@@ -92,10 +106,31 @@
   medirBarras();
   const panels = [...nav.querySelectorAll('[data-panel]')];
   const triggers = [...nav.querySelectorAll('[data-menu]')];
+  const overlay=nav.querySelector('.mimo-menu-overlay');
+  const iconos=new Map([["Mis mascotas","paw"],["Mis turnos","calendar"],["Configuración y perfil","settings"],["Administración","shield"],["Cerrar sesión","logout"],["Mapa","map"],["Eventos","calendar"],["Biblioteca","book"],["Catálogo","bag"],["Tienda","store"],["Directorio veterinario","vet"],["Adopción y ayuda","help"],["Rescatistas y protectoras","people"],["Perfiles institucionales","shield"],["Guardia veterinaria","vet"],["Mascota perdida o encontrada","paw"],["Alerta por fauna silvestre","bird"]]);
+  // Conservar los mismos enlaces, permisos e identificadores existentes.
+  for(const panel of panels){
+    const titulo=panel.querySelector('h2');
+    titulo.id=panel.id+'-titulo';
+    panel.setAttribute('aria-labelledby',titulo.id);
+    panel.setAttribute('role','region');
+    const cabecera=document.createElement('span');cabecera.className='mimo-panel-titulo-icono';
+    cabecera.innerHTML=svg(({perfil:'profile',explorar:'explore',ayudar:'help',urgencias:'sos'})[panel.dataset.panel]);
+    titulo.prepend(cabecera);
+    for(const item of panel.querySelectorAll('a,button:not(.mimo-close)')){
+      const texto=item.textContent.trim(),key=iconos.get(texto);if(!key)continue;
+      const badge=document.createElement('span');badge.className='mimo-panel-icono';badge.innerHTML=svg(key);
+      const label=document.createElement('span');label.className='mimo-panel-texto';label.textContent=texto;
+      const arrow=document.createElement('span');arrow.className='mimo-panel-flecha';arrow.innerHTML=svg('chevron');
+      item.replaceChildren(badge,label,arrow);item.classList.add('mimo-panel-opcion');
+    }
+  }
   let opened = null;
   function closeMenus(returnFocus = false) {
     const former = opened;
     opened = null;
+    overlay.hidden=true;
+    nav.classList.remove('mimo-menu-abierto');
     for (const panel of panels) panel.hidden = true;
     for (const trigger of triggers) trigger.setAttribute('aria-expanded','false');
     if (returnFocus && former) former.focus();
@@ -109,12 +144,14 @@
       if (!panel) return;
       opened = trigger;
       panel.hidden = false;
+      overlay.hidden=false;
+      nav.classList.add('mimo-menu-abierto');
       trigger.setAttribute('aria-expanded','true');
-      panel.querySelector('a,button:not(.mimo-close)')?.focus();
+      panel.querySelector('a:not([hidden]),button:not(.mimo-close):not([hidden])')?.focus({preventScroll:true});
     });
   }
   nav.addEventListener('click', e=>{
-    if (e.target.closest('.mimo-close')) closeMenus(true);
+    if (e.target.closest('.mimo-close,.mimo-menu-overlay')) closeMenus(true);
     else if (e.target.closest('a')) {closeMenus(); }
   });
   document.addEventListener('keydown',e=>{
@@ -162,6 +199,6 @@
   visibility();
   updateCurrent();
   window.addEventListener('hashchange',()=>{closeMenus();updateCurrent();});
-  window.addEventListener('popstate',updateCurrent);
+  window.addEventListener('popstate',()=>{closeMenus();updateCurrent();});
   window.addEventListener('mimo-navegacion',updateCurrent);
 })();
