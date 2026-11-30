@@ -19,12 +19,53 @@ nav.mimo-nav .mimo-carrera-publicitaria {
 .mimo-carrera-publicitaria .mimo-dog-runner--dos {
   animation-delay: -.45s;
 }
-/* Se conserva el ciclo de 20 s del banner y se alarga el paso de 2.6 a 4.1 s. */
+/* Reloj compartido: 20 s por anuncio, 40 s por alternancia.
+   La izquierda del grupo de perros y la derecha del anuncio mantienen 8 px de separación.
+   El logo se recorta de izquierda a derecha mientras pasa el perro delantero. */
+nav.mimo-nav .mimo-banner{
+  --mimo-carrera-inicio: -140px;
+  --mimo-carrera-separacion: 8px;
+  --mimo-carrera-cabeza: 120px;
+}
+nav.mimo-nav .mimo-brand-recorte{
+  position:absolute;inset:0;z-index:2;pointer-events:none;
+  animation:mimo-logo-barrido 20s linear infinite;
+}
+nav.mimo-nav .mimo-brand-recorte .mimo-brand{
+  animation:none;
+  opacity:1;
+}
+nav.mimo-nav .mimo-publicidad{z-index:1}
+nav.mimo-nav .mimo-top .mimo-anuncio{
+  animation:mimo-anuncio-seguir 40s linear infinite both;
+}
+nav.mimo-nav .mimo-top .mimo-anuncio-dos{animation-delay:20s}
+nav.mimo-nav .mimo-top .mimo-perfil-anchor>button.mimo-hamburguesa{
+  animation:mimo-menu-anuncio-seguir 40s steps(1,end) infinite;
+}
 @keyframes mimo-carrera-perros {
-  0%,32% { transform: translate(-140px,-50%); opacity: 0; }
-  32.5% { transform: translate(-140px,-50%); opacity: 1; }
-  53% { transform: translate(105%,-50%); opacity: 1; }
-  54%,100% { transform: translate(105%,-50%); opacity: 0; }
+  0%,32% { transform: translate(var(--mimo-carrera-inicio),-50%); opacity: 0; }
+  32.5% { transform: translate(var(--mimo-carrera-inicio),-50%); opacity: 1; }
+  53% { transform: translate(calc(100% + var(--mimo-carrera-separacion)),-50%); opacity: 1; }
+  54%,100% { transform: translate(calc(100% + var(--mimo-carrera-separacion)),-50%); opacity: 0; }
+}
+@keyframes mimo-anuncio-seguir {
+  0%,16% { transform:translateX(calc(-100% + var(--mimo-carrera-inicio) - var(--mimo-carrera-separacion)));opacity:0; }
+  16.25% { transform:translateX(calc(-100% + var(--mimo-carrera-inicio) - var(--mimo-carrera-separacion)));opacity:1; }
+  26.5%,46% { transform:translateX(0);opacity:1; }
+  49% { transform:translateX(101%);opacity:1; }
+  50%,100% { transform:translateX(101%);opacity:0; }
+}
+@keyframes mimo-logo-barrido{
+  0%,32.5%{clip-path:inset(0 0 0 calc(var(--mimo-carrera-inicio) + var(--mimo-carrera-cabeza)))}
+  53%,91.99%{clip-path:inset(0 0 0 calc(100% + var(--mimo-carrera-separacion) + var(--mimo-carrera-cabeza)))}
+  92%{clip-path:inset(0 100% 0 0)}
+  98%,100%{clip-path:inset(0 0 0 0)}
+}
+@keyframes mimo-menu-anuncio-seguir{
+  0%,49%,99%,100%{color:var(--mimo-primary)}
+  26.5%{color:#fff8ed}
+  76.5%{color:#efffec}
 }
 @keyframes mimo-perro-fotogramas {
   0.000000% { -webkit-mask-position: 0.000000% 0%; mask-position: 0.000000% 0%; }
@@ -45,3 +86,11 @@ nav.mimo-nav .mimo-carrera-publicitaria {
   nav.mimo-nav .mimo-carrera-publicitaria { display: none; animation: none; }
   .mimo-carrera-publicitaria .mimo-dog-runner { animation: none; }
 }
+
+@media(prefers-reduced-motion:reduce){
+ nav.mimo-nav .mimo-brand-recorte{animation:mimo-logo-estatico-v42 20s steps(1,end) infinite;clip-path:none}
+ nav.mimo-nav .mimo-top .mimo-anuncio{animation:mimo-anuncio-estatico-v42 40s steps(1,end) infinite both;transform:none}
+ nav.mimo-nav .mimo-top .mimo-anuncio-dos{animation-delay:20s}
+}
+@keyframes mimo-logo-estatico-v42{0%,98%,100%{opacity:1}53%{opacity:0}}
+@keyframes mimo-anuncio-estatico-v42{0%,49%,100%{opacity:0}26.5%{opacity:1}}
