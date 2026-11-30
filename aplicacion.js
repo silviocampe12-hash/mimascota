@@ -6,13 +6,13 @@ import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=38'
 import { crearVistaGuardias } from './guardias.js?v=15'
 import { crearAyuda } from './ayuda.js?v=33'
 import { crearBiblioteca } from './biblioteca.js?v=15'
-import { crearComunidad } from './comunidad.js?v=39'
+import { crearComunidad } from './comunidad.js?v=42'
 
 import { centroCiudad } from './ubicacion.js?v=32'
 import { crearPersona, mascotasReales, perfilVisible } from './usuario.js?v=24'
-import { accesoRuta, crearAdmin } from './admin.js?v=39'
-import { esAdmin, verificar, salir } from './sesion.js?v=39'
-import { crearEspeciales } from './perfiles-especiales.js?v=39'
+import { accesoRuta, crearAdmin } from './admin.js?v=42'
+import { esAdmin, verificar, salir } from './sesion.js?v=42'
+import { crearEspeciales } from './perfiles-especiales.js?v=42'
 
 import { misTurnosVista } from './turnos.js?v=23'
 
