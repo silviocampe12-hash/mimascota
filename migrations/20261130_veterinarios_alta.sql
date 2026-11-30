@@ -55,7 +55,7 @@ returns boolean language sql stable security definer set search_path='' as $$
 $$;
 create or replace function mimo_v12_privado.vet_aprobado(p uuid)
 returns boolean language sql stable security definer set search_path='' as $$
- select exists(select 1 from mimo_v12_privado.vet_alta v join mimo_v12_privado.responsables r on r.perfil_id=v.perfil_id and r.usuario_id=v.titular where v.perfil_id=$1 and v.estado='aprobado' and v.verificado_en is not null)
+ select exists(select 1 from mimo_v12_privado.vet_alta v join mimo_v12_privado.responsables r on r.perfil_id=v.perfil_id and r.usuario_id=v.titular join auth.users u on u.id=v.titular and u.deleted_at is null and u.email_confirmed_at is not null and not coalesce(u.is_anonymous,false) where v.perfil_id=$1 and v.estado='aprobado' and v.verificado_en is not null)
 $$;
 -- Solo claves permitidas; evita que campos privados o de administración ingresen al directorio.
 create or replace function mimo_v12_privado.vet_campos(d jsonb, claves text[])
@@ -96,6 +96,7 @@ begin
   if p is null then
    select count(*),(array_agg(f.id))[1] into n,p from public.perfiles_especiales f join mimo_v12_privado.responsables r on r.perfil_id=f.id join auth.users a on a.id=r.usuario_id where f.tipo='veterinario' and f.estado<>'Archivado' and lower(a.email)=destino;
    if n>1 then raise exception 'Hay varias fichas existentes: resolver la vinculación antes de invitar'; end if;
+   if p is not null and exists(select 1 from public.perfiles_especiales f where f.id=p and f.estado='Publicado local') then raise exception 'Ya hay ficha publicada: requiere revisión de transición sin interrumpir reservas'; end if;
    if p is not null and (exists(select 1 from mimo_v12_privado.responsables r join auth.users a on a.id=r.usuario_id where r.perfil_id=p and lower(a.email)<>destino) or exists(select 1 from mimo_v12_privado.vet_alta a where a.perfil_id=p)) then raise exception 'Ficha con otros responsables: requiere revisión'; end if;
    if p is null then
     insert into public.perfiles_especiales(tipo,nombre,pais,provincia,ciudad) values('veterinario','Alta veterinaria pendiente','AR','Pendiente','Pendiente') returning id into p;
@@ -139,7 +140,7 @@ begin
   -- El directorio no devuelve información de contacto personal, correos o auditoría.
   return coalesce((select jsonb_agg(jsonb_build_object('id',a.perfil_id,'profesional',case when a.solicita and f.estado='Publicado local' and f.autorizado then a.profesional else null end,'verificado_en',a.verificado_en,
    'clinica',case when c.activa and c.solicita and c.estado='aprobado' then jsonb_build_object('id',c.id,'datos',c.datos) else null end,
-   'estetica',case when c.activa and e.activa and e.solicita and e.estado='aprobado' then jsonb_build_object('id',e.id,'datos',e.datos) else null end) order by f.nombre)
+   'estetica',case when c.activa and e.activa and e.solicita and e.estado='aprobado' then jsonb_build_object('id',e.id,'datos',e.datos,'establecimiento',c.datos->>'nombre','pais',c.datos->>'pais','localidad',c.datos->>'localidad','provincia',c.datos->>'provincia') else null end) order by f.nombre)
    from mimo_v12_privado.vet_alta a join public.perfiles_especiales f on f.id=a.perfil_id left join mimo_v12_privado.vet_clinicas c on c.perfil_id=a.perfil_id left join mimo_v12_privado.vet_esteticas e on e.clinica_id=c.id
    where mimo_v12_privado.vet_aprobado(a.perfil_id) and f.estado<>'Archivado' and ((a.solicita and f.estado='Publicado local' and f.autorizado) or (c.activa and c.solicita and c.estado='aprobado') or (c.activa and e.activa and e.solicita and e.estado='aprobado'))),'[]'::jsonb);
  end if;
@@ -202,10 +203,23 @@ end $$;
 create or replace function mimo_v12_privado.vet_proteger_publicacion()
 returns trigger language plpgsql security definer set search_path='' as $$
 begin
- if new.estado='Publicado local' and exists(select 1 from mimo_v12_privado.vet_alta a where a.perfil_id=new.id) and not exists(select 1 from mimo_v12_privado.vet_alta a where a.perfil_id=new.id and a.solicita and mimo_v12_privado.vet_aprobado(new.id) and a.profesional->>'matricula'=new.matricula and a.profesional->>'nombre'=new.nombre and ((a.profesional->>'jurisdiccion')||' · '||(a.profesional->>'entidad'))=new.autoridad) then raise exception 'La ficha veterinaria requiere revisión y consentimiento'; end if;
+ if new.estado='Publicado local' and exists(select 1 from mimo_v12_privado.vet_alta a where a.perfil_id=new.id) and not exists(select 1 from mimo_v12_privado.vet_alta a where a.perfil_id=new.id and a.solicita and mimo_v12_privado.vet_aprobado(new.id) and new.tipo='veterinario' and new.autorizado and a.profesional->>'matricula'=new.matricula and a.profesional->>'nombre'=new.nombre and ((a.profesional->>'jurisdiccion')||' · '||(a.profesional->>'entidad'))=new.autoridad and a.profesional->>'pais'=new.pais and a.profesional->>'provincia'=new.provincia and a.profesional->>'localidad'=new.ciudad and a.profesional->>'especies'=new.especies and coalesce(a.profesional->>'cobertura','')=new.zona and coalesce(a.profesional->>'especialidades','')=new.especialidad and coalesce(a.profesional->>'descripcion','')=new.descripcion) then raise exception 'La ficha veterinaria requiere revisión y consentimiento'; end if;
  return new;
 end $$;
 create trigger vet_proteger_publicacion before update on public.perfiles_especiales for each row execute function mimo_v12_privado.vet_proteger_publicacion();
+-- Si se retira un responsable, retirar la ficha del directorio sin borrar sus datos.
+create or replace function mimo_v12_privado.vet_retira_responsable()
+returns trigger language plpgsql security definer set search_path='' as $
+begin
+ if exists(select 1 from mimo_v12_privado.vet_alta a where a.perfil_id=old.perfil_id and a.titular=old.usuario_id) then
+  update mimo_v12_privado.vet_alta a set estado='suspendido',verificado_en=null,actualizado_en=now() where a.perfil_id=old.perfil_id;
+  update public.perfiles_especiales f set estado='Borrador',autorizado=false where f.id=old.perfil_id and f.estado<>'Archivado';
+  insert into mimo_v12_privado.vet_auditoria(perfil_id,actor,accion) select old.perfil_id,coalesce(auth.uid(),old.usuario_id),'retirar_responsable';
+ end if;
+ return old;
+end $;
+create trigger vet_retira_responsable after delete on mimo_v12_privado.responsables for each row execute function mimo_v12_privado.vet_retira_responsable();
+revoke all on function mimo_v12_privado.vet_retira_responsable() from public,anon,authenticated;
 create or replace function public.mimo_vet_v1(accion text,datos jsonb default '{}'::jsonb)
 returns jsonb language sql set search_path='' as $$ select mimo_v12_privado.vet_operar(accion,datos) $$;
 revoke all on function mimo_v12_privado.vet_confirmado(),mimo_v12_privado.vet_admin(),mimo_v12_privado.vet_titular(uuid),mimo_v12_privado.vet_aprobado(uuid),mimo_v12_privado.vet_campos(jsonb,text[]),mimo_v12_privado.vet_completo(jsonb,text[]),mimo_v12_privado.vet_datos(uuid),mimo_v12_privado.vet_operar(text,jsonb),mimo_v12_privado.vet_proteger_publicacion() from public,anon,authenticated;
