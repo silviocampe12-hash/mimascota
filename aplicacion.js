@@ -1,21 +1,21 @@
 // Mimo · router, estado y vistas
 import { h, limpiar, numero, leer, guardar } from './seguridad.js?v=15'
 import { VETS, PRODUCTOS } from './datos.js'
-import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=30'
+import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=33'
 import { crearVistaGuardias } from './guardias.js?v=15'
-import { crearAyuda } from './ayuda.js?v=15'
+import { crearAyuda } from './ayuda.js?v=33'
 import { crearBiblioteca } from './biblioteca.js?v=15'
-import { crearComunidad } from './comunidad.js?v=32'
+import { crearComunidad } from './comunidad.js?v=33'
 
 import { centroCiudad } from './ubicacion.js?v=32'
 import { crearPersona, mascotasReales, perfilVisible } from './usuario.js?v=24'
-import { accesoRuta, crearAdmin } from './admin.js?v=29'
-import { esAdmin, verificar, salir } from './sesion.js?v=32'
+import { accesoRuta, crearAdmin } from './admin.js?v=33'
+import { esAdmin, verificar, salir } from './sesion.js?v=33'
 import { crearEspeciales } from './perfiles-especiales.js?v=29'
 
 import { misTurnosVista } from './turnos.js?v=23'
 
-import { limpiarMediosSociales } from './mascota-social.js?v=32'
+import { limpiarMediosSociales } from './mascota-social.js?v=33'
 
 /* ───────── Estado ───────── */
 const estado = {
@@ -75,6 +75,7 @@ const vistas = {
     h('div', { class: 'grilla' }, estado.productos.slice(0, 6).map((p) => h('article', { class: 'tarjeta' }, h('h3', {}, p.nombre), h('p', {}, pesos.format(p.precio)), h('button', { class: 'btn', disabled: true }, 'Disponible pronto'))))),
 
   perdidos: ayuda.perdidos,
+  fauna: ayuda.fauna,
   ayuda: ayuda.rescates,
   persona: persona.vista,
   biblioteca,
