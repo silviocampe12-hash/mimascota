@@ -133,7 +133,7 @@ function render() {
     h('h1',{},ruta==='admin'?'Acceso no autorizado':'Completá tu registro'),h('p',{class:'pronto'},ruta==='admin'?'Esta sección requiere un permiso administrativo.':'Para acceder a esta sección, primero registrá una mascota propia. Los ejemplos no cuentan.'),
     h('div',{class:'fila'},h('a',{class:'btn',href:'#mascota'},'Registrar mascota'),h('a',{class:'chip',href:'#persona'},'Mi perfil')))
   document.getElementById('vista').replaceChildren(contenido)
-  document.querySelectorAll('.dock a').forEach((a) => a.classList.toggle('activa', a.hash === `#${ruta}` && !a.classList.contains('marca')))
+  window.dispatchEvent(new Event('mimo-navegacion'))
   if (permitido && ruta === 'mapa') iniciarMapa()
 }
 
