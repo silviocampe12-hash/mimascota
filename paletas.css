@@ -242,3 +242,14 @@ nav.mimo-nav .mimo-bottom button.mimo-urgencias[aria-expanded=true] .mimo-sos-ci
  .mimo-nav .mimo-panel-icono svg{width:20px;height:20px}
 }
 @media(prefers-reduced-motion:reduce){.mimo-nav>.mimo-menu-overlay,nav.mimo-nav .mimo-panel:not([hidden]){animation:none}}
+
+/* No dejar que las reglas generales de enlaces oscuros anulen las tarjetas del menú. */
+:root[data-tema="oscuro"] nav.mimo-nav .mimo-panel .mimo-panel-opcion{
+ background:var(--mimo-menu-fila);color:var(--mimo-text);border-color:var(--mimo-menu-borde)
+}
+:root[data-tema="oscuro"] nav.mimo-nav .mimo-panel .mimo-panel-opcion:is(:hover,:focus-visible,:active){
+ background:var(--mimo-soft);color:var(--mimo-text);border-color:var(--mimo-primary)
+}
+:root[data-tema="oscuro"] nav.mimo-nav .mimo-panel .mimo-close{
+ background:var(--mimo-menu-fila);color:var(--mimo-text);border-color:var(--mimo-menu-borde)
+}
