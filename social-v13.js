@@ -163,11 +163,11 @@ async function verFichaMascota(g){
   try{
     const m=await datosMascotaPublica(usuario,mascota);
     if(g!==generation)return;
-    if(!m){root.replaceChildren(h('h1',{},'Mascota no disponible'));return;}
+    if(!m){root.replaceChildren(h('h1',{class:'mimo-titulo-aviso'},'Mascota no disponible'));return;}
     const jpeg=x=>typeof x==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(x);
     root.replaceChildren(card(h('div',{class:'mascota-publica-cabecera'},jpeg(m.portada)?h('img',{class:'mascota-publica-portada',src:m.portada,alt:'Portada'}):null,
         h('div',{class:'mascota-publica-identidad'},jpeg(m.foto)?h('img',{class:'mascota-publica-avatar',src:m.foto,alt:'Foto de '+m.nombre}):h('span',{class:'mascota-publica-avatar','aria-hidden':'true'},'🐾'),
-          h('div',{},h('h1',{},m.nombre),note([m.especie,m.raza,m.edad].filter(Boolean).join(' · ')))),
+          h('div',{},h('h1',{class:'mimo-nombre-perfil'},m.nombre),note([m.especie,m.raza,m.edad].filter(Boolean).join(' · ')))),
         m.descripcion?h('p',{},m.descripcion):null,m.responsable?note('Responsable: '+m.responsable):null),
         usuario!==user.id?h('div',{},note('Acciones sobre el responsable de la mascota'),profileActions({id:usuario,nombre:m.responsable,privado:m.privado,seguido:m.seguido})):null,
         h('div',{class:'mascota-info-visible'},...[['Sexo',m.sexo],['Tamaño',m.tamano],['Color',m.color]].filter(x=>x[1]).map(([t,v])=>h('p',{},h('strong',{},t+': '),v))),
@@ -197,10 +197,12 @@ async function searchProfiles(g){
       results.replaceChildren(...(cards.length?cards:[note('No encontramos perfiles con ese nombre.')]));
     }catch(e){if(g===generation&&v===peticion)results.replaceChildren(note('No se pudo buscar: '+e.message));}
   }
-  const ambitos=row(...['local','global'].map(t=>button(t==='local'?'Local':'Global',async()=>{ambito=t;for(const b of ambitos.querySelectorAll('button'))b.classList.toggle('primary',b.textContent===(t==='local'?'Local':'Global'));await buscar();},t===ambito?'primary':'')));
-  const filter=row(...[['todos','Todos'],['mascotas','Mascotas'],['personas','Personas']].map(([k,t])=>button(t,async()=>{searchFilter=k;for(const b of filter.querySelectorAll('button'))b.classList.toggle('primary',b.textContent===t);await buscar();},searchFilter===k?'primary':'')));
+  const scopeButtons=['local','global'].map(k=>h('button',{type:'button','aria-pressed':String(ambito===k),onclick:()=>{if(ambito===k)return;ambito=k;actualizarFiltros();buscar();}},k==='local'?'Local':'Global'));
+  const typeButtons=[['todos','Todos'],['mascotas','Mascotas'],['personas','Personas']].map(([k,t])=>h('button',{type:'button','aria-pressed':String(searchFilter===k),onclick:()=>{if(searchFilter===k)return;searchFilter=k;actualizarFiltros();buscar();}},t));
+  const filter=h('div',{class:'search-filtros'},h('div',{class:'search-filtro-grupo',role:'group','aria-label':'Ubicación de los perfiles'},...scopeButtons),h('div',{class:'search-filtro-grupo',role:'group','aria-label':'Tipo de perfil'},...typeButtons));
+  function actualizarFiltros(){scopeButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(ambito===['local','global'][i])));typeButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(searchFilter===['todos','mascotas','personas'][i])));}
   input.addEventListener('input',()=>{if(g!==generation)return;clearTimeout(timer);peticion++;searchQuery=input.value.trim().slice(0,80);guardarBusqueda();results.replaceChildren();timer=setTimeout(buscar,300);});
-  root.replaceChildren(h('h1',{},'Buscar personas y mascotas'),card(ambitos,form('Buscar',async()=>buscar(),qField),filter),results);
+  root.replaceChildren(h('h1',{},'Buscar personas y mascotas'),card(form('Buscar',async()=>buscar(),qField),filter),results);
   await buscar();
 }
 
