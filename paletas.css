@@ -414,3 +414,17 @@ nav.mimo-nav .mimo-panel .mimo-menu-mascota{background:var(--mimo-menu-fila);col
 
 .mimo-carga-mini{display:block;width:min(240px,100%);height:70px;margin:0 auto .45rem}.mimo-carga-mini .mimo-animal{width:68px;height:52px;left:calc(50% - 34px)}
 @media(max-width:340px){nav.mimo-nav .mimo-bottom{gap:0;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.9fr) repeat(3,minmax(0,.666667fr))}nav.mimo-nav .mimo-bottom>a:not(.mimo-urgencias),nav.mimo-nav .mimo-bottom>button{font-size:.56rem;padding-inline:0}nav.mimo-nav .mimo-bottom svg{width:22px;height:22px}}
+
+/* v39: vistas sin títulos generales visibles. Se conservan para lectores de pantalla. */
+body.mimo-menu-activo :is(#vista,#root,#contenido) h1:not(.mimo-nombre-perfil):not(.mimo-titulo-aviso):not(.mascota-nombre-fila h1){
+ position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important;border:0!important
+}
+#vista .social-filtros-unificados{display:flex;flex-wrap:nowrap;align-items:center;gap:.4rem;min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;padding:.3rem 0 .5rem;scrollbar-width:thin}
+#vista .social-filtros-unificados>.social-accion{flex:0 0 auto;white-space:nowrap;min-height:36px}
+#vista .social-filtros-unificados>.social-ambito:nth-child(2){margin-inline-end:.45rem}
+#root .search-filtros{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.85rem}
+#root .search-filtro-grupo{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+#root .search-filtro-grupo+ .search-filtro-grupo{border-inline-start:1px solid var(--mimo-border);padding-inline-start:.6rem}
+#root .search-filtro-grupo button{background:var(--mimo-surface);color:var(--mimo-text);border:1px solid var(--mimo-chat-line,var(--mimo-border));border-radius:99px;min-height:40px;padding:.4rem .7rem}
+#root .search-filtro-grupo button[aria-pressed=true]{background:var(--mimo-chat-active,var(--mimo-primary));color:var(--mimo-chat-on-active,#fff);border-color:var(--mimo-chat-active,var(--mimo-primary))}
+@media(max-width:420px){#root .search-filtro-grupo+ .search-filtro-grupo{border:0;padding-inline-start:0}}
