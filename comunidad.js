@@ -1,4 +1,4 @@
-import { esAdmin } from './sesion.js?v=42';
+import { esAdmin } from './sesion.js?v=43';
 import { datosMascotaPublica,rpcPerfiles } from './perfiles-v17.js?v=33';
 import {audienciaPredeterminada} from './audiencia-publicaciones.js?v=29';
 import { almacen,cuentaAlmacen } from './almacenamiento.js?v=15';
@@ -245,6 +245,11 @@ export function crearComunidad(render){
     const abrir=h('button',{type:'button',class:'social-filtrar','aria-controls':'social-filtro-panel','aria-expanded':String(filtrosAbiertos),onclick:()=>{
       filtrosAbiertos=!filtrosAbiertos;panel.hidden=!filtrosAbiertos;abrir.setAttribute('aria-expanded',String(filtrosAbiertos));
     }},'Filtrar');
+    const iconoFiltro=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:'18',height:'18',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))iconoFiltro.setAttribute(k,v);
+    const trazoFiltro=document.createElementNS('http://www.w3.org/2000/svg','path');
+    trazoFiltro.setAttribute('d','M3 5h18M6 12h12M10 19h4');
+    iconoFiltro.append(trazoFiltro);abrir.prepend(iconoFiltro);
     function grupo(nombre,opciones,actual,aplicar){
       const botones=opciones.map(([valor,titulo])=>h('button',{type:'button',class:'social-filtro-opcion','aria-pressed':String(valor===actual()),onclick:()=>{
         if(valor===actual())return;
