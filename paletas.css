@@ -253,3 +253,51 @@ nav.mimo-nav .mimo-bottom button.mimo-urgencias[aria-expanded=true] .mimo-sos-ci
 :root[data-tema="oscuro"] nav.mimo-nav .mimo-panel .mimo-close{
  background:var(--mimo-menu-fila);color:var(--mimo-text);border-color:var(--mimo-menu-borde)
 }
+
+/* v37 — Mensajes: separación de filtros, lista y logotipo de espera. */
+:root{
+ --mimo-chat-active:color-mix(in srgb,var(--mimo-primary) 82%,black);
+ --mimo-chat-on-active:#fff;
+ --mimo-chat-line:color-mix(in srgb,var(--mimo-text) 28%,var(--mimo-surface));
+ --mimo-chat-mark:color-mix(in srgb,var(--mimo-surface) 76%,var(--mimo-text));
+}
+:root[data-tema="oscuro"]{
+ --mimo-chat-active:var(--mimo-primary);
+ --mimo-chat-on-active:var(--mimo-bg);
+ --mimo-chat-line:color-mix(in srgb,var(--mimo-text) 40%,var(--mimo-surface));
+ --mimo-chat-mark:color-mix(in srgb,var(--mimo-surface) 40%,black);
+}
+#layout .chat-sidebar{min-width:0;align-self:stretch}
+#layout .chat-tabs{gap:.4rem;align-items:center;flex-wrap:wrap}
+#layout .chat-tabs>button,#layout .chat-filter{
+ background:var(--mimo-surface);color:var(--mimo-text);border:1px solid var(--mimo-chat-line);
+ min-height:40px;border-radius:.7rem;font-weight:600;padding:.5rem .7rem;line-height:1.2;
+}
+#layout .chat-tabs>button[aria-pressed=true],#layout .chat-filter[aria-pressed=true]{
+ background:var(--mimo-chat-active);color:var(--mimo-chat-on-active);border-color:var(--mimo-chat-active);
+}
+#layout .chat-filters{display:flex;gap:.5rem;margin-top:.85rem;align-items:center}
+#layout .chat-filter{display:inline-flex;align-items:center;gap:.5rem;border-radius:99px;font-size:.9rem}
+#layout .chat-filter-count{display:grid;place-items:center;min-width:1.5rem;height:1.5rem;padding:0 .25rem;border-radius:99px;font-size:.75rem;background:var(--mimo-soft);color:var(--mimo-text);font-variant-numeric:tabular-nums}
+#layout .chat-filter[aria-pressed=true] .chat-filter-count{background:var(--mimo-chat-on-active);color:var(--mimo-chat-active)}
+#layout .chatlist{margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--mimo-border);gap:.55rem}
+#layout .chatentry{display:grid;gap:.32rem;padding:.75rem .8rem;border:1px solid var(--mimo-chat-line);border-radius:.75rem;min-width:0;background:var(--mimo-surface);color:var(--mimo-text);text-align:left}
+#layout .chatentry:hover,#layout .chatentry.chat-selected{background:var(--mimo-soft);border-color:var(--mimo-chat-active);color:var(--mimo-text)}
+#layout .chatentry.chat-unread{border-inline-start:3px solid var(--mimo-chat-active)}
+#layout .chatentry-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-width:0}
+#layout .chatentry-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#layout .chat-unread .chatentry-name{font-weight:750}
+#layout .chatentry small,#layout .chatentry-request{color:var(--mimo-muted);font-size:.82rem}
+#layout .chat-unread small{color:var(--mimo-text)}
+#layout .chat-unread-count{display:grid;place-items:center;flex:none;min-width:1.55rem;height:1.55rem;padding:0 .3rem;border-radius:99px;background:var(--mimo-chat-active);color:var(--mimo-chat-on-active);font-size:.76rem;font-weight:750}
+#layout .chatpanel{min-width:0;background:var(--mimo-surface)}
+#layout .chat-empty{flex:1;min-height:inherit;display:grid;place-items:center;overflow:hidden;padding:1.5rem;background:var(--mimo-surface);border-radius:inherit}
+#layout .chat-watermark{display:inline-block;max-width:100%;font-size:clamp(3rem,8vw,7rem);font-weight:700;line-height:1.3;letter-spacing:-.055em;color:transparent;-webkit-text-stroke:1.4px var(--mimo-chat-mark);user-select:none;pointer-events:none}
+#layout .chat-watermark .mimo-wordmark-o{color:transparent}
+#layout .chat-watermark .mimo-wordmark-paw i{background:transparent;border:1.2px solid var(--mimo-chat-mark);box-sizing:border-box}
+:root[data-tema="oscuro"] #layout .chat-watermark{filter:drop-shadow(0 1px 0 color-mix(in srgb,var(--mimo-surface) 82%,var(--mimo-text)))}
+@media(max-width:680px){
+ #layout .chatlist{margin-top:1rem;padding-top:.8rem}
+ #layout .chat-tabs>button{flex:1;min-width:0;padding-inline:.35rem;font-size:.86rem}
+ #layout .chat-empty{min-height:250px}
+}
