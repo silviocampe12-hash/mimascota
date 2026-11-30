@@ -3,7 +3,7 @@ import { fijarCuenta } from './almacenamiento.js?v=15';
 import { h } from './seguridad.js?v=15';
 import { prepararNube } from './nube.js?v=15';
 import { sincronizarFotoPublica } from './social-publico.js?v=16';
-import { cargarPreferenciasComunidad } from './preferencias-comunidad.js?v=34';
+import { cargarPreferenciasComunidad } from './preferencias-comunidad.js?v=38';
 let usuario=null,rol=null,recovery=false,revision=0;
 export const cuentaActual=()=>usuario;
 export const rolActual=()=>rol;
@@ -35,9 +35,11 @@ export function pantallaAcceso(modo='login',mensaje=''){
  }},modo==='cambiar'?null:campo('email','Correo electrónico','email'),modo==='recuperar'?null:campo('password',modo==='cambiar'?'Nueva contraseña':'Contraseña','password',modo!=='login'),h('button',{type:'submit',class:'btn'},titulo));
  raiz.replaceChildren(h('section',{class:'persona-pagina'},h('header',{class:'persona-cabecera'},h('h1',{},'Mimo'),nota('Acceso con Supabase')),h('article',{class:'persona-card'},h('h2',{},titulo),form,aviso,modo==='login'?h('div',{class:'fila'},btn('Crear cuenta',()=>pantallaAcceso('registro')),btn('Olvidé mi contraseña',()=>pantallaAcceso('recuperar'))):btn(modo==='cambiar'?'Cancelar y salir':'Volver',()=>modo==='cambiar'?salir():pantallaAcceso()),nota('Versión de pruebas. No ingreses documentación real sensible hasta validar la seguridad y la recuperación.'))));
 }
+function pantallaCarga(){const raiz=document.getElementById('vista');const anim=h('div',{class:'mimo-carga',role:'status','aria-live':'polite'},h('p',{},'Ingresando a Mimos…'));const figura=h('div',{class:'mimo-carga-escena'});figura.innerHTML=globalThis.MimoAnimales?.carga()||'';anim.prepend(figura);raiz.replaceChildren(anim);}
 let cargando=false,arrancado=false;
-async function entrar(){if(cargando||arrancado||recovery)return;cargando=true;try{await verificar();iniciarCuenta();await prepararNube();await cargarPreferenciasComunidad().catch(e=>console.warn('Preferencias sociales no disponibles',e));sincronizarFotoPublica().catch(e=>console.warn('Miniatura pública no sincronizada',e));document.querySelector('.dock').hidden=false;await import('./aplicacion.js?v=34');arrancado=true;}catch(e){pantallaAcceso('login','No se pudo verificar el acceso: '+e.message);}finally{cargando=false;}}
+async function entrar(){if(cargando||arrancado||recovery)return;cargando=true;pantallaCarga();try{await verificar();iniciarCuenta();await prepararNube();await cargarPreferenciasComunidad().catch(e=>console.warn('Preferencias sociales no disponibles',e));sincronizarFotoPublica().catch(e=>console.warn('Miniatura pública no sincronizada',e));document.querySelector('.dock').hidden=false;await import('./aplicacion.js?v=38');arrancado=true;}catch(e){pantallaAcceso('login','No se pudo verificar el acceso: '+e.message);}finally{cargando=false;}}
 export async function iniciar(){
+ pantallaCarga();
  if(!sb){pantallaAcceso('login','No se pudo cargar Supabase. Recargá la página.');return;}
  const url=new URL(location.href),marca=url.searchParams.has('recuperar'),hash=new URLSearchParams(location.hash.slice(1));
  recovery=marca||hash.get('type')==='recovery'||sessionStorage.getItem('mimo-recovery-v11')==='1';
