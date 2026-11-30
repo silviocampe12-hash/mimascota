@@ -10,9 +10,9 @@ import { crearComunidad } from './comunidad.js?v=38'
 
 import { centroCiudad } from './ubicacion.js?v=32'
 import { crearPersona, mascotasReales, perfilVisible } from './usuario.js?v=24'
-import { accesoRuta, crearAdmin } from './admin.js?v=34'
+import { accesoRuta, crearAdmin } from './admin.js?v=38'
 import { esAdmin, verificar, salir } from './sesion.js?v=38'
-import { crearEspeciales } from './perfiles-especiales.js?v=34'
+import { crearEspeciales } from './perfiles-especiales.js?v=38'
 
 import { misTurnosVista } from './turnos.js?v=23'
 
