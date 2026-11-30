@@ -428,3 +428,29 @@ body.mimo-menu-activo :is(#vista,#root,#contenido) h1:not(.mimo-nombre-perfil):n
 #root .search-filtro-grupo button{background:var(--mimo-surface);color:var(--mimo-text);border:1px solid var(--mimo-chat-line,var(--mimo-border));border-radius:99px;min-height:40px;padding:.4rem .7rem}
 #root .search-filtro-grupo button[aria-pressed=true]{background:var(--mimo-chat-active,var(--mimo-primary));color:var(--mimo-chat-on-active,#fff);border-color:var(--mimo-chat-active,var(--mimo-primary))}
 @media(max-width:420px){#root .search-filtro-grupo+ .search-filtro-grupo{border:0;padding-inline-start:0}}
+
+/* v40: el menú superior se superpone al anuncio sin fondo propio. */
+nav.mimo-nav .mimo-top>.mimo-banner{grid-column:1/-1;grid-row:1}
+nav.mimo-nav .mimo-top .mimo-brand{left:50%}
+nav.mimo-nav .mimo-top>.mimo-actions{position:relative;z-index:4;grid-column:2;grid-row:1}
+nav.mimo-nav .mimo-top .mimo-anuncio{padding-inline-end:calc(46px + .65rem)}
+nav.mimo-nav .mimo-top .mimo-perfil-anchor>button.mimo-hamburguesa{
+ background:transparent!important;border:0;box-shadow:none;
+ color:var(--mimo-primary);animation:mimo-hamburguesa-color 40s steps(1,end) infinite;
+}
+nav.mimo-nav .mimo-top .mimo-perfil-anchor>button.mimo-hamburguesa[aria-expanded=true]{
+ outline:1px solid currentColor;outline-offset:-2px
+}
+/* El color sigue el mismo reloj que los dos anuncios de la cabecera. */
+@keyframes mimo-hamburguesa-color{
+ 0%,49%,99%,100%{color:var(--mimo-primary)}
+ 30%{color:#fff8ed}
+ 80%{color:#efffec}
+}
+@media(prefers-reduced-motion:reduce){
+ @keyframes mimo-hamburguesa-color{
+  0%,49.01%,99.01%,100%{color:var(--mimo-primary)}
+  27%{color:#fff8ed}
+  77%{color:#efffec}
+ }
+}
