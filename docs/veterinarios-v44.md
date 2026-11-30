@@ -42,3 +42,7 @@ Integración: invitaciones.js, perfiles-especiales.js, guardias.js, admin.js, ap
 Ejecutar las tres migraciones y tests/veterinarios_integracion.sql exclusivamente en un entorno aislado. El test contiene fixtures sintéticos y ROLLBACK; comprobar también el login real (cuenta nueva, existente y confirmación de correo), RLS con JWT de terceros, las rutas completas de agenda y guardia, la descarga móvil real y regresión de fichas, reservas e invitaciones antiguas. Revisar logs, exposición de esquemas y concurrencia. Después solicitar aprobación expresa para aplicar al proyecto compartido.
 
 Futuro: guardias recurrentes, varios profesionales autorizados por establecimiento, más franjas horarias por día y zonas horarias de turneros fuera de Argentina. El esquema de clínica tiene identificador independiente para esa ampliación; no se concede acceso a otros profesionales en esta versión.
+
+## Ajustes finales de compatibilidad (v45)
+
+La huella transmitida se vuelve a hashear en el servidor antes de almacenarse. No registrar cuerpos RPC: la huella transmitida es sensible, aunque la aceptación requiere el correo confirmado. Se añade tests/veterinarios_smoke.sql, con cuatro cuentas de ensayo confirmadas y ROLLBACK, no ejecutado. En v45 se actualizan las referencias coordinadas de módulos afectados. Las migraciones continúan sin aplicar. El informe de pruebas SQL no constituye validación de ejecución de las nuevas funciones.
