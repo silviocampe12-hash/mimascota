@@ -95,10 +95,11 @@ end $$;
 create or replace function mimo_turnos_privado.vet_proteger_turno()
 returns trigger language plpgsql security definer set search_path='' as $$
 begin
- if exists(select 1 from mimo_v12_privado.vet_alta a where a.perfil_id::text=new.perfil) and new.estado='reservado' then
+ if exists(select 1 from mimo_v12_privado.vet_alta a where a.perfil_id::text=new.perfil and a.titular is not null) and new.estado='reservado' then
   if tg_op='INSERT' then
    if not mimo_turnos_privado.vet_visible(new.perfil,new.tipo) or not exists(select 1 from mimo_turnos_privado.agendas a where a.perfil=new.perfil and a.tipo=new.tipo and a.habilitada) then raise exception 'Agenda no habilitada'; end if;
   end if;
+  if tg_op='UPDATE' and (new.inicio is distinct from old.inicio or new.fin is distinct from old.fin or new.servicio is distinct from old.servicio) and not mimo_v12_privado.vet_titular(new.perfil::uuid) then raise exception 'Solo el titular puede modificar la disponibilidad'; end if;
   if tg_op='INSERT' or new.inicio is distinct from old.inicio or new.fin is distinct from old.fin or new.servicio is distinct from old.servicio then
    perform pg_advisory_xact_lock(hashtextextended(new.perfil||':'||new.tipo,53));
    perform mimo_turnos_privado.vet_validar(new.perfil,new.tipo,new.inicio,new.fin,new.servicio,new.id);
@@ -113,9 +114,9 @@ declare p text:=datos->>'perfil';t text:=datos->>'tipo';u uuid:=auth.uid();g boo
  d date; c mimo_turnos_privado.vet_config%rowtype; i timestamptz;f timestamptz;tid uuid; dias_v int[];serv_v text[];min_v int; a time; b time; servicio_v text; mascota_v text;
 begin
  if mimo_v12_privado.vet_confirmado() is null then raise exception 'Iniciá sesión con correo confirmado'; end if;
- if not exists(select 1 from mimo_v12_privado.vet_alta x where x.perfil_id::text=p) then return mimo_turnos_privado.operar(accion,datos); end if;
+ if not exists(select 1 from mimo_v12_privado.vet_alta x where x.perfil_id::text=p and x.titular is not null) then return mimo_turnos_privado.operar(accion,datos); end if;
  if t is null or t not in ('veterinaria','peluqueria') then raise exception 'Agenda inválida'; end if;
- g:=mimo_v12_privado.vet_titular(p::uuid) or mimo_v12_privado.vet_admin();
+ g:=mimo_v12_privado.vet_titular(p::uuid);
  vis:=mimo_turnos_privado.vet_visible(p,t);
  if not vis and not g and accion<>'cancelar' then raise exception 'Agenda no disponible'; end if;
  if g and not mimo_v12_privado.vet_admin() and exists(select 1 from mimo_v12_privado.vet_alta v where v.perfil_id::text=p and v.estado='suspendido') and accion not in ('listar','cancelar','atender') then raise exception 'Perfil suspendido'; end if;
@@ -142,7 +143,7 @@ begin
   if not g or c.perfil is null then raise exception 'Configurá primero la agenda'; end if;
   update mimo_turnos_privado.agendas x set habilitada=coalesce((datos->>'habilitada')::boolean,false) where x.perfil=p and x.tipo=t;
  elsif accion='bloquear' then
-  if not g then raise exception 'Solo el titular bloquea horarios'; end if;
+  if not g or c.perfil is null then raise exception 'Configurá tu agenda antes de bloquear horarios'; end if;
   i:=(datos->>'inicio')::timestamp at time zone 'America/Argentina/Cordoba'; f:=(datos->>'fin')::timestamp at time zone 'America/Argentina/Cordoba';
   if i is null or f is null or i<=now() or f<=i or f>i+interval '90 days' or exists(select 1 from mimo_turnos_privado.turnos x where x.perfil=p and x.tipo=t and x.estado='reservado' and x.inicio<f and x.fin>i) then raise exception 'Bloqueo inválido o existen reservas'; end if;
   insert into mimo_turnos_privado.vet_bloqueos(perfil,tipo,inicio,fin) values(p,t,i,f);
@@ -172,4 +173,5 @@ create or replace function public.mimo_turnos(accion text,datos jsonb default '{
 returns jsonb language sql set search_path='' as $$ select mimo_turnos_privado.vet_dispatch(accion,datos) $$;
 revoke all on function mimo_turnos_privado.vet_visible(text,text),mimo_turnos_privado.vet_validar(text,text,timestamptz,timestamptz,text,uuid),mimo_turnos_privado.vet_proteger_turno(),mimo_turnos_privado.vet_dispatch(text,jsonb),public.mimo_turnos(text,jsonb) from public,anon,authenticated;
 grant execute on function mimo_turnos_privado.vet_dispatch(text,jsonb),public.mimo_turnos(text,jsonb) to authenticated;
+revoke execute on function mimo_turnos_privado.operar(text,jsonb) from public,anon,authenticated;
 commit;
