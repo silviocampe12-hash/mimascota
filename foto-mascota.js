@@ -1,3 +1,4 @@
+import {sb,resultado} from './supabase.js?v=11';
 // La misma foto pública encuadrada se utiliza en Mis mascotas y en la ficha pública.
 import {h} from './seguridad.js?v=15';
 import {rpcPerfiles} from './perfiles-v17.js?v=29';
@@ -52,4 +53,18 @@ export function abrirEncuadrador(m,alGuardar){
  dialog.addEventListener('close',()=>{revision++;if(imagen)imagen.close();dialog.remove();},{once:true});
  dialog.append(h('h2',{},'Cambiar foto de perfil'),h('p',{class:'mascota-social-nota'},'La foto se verá así en el círculo del perfil. Se mostrará también en el perfil público según tu privacidad; no se creará una publicación.'),archivo,h('div',{class:'mascota-recorte-preview'},canvas),z.node,x.node,y.node,estado,h('div',{class:'fila'},cerrar,guardar));
  document.body.append(dialog);dialog.showModal();
+}
+
+export function portadaMascotaPropia(m,alGuardar){
+ const box=h('section',{class:'mascota-portada-propia'},h('div',{class:'mascota-portada-vacia'},'Foto de portada'));
+ const imagen=h('img',{class:'mascota-publica-portada',alt:'Portada de '+m.nombre,hidden:true});
+ box.append(imagen);
+ const estado=h('p',{class:'mascota-social-nota',role:'status'},'');
+ const archivo=h('input',{type:'file',accept:'image/jpeg,image/png,image/webp,image/avif',hidden:true});
+ const guardar=async portada=>{await resultado(sb.rpc('mimo_portada_mascota_v1',{mascota:m.id,portada}));alGuardar();};
+ archivo.addEventListener('change',async()=>{const f=archivo.files[0];if(!f)return;archivo.disabled=true;estado.textContent='Guardando portada…';try{if(!f.type.startsWith('image/')||f.size>12*1024*1024)throw Error('Elegí una imagen de hasta 12 MB.');const b=await createImageBitmap(f);try{const c=document.createElement('canvas');c.width=900;c.height=360;const x=c.getContext('2d'),r=Math.max(c.width/b.width,c.height/b.height);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,(c.width-b.width*r)/2,(c.height-b.height*r)/2,b.width*r,b.height*r);let portada='';for(const q of [.85,.65,.45,.25]){portada=c.toDataURL('image/jpeg',q);if(valido(portada))break;}if(!valido(portada))throw Error('No se pudo comprimir la portada');await guardar(portada);}finally{b.close();}}catch(e){estado.textContent=e.message;}finally{archivo.disabled=false;archivo.value='';}});
+ const quitar=h('button',{type:'button',class:'chip',hidden:true,onclick:async()=>{if(!confirm('¿Quitar la portada?'))return;quitar.disabled=true;try{await guardar('');}catch(e){estado.textContent=e.message;}finally{quitar.disabled=false;}}},'Quitar portada');
+ box.append(h('div',{class:'fila'},h('button',{type:'button',class:'chip',onclick:()=>archivo.click()},'Cambiar portada'),quitar),archivo,estado);
+ rpcPerfiles('mi_mascota',{mascota:m.id}).then(d=>{if(box.isConnected&&valido(d.portada)){imagen.src=d.portada;imagen.hidden=false;box.querySelector('.mascota-portada-vacia').hidden=true;quitar.hidden=false;}}).catch(e=>{estado.textContent=e.message;});
+ return box;
 }
