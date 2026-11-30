@@ -150,7 +150,7 @@ export function crearVistaMascotas(render) {
       H('div',{class:'mascota-social-cabecera'},H('div',{class:'mascota-foto-col'},retratoPublicoPropio(m,retrato(m)),!m.demo?boton('Cambiar foto de perfil',()=>abrirEncuadrador(m,render),'mascota-cambiar-foto'):null),H('div',{},H('div',{class:'mascota-nombre-fila'},H('h1',{},m.nombre),menuCuidados),H('p',{},[m.especie,edad(m),m.demo?'Ejemplo ficticio':''].filter(Boolean).join(' · ')),m.sobreMi?H('p',{},m.sobreMi):null,!m.demo?contadoresSeguimiento(cuentaAlmacen(),m.id):null)),
       social?panelSocialMascota(m,{propietario:cuentaAlmacen(),propia:true,pestana:tab}):H('div',{class:'mimo-pila'},boton('Volver al perfil',()=>cambiarTab('Fotos'),'chip'),privadas[tab](m)),
       tab==='Datos'&&!editarPerfil&&!m.demo?editorMascotaPublica(m,cuentaAlmacen()):null,
-      tab==='Datos'?boton('Eliminar perfil',async()=>{if(!confirm(`¿Eliminar a ${m.nombre} y todos sus registros guardados?`))return;try{await persistir(eliminarMascota(mascotas,m.id));elegir(null);const ids=[...m.galeria.map(a=>a.id),...Object.values(m.salud).flat().map(r=>r.archivoId).filter(Boolean)];await Promise.all(ids.map(borrarArchivo));}catch(e){aviso(e);}},'chip'):null);
+      null);
   }
   function publicaciones() {
     return mascotas.flatMap(m=>m.galeria.filter(a=>a.compartido===true).map(a=>card(fila(retrato(m,true),H('h3',{},m.demo?m.nombre:nombreMascotaLink(m.nombre,cuentaAlmacen(),m.id))),medio(a.id,a.tipo),H('p',{},a.descripcion||''),vacio('Publicación de demostración local'),boton('Dejar de compartir',async()=>{await dejarDeCompartirGaleria(a);await actualizar(m,{galeria:m.galeria.map(x=>x.id===a.id?{...x,compartido:false}:x)});render();},'chip'))));
