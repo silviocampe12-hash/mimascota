@@ -342,7 +342,7 @@ nav.mimo-nav .mimo-carrera-publicitaria .mimo-animal path[stroke],nav.mimo-nav .
 .mimo-animal .mimo-patas-atras{transform-origin:35% 65%;animation:mimo-paso .3s ease-in-out infinite alternate}
 .mimo-animal .mimo-patas-adelante{transform-origin:60% 65%;animation:mimo-paso .3s ease-in-out infinite alternate-reverse}
 @keyframes mimo-paso{from{transform:rotate(-22deg)}to{transform:rotate(24deg)}}
-@keyframes mimo-logo-ciclo{0%,42%{opacity:1}47%,96%{opacity:0}100%{opacity:1}}
+@keyframes mimo-logo-ciclo{0%,42%{opacity:1}47%,98%{opacity:0}100%{opacity:1}}
 @keyframes mimo-carrera-ciclo{0%,39%{transform:translate(-100%,-50%);opacity:0}40%{transform:translate(-40%,-50%);opacity:1}53%{transform:translate(115%,-50%);opacity:1}54%,100%{transform:translate(115%,-50%);opacity:0}}
 @keyframes mimo-anuncio-ciclo{0%,26%{opacity:0;transform:translateX(-105%)}30%,46%{opacity:1;transform:translateX(0)}49%{opacity:0;transform:translateX(105%)}50%,100%{opacity:0;transform:translateX(105%)}}
 nav.mimo-nav .mimo-bottom{
@@ -411,3 +411,6 @@ nav.mimo-nav .mimo-panel .mimo-menu-mascota{background:var(--mimo-menu-fila);col
  .mimo-carga-animales .mimo-animal-perro{opacity:1}
 }
 @keyframes mimo-anuncio-estatico-v38{0%,26%{opacity:0}27%,49%{opacity:1}50%,100%{opacity:0}}
+
+.mimo-carga-mini{display:block;width:min(240px,100%);height:70px;margin:0 auto .45rem}.mimo-carga-mini .mimo-animal{width:68px;height:52px;left:calc(50% - 34px)}
+@media(max-width:340px){nav.mimo-nav .mimo-bottom{gap:0;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.9fr) repeat(3,minmax(0,.666667fr))}nav.mimo-nav .mimo-bottom>a:not(.mimo-urgencias),nav.mimo-nav .mimo-bottom>button{font-size:.56rem;padding-inline:0}nav.mimo-nav .mimo-bottom svg{width:22px;height:22px}}
