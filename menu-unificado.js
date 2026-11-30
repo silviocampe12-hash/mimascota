@@ -58,17 +58,22 @@
     <section class="mimo-panel" data-panel="ayudar" id="menu-ayudar" hidden>
       <h2>Ayudar</h2><button type="button" class="mimo-close" aria-label="Cerrar menú">×</button>
       <a href="${route('ayuda')}">Adopción y ayuda</a>
-      <a href="${route('perdidos')}">Perdidos y encontrados</a>
       <a href="${route('rescatistas')}">Rescatistas y protectoras</a>
       <a href="./invitaciones.html">Perfiles institucionales</a>
+    </section>
+    <section class="mimo-panel" data-panel="urgencias" id="menu-urgencias" hidden>
+      <h2>Alertas y urgencias</h2><button type="button" class="mimo-close" aria-label="Cerrar menú">×</button>
+      <a href="${route('urgencias')}">Guardia veterinaria</a>
+      <a href="${route('perdidos')}">Mascota perdida o encontrada</a>
+      <a href="${route('fauna')}">Alerta por fauna silvestre</a>
     </section>
     <div class="mimo-bottom">
       <a class="mimo-bottom-destino" data-nav="comunidad" href="${route('social')}" aria-label="Ir a Comunidad">${svg('community')}<span>Comunidad</span></a>
       <button type="button" data-menu="explorar" aria-controls="menu-explorar" aria-expanded="false">${svg('explore')}<span>Explorar</span></button>
       <button type="button" data-menu="ayudar" aria-controls="menu-ayudar" aria-expanded="false">${svg('help')}<span>Ayudar</span></button>
-      <a class="mimo-urgencias" data-nav="urgencias" href="${route('urgencias')}" aria-label="Guardia veterinaria: urgencias">
-        <span class="mimo-sos-circle">${svg('sos')}</span><span class="mimo-sos-label">Guardia</span>
-      </a>
+      <button type="button" class="mimo-urgencias" data-menu="urgencias" aria-controls="menu-urgencias" aria-expanded="false" aria-label="Alertas y urgencias">
+        <span class="mimo-sos-circle">${svg('sos')}</span><span class="mimo-sos-label">Alertas</span>
+      </button>
     </div>`;
 
   const panels = [...nav.querySelectorAll('[data-panel]')];
@@ -113,8 +118,8 @@
     const hash = location.hash.slice(1);
     const isHome = !page || page==='index.html';
     const category = isHome
-      ? hash==='social' ? 'comunidad' : hash==='urgencias' ? 'urgencias' :
-        ['ayuda','perdidos','rescatistas'].includes(hash)?'ayudar':
+      ? hash==='social' ? 'comunidad' : ['urgencias','perdidos','fauna'].includes(hash) ? 'urgencias' :
+        ['ayuda','rescatistas'].includes(hash)?'ayudar':
         ['mapa','catalogo','tienda','biblioteca','profesionales'].includes(hash)?'explorar':'perfil'
       :page==='social-v13.html'
         ? view==='mensajes'?'mensajes':view==='eventos'?'explorar':view==='privacidad'?'perfil':view==='buscar'?'buscar':'comunidad'
