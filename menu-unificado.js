@@ -5,7 +5,7 @@
   const nav = document.querySelector('nav.mimo-nav');
   if (!nav) return;
   const home = location.pathname.endsWith('/') || location.pathname.endsWith('/index.html');
-  const route = (hash) => './#' + hash;
+  const route = (hash) => home ? '#' + hash : './#' + hash;
   const icon = {
     profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
     community: '<path d="M3 11a7 7 0 0 1 14 0v1a3 3 0 0 1-3 3H9l-4 3v-4a7 7 0 0 1-2-3Z"/><path d="M17 7a6 6 0 0 1 3 10l1 4-4-3h-3"/>',
