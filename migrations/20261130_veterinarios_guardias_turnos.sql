@@ -78,8 +78,8 @@ create or replace function mimo_turnos_privado.vet_visible(p text,t text)
 returns boolean language sql stable security definer set search_path='' as $$
  select exists(select 1 from mimo_v12_privado.vet_alta a join public.perfiles_especiales f on f.id=a.perfil_id
  where a.perfil_id::text=$1 and mimo_v12_privado.vet_aprobado(a.perfil_id) and f.estado<>'Archivado' and
- ( ($2='veterinaria' and a.solicita and f.estado='Publicado local' and f.autorizado)
- or ($2='peluqueria' and exists(select 1 from mimo_v12_privado.vet_clinicas c join mimo_v12_privado.vet_esteticas e on e.clinica_id=c.id where c.perfil_id=a.perfil_id and c.activa and e.activa and e.solicita and e.estado='aprobado'))))
+ ( ($2='veterinaria' and a.profesional->>'pais'='AR' and a.solicita and f.estado='Publicado local' and f.autorizado)
+ or ($2='peluqueria' and exists(select 1 from mimo_v12_privado.vet_clinicas c join mimo_v12_privado.vet_esteticas e on e.clinica_id=c.id where c.perfil_id=a.perfil_id and c.datos->>'pais'='AR' and c.activa and e.activa and e.solicita and e.estado='aprobado'))))
 $$;
 create or replace function mimo_turnos_privado.vet_validar(p text,t text,i timestamptz,f timestamptz,s text,excluir uuid default null)
 returns void language plpgsql security definer set search_path='' as $$
@@ -118,6 +118,7 @@ begin
  g:=mimo_v12_privado.vet_titular(p::uuid) or mimo_v12_privado.vet_admin();
  vis:=mimo_turnos_privado.vet_visible(p,t);
  if not vis and not g and accion<>'cancelar' then raise exception 'Agenda no disponible'; end if;
+ if g and not mimo_v12_privado.vet_admin() and exists(select 1 from mimo_v12_privado.vet_alta v where v.perfil_id::text=p and v.estado='suspendido') and accion not in ('listar','cancelar','atender') then raise exception 'Perfil suspendido'; end if;
  if t='peluqueria' and g and not exists(select 1 from mimo_v12_privado.vet_clinicas c1 join mimo_v12_privado.vet_esteticas e on e.clinica_id=c1.id where c1.perfil_id::text=p and c1.activa and e.activa) and accion not in ('listar','cancelar','atender') then raise exception 'No tiene estética activa'; end if;
  select coalesce((select x.habilitada from mimo_turnos_privado.agendas x where x.perfil=p and x.tipo=t),false) into habil;
  select * into c from mimo_turnos_privado.vet_config x where x.perfil=p and x.tipo=t;
