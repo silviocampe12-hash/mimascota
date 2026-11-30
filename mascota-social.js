@@ -12,6 +12,7 @@ const urls=new Set(),observadores=new Set();
 export function limpiarMediosSociales(){for(const io of observadores)io.disconnect();observadores.clear();for(const url of urls)URL.revokeObjectURL(url);urls.clear();for(const d of document.querySelectorAll('dialog.mascota-media-dialog'))if(d.open)d.close();}
 export function enlaceMascota(propietario,mascota){
  if(!propietarioValido(propietario)||!mascota||String(mascota).length>100)return '';
+ if(propietario===cuentaAlmacen()){const propia=new URL('./index.html',location.href);propia.searchParams.set('mascota',mascota);propia.hash='mascota';return propia.href;}
  const url=new URL('./social-v13.html',location.href);url.searchParams.set('vista','mascota');url.searchParams.set('usuario',propietario);url.searchParams.set('mascota',mascota);return url.href;
 }
 export function nombreMascotaLink(nombre,propietario,mascota){const href=enlaceMascota(propietario,mascota);return href?h('a',{href,class:'mascota-nombre-link'},nombre):h('span',{},nombre);}
@@ -248,3 +249,5 @@ export function contadoresSeguimiento(propietario,mascota){
  const box=h('div',{class:'mascota-seguimientos',title:'Seguimientos de la cuenta responsable'},h('span',{},seguidores,' Seguidores'),h('span',{},seguidos,' Seguidos'));
  sb.rpc('mimo_contadores_seguimiento_v1',{propietario,mascota}).then(({data,error})=>{if(error||!data){box.title='Contadores no disponibles';return;}seguidores.textContent=String(data.seguidores);seguidos.textContent=String(data.seguidos);}).catch(()=>{box.title='Contadores no disponibles';});return box;
 }
+
+export async function moderarPublicacion(p){return resultado(sb.rpc('mimo_moderar_publicacion_v1',{propietario:p.propietario,publicacion:clavePost(p)}));}
