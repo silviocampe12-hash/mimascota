@@ -15,7 +15,7 @@ const buscarMascotas=(q='',ambito='global')=>resultado(sb.rpc(ambito==='local'?'
 const fichaMascota=(usuario,mascota)=>resultado(sb.rpc('mimo_ficha_mascota_v1',{propietario:usuario,mascota}));
 const preferenciasRpc=(accion,datos={})=>resultado(sb.rpc('mimo_preferencias_publicaciones',{accion,...datos}));
 const tabs=['eventos','mensajes','privacidad','buscar','mascota'];let tab=new URLSearchParams(location.search).get('vista');if(!tabs.includes(tab))tab='eventos';
-let user,profile,admin=false,active=null,folder='chats',poll=null,generation=0,busy=null,evQuery='',personQuery='',map=null,chatSig='',lastActivity=0;
+let user,profile,admin=false,active=null,folder='chats',soloNoLeidos=false,listaChats=[],poll=null,generation=0,busy=null,evQuery='',personQuery='',map=null,chatSig='',lastActivity=0;
 const notice=(s='',error=false)=>{status.textContent=s;status.className=error?'error':''};
 const note=s=>h('p',{class:'muted'},s),card=(...c)=>h('section',{class:'card'},...c),row=(...c)=>h('div',{class:'row'},...c);
 const button=(t,fn,cls='')=>h('button',{type:'button',class:cls,onclick:async e=>{const b=e.currentTarget;b.disabled=true;try{await fn();}catch(err){notice(err.message,true);}finally{b.disabled=false;}}},t);
@@ -215,9 +215,62 @@ function eventForm(e={}){stop();const zona=perfilVisible().ubicacion;let point=e
 file.addEventListener('change',async()=>{try{if(file.files[0]){chosen=await compress(file.files[0]);preview.replaceChildren(h('img',{class:'eventimg',src:chosen,alt:'Vista previa'}));}}catch(err){notice(err.message,true);file.value='';}});
 const setPoint=(lat,lng)=>{point={lat:Number(lat.toFixed(6)),lng:Number(lng.toFixed(6))};pos.textContent=`${point.lat}, ${point.lng}`;if(map){marker?.remove();marker=L.marker([point.lat,point.lng]).addTo(map);}};
 root.replaceChildren(card(row(h('h1',{},e.id?'Editar evento':'Crear evento'),button('Volver',()=>render())),form('Guardar evento',async d=>{if(file.files[0])chosen=await compress(file.files[0]);const start=new Date(d.get('inicio')),end=new Date(d.get('fin'));if(!(end>start))throw Error('El final debe ser posterior al inicio');await rpc('guardar_evento',{...Object.fromEntries(d),id:e.id||null,inicio:start.toISOString(),fin:end.toISOString(),lat:point?.lat??null,lng:point?.lng??null,imagen:chosen});await render();},field('titulo','Título',e.titulo||'',{required:true,maxlength:100}),select('categoria','Categoría',cats.map(x=>[x,x]),e.categoria||cats[0]),area('descripcion','Descripción',e.descripcion||'',{required:true,maxlength:2000}),h('div',{class:'grid'},field('inicio','Inicio',localInput(e.inicio),{type:'datetime-local',required:true}),field('fin','Final',localInput(e.fin),{type:'datetime-local',required:true})),note('Las fechas se interpretan en la zona horaria de este dispositivo.'),h('div',{class:'grid'},field('pais','País',e.pais||zona?.nombrePais||'',{required:true,maxlength:80}),field('provincia','Provincia',e.provincia||zona?.provincia||'',{required:true,maxlength:100}),field('ciudad','Localidad',e.ciudad||zona?.ciudad||'',{required:true,maxlength:100})),field('lugar','Lugar / dirección pública',e.lugar||'',{required:true,maxlength:180}),note('Marcá opcionalmente el lugar en el mapa. No publiques domicilios privados ni ubicaciones sensibles.'),mapEl,pos,button('Quitar punto',()=>{point=null;marker?.remove();pos.textContent='Sin punto marcado';}),field('costo','Costo / gratuito',e.costo||'',{maxlength:100}),area('requisitos','Requisitos, inscripción, qué llevar',e.requisitos||'',{maxlength:1000}),h('label',{},'Imagen de portada',file),preview,button('Quitar imagen',()=>{chosen='';file.value='';preview.replaceChildren();}))));if(globalThis.L){map=L.map(mapEl).setView(point?[point.lat,point.lng]:[0,0],point?15:2);const mapaEvento=map;let movido=false;map.on('dragstart zoomstart',()=>{movido=true;});if(!point&&zona){centroCiudad(zona).then(c=>{if(c&&map===mapaEvento&&mapEl.isConnected&&!point&&!movido)map.setView(c,13);}).catch(()=>{if(map===mapaEvento&&mapEl.isConnected&&!point)pos.textContent='No se pudo centrar en tu ciudad. Mové el mapa manualmente.';});}L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap · Datos de ciudad: GeoNames vía Open-Meteo',maxZoom:19}).addTo(map);if(point)setPoint(point.lat,point.lng);map.on('click',x=>setPoint(x.latlng.lat,x.latlng.lng));}else mapEl.replaceChildren(note('Mapa no disponible. Podés guardar la dirección igualmente.'));}
-async function messages(g){root.replaceChildren(h('h1',{},'Mensajes'),h('div',{class:'chatlayout'+(active?' open':''),id:'layout'},h('aside',{class:'chat-sidebar card'},row(button('Chats',()=>{folder='chats';active=null;render();},folder==='chats'?'primary':''),button('Solicitudes',()=>{folder='solicitudes';active=null;render();},folder==='solicitudes'?'primary':''),button('Personas',()=>{folder='personas';active=null;render();},folder==='personas'?'primary':'')),h('div',{id:'chatlist',class:'chatlist'},'Cargando…'),folder==='personas'?form('Buscar',async d=>{personQuery=String(d.get('q'));await render();},field('q','Buscar personas',personQuery,{type:'search',maxlength:80})):null),h('section',{class:'chatpanel card',id:'chatpanel'},note('Elegí una conversación o buscá a alguien.'))));if(active?.new)showNew(active);try{await refresh(g);}catch(e){if(g===generation)notice(e.message,true);}if(g===generation)poll=setInterval(()=>{if(!document.hidden)refresh(g).catch(e=>{if(g===generation)notice(e.message,true);});},5000);}
-async function refresh(g){if(busy===g||g!==generation||document.hidden)return;busy=g;try{if(Date.now()-lastActivity>4500){await rpc('actividad');lastActivity=Date.now();}const list=await rpc('chats');if(g!==generation)return;const el=document.getElementById('chatlist');if(!el)return;const requests=list.filter(c=>c.estado==='solicitud'&&c.iniciador!==user.id).length;const btns=document.querySelectorAll('.chat-sidebar>div.row button');if(btns[1])btns[1].textContent='Solicitudes'+(requests?` (${requests})`:'');if(folder==='personas'){const people=await buscarMascotas(personQuery);if(g!==generation)return;el.replaceChildren(...(people.length?people.map(p=>personCard(p,list)):[note('No hay personas con ese nombre.')]));}else{const shown=list.filter(c=>folder==='solicitudes'?c.estado==='solicitud':c.estado==='aceptado');el.replaceChildren(...(shown.length?shown.map(c=>button(c.nombre+' · '+(c.estado==='solicitud'?(c.iniciador===user.id?'Enviada':'Nueva solicitud'):(c.pendientes?`${c.pendientes} nuevos`:'')),()=>openChat(c), 'chatentry'+(active?.id===c.id?' primary':''))):[note(folder==='solicitudes'?'Sin solicitudes.':'Todavía no hay conversaciones.')]));for(let i=0;i<shown.length;i++){const c=shown[i];el.children[i].append(h('small',{},c.ultimo||'Sin mensajes'));}}
-if(active?.id){if(!list.some(c=>c.id===active.id)){active=null;document.getElementById('layout')?.classList.remove('open');document.getElementById('chatpanel')?.replaceChildren(note('Conversación no disponible.'));return;}const id=active.id,c=await rpc('abrir',{chat:id,visible:!document.hidden&&document.hasFocus()});if(g!==generation||active?.id!==id)return;showChat(c);}}finally{if(busy===g)busy=null;}}
+// El logo de espera reutiliza la misma tipografía y patita de la marca de navegación.
+function chatVacio(){return h('div',{class:'chat-empty','aria-label':'Mimos · Mensajes'},h('span',{class:'mimo-wordmark chat-watermark','aria-hidden':'true'},'mim',h('span',{class:'mimo-wordmark-o'},'o',h('span',{class:'mimo-wordmark-paw'},h('i',{}),h('i',{}),h('i',{}))),'s'));}
+const pendientesChat=c=>Math.max(0,Number(c.pendientes)||0);
+const chatsAceptados=list=>list.filter(c=>c.estado==='aceptado');
+function pintarListaChats(list){
+ const el=document.getElementById('chatlist');if(!el||folder==='personas')return;
+ const filtro=document.getElementById('chat-no-leidos');
+ const aceptados=chatsAceptados(list),noLeidos=aceptados.filter(c=>pendientesChat(c)>0);
+ if(filtro){filtro.setAttribute('aria-pressed',String(soloNoLeidos));filtro.querySelector('.chat-filter-count').textContent=String(noLeidos.length);}
+ const shown=folder==='solicitudes'?list.filter(c=>c.estado==='solicitud'):soloNoLeidos?noLeidos:aceptados;
+ const firma=JSON.stringify([folder,soloNoLeidos,active?.id,shown.map(c=>[c.id,c.nombre,c.estado,c.iniciador,c.pendientes,c.ultimo])]);
+ if(el.dataset.firma===firma)return;el.dataset.firma=firma;
+ el.replaceChildren(...(shown.length?shown.map(c=>{
+  const count=c.estado==='aceptado'?pendientesChat(c):0;
+  const selected=active?.id===c.id;
+  return h('button',{type:'button',class:'chatentry'+(selected?' chat-selected':'')+(count?' chat-unread':''),'aria-current':selected?'true':null,onclick:()=>openChat(c)},
+   h('span',{class:'chatentry-head'},h('span',{class:'chatentry-name'},c.nombre),
+    c.estado==='solicitud'?h('span',{class:'chatentry-request'},c.iniciador===user.id?'Enviada':'Nueva solicitud'):count?h('span',{class:'chat-unread-count','aria-label':count+' mensajes no leídos'},String(count)):null),
+   h('small',{},c.ultimo||'Sin mensajes'));
+ }):[note(folder==='solicitudes'?'Sin solicitudes.':soloNoLeidos?'No tenés conversaciones sin leer.':'Todavía no hay conversaciones.')]));
+}
+async function messages(g){
+ const filtros=folder==='chats'?h('div',{class:'chat-filters'},h('button',{type:'button',id:'chat-no-leidos',class:'chat-filter','aria-pressed':String(soloNoLeidos),onclick:()=>{soloNoLeidos=!soloNoLeidos;pintarListaChats(listaChats);}},'No leídos',h('span',{class:'chat-filter-count'},'0'))):null;
+ root.replaceChildren(h('h1',{},'Mensajes'),h('div',{class:'chatlayout'+(active?' open':''),id:'layout'},
+  h('aside',{class:'chat-sidebar card'},h('div',{class:'row chat-tabs','aria-label':'Secciones de mensajes'},
+   ...[['chats','Chats'],['solicitudes','Solicitudes'],['personas','Personas']].map(([k,t])=>h('button',{type:'button',class:folder===k?'primary':'','aria-pressed':String(folder===k),'data-folder':k,onclick:()=>{folder=k;active=null;render().catch(e=>notice(e.message,true));}},t))),
+   filtros,
+   folder==='personas'?form('Buscar',async d=>{personQuery=String(d.get('q'));await render();},field('q','Buscar personas',personQuery,{type:'search',maxlength:80})):null,
+   h('div',{id:'chatlist',class:'chatlist'},'Cargando…')),
+  h('section',{class:'chatpanel card',id:'chatpanel'},chatVacio())));
+ if(active?.new)showNew(active);
+ try{await refresh(g);}catch(e){if(g===generation)notice(e.message,true);}
+ if(g===generation)poll=setInterval(()=>{if(!document.hidden)refresh(g).catch(e=>{if(g===generation)notice(e.message,true);});},5000);
+}
+async function refresh(g){
+ if(busy===g||g!==generation||document.hidden)return;busy=g;
+ try{
+  if(Date.now()-lastActivity>4500){await rpc('actividad');lastActivity=Date.now();}
+  const list=await rpc('chats');if(g!==generation)return;listaChats=list;
+  const el=document.getElementById('chatlist');if(!el)return;
+  const requests=list.filter(c=>c.estado==='solicitud'&&c.iniciador!==user.id).length;
+  const solicitud=document.querySelector('.chat-tabs [data-folder="solicitudes"]');if(solicitud)solicitud.textContent='Solicitudes'+(requests?` (${requests})`:'');
+  if(folder==='personas'){const people=await buscarMascotas(personQuery);if(g!==generation)return;el.replaceChildren(...(people.length?people.map(p=>personCard(p,list)):[note('No hay personas con ese nombre.')]));}
+  else pintarListaChats(list);
+  if(active?.id){
+   if(!list.some(c=>c.id===active.id)){active=null;document.getElementById('layout')?.classList.remove('open');document.getElementById('chatpanel')?.replaceChildren(chatVacio());notice('Conversación no disponible.');return;}
+   const id=active.id,visible=!document.hidden&&document.hasFocus(),c=await rpc('abrir',{chat:id,visible});
+   if(g!==generation||active?.id!==id)return;showChat(c);
+   // Consultar el contador nuevamente tras abrir, sin deducir lecturas del estado de las confirmaciones.
+   if(visible&&list.some(x=>x.id===id&&pendientesChat(x)>0)){
+    const actualizados=await rpc('chats');if(g!==generation||active?.id!==id)return;
+    listaChats=actualizados;pintarListaChats(actualizados);
+   }
+  }
+ }finally{if(busy===g)busy=null;}
+}
 function personCard(p,list){
   if(p.id===user.id)return h('div',{class:'person'},h('strong',{},p.nombre),note('Tu perfil'));
   const privado=p.privado&&!p.seguido;
@@ -239,7 +292,7 @@ function personCard(p,list){
 }
 
 function openChat(c){active={id:c.id};document.getElementById('layout')?.classList.add('open');chatSig='';document.getElementById('chatpanel')?.replaceChildren(note('Cargando conversación…'));render().catch(e=>notice(e.message,true));}
-function back(){active=null;document.getElementById('layout')?.classList.remove('open');document.getElementById('chatpanel')?.replaceChildren(note('Elegí una conversación.'));}
+function back(){active=null;document.getElementById('layout')?.classList.remove('open');document.getElementById('chatpanel')?.replaceChildren(chatVacio());pintarListaChats(listaChats);}
 function composer(person,after){const ta=h('textarea',{name:'texto',placeholder:'Escribí un mensaje…','aria-label':'Mensaje',maxlength:4000,required:true,rows:2});const f=h('form',{class:'compose',onsubmit:async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;try{const x=await rpc('enviar',{persona:person,texto:ta.value});ta.value='';await after(x);}catch(err){notice(err.message,true);}finally{b.disabled=false;}}},ta,h('button',{type:'submit',class:'primary'},'Enviar'));ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!f.querySelector('button').disabled)f.requestSubmit();}});return f;}
 function showNew(p){document.getElementById('chatpanel')?.replaceChildren(h('div',{class:'chathead'},row(button('‹ Volver',back),h('strong',{},p.nombre))),h('div',{class:'messages'},note('El primer mensaje puede llegar como solicitud según la privacidad del destinatario.')),composer(p.persona,async x=>{folder=x.estado==='solicitud'?'solicitudes':'chats';active={id:x.chat};await render();}));}
 function bubble(m,c){const mine=m.emisor===user.id;let receipt='';if(mine&&c.estado==='aceptado'&&!m.solicitud&&!m.eliminado)receipt=m.leido?'✓✓ Leído '+relative(m.leido):m.recibido?'✓✓ Recibido':'✓ Enviado';return h('div',{class:'bubble'+(mine?' mine':'')},h('p',{},m.eliminado?'Mensaje eliminado':m.texto),h('div',{class:'meta'},h('time',{datetime:m.creado},date(m.creado)),receipt?h('span',{class:m.leido?'read':'',title:m.leido?date(m.leido):receipt,'data-read':m.leido||null},receipt):null),h('details',{class:'mensaje-opciones'},h('summary',{'aria-label':'Ver opciones del mensaje',title:'Opciones'},'···'),button('Eliminar para mí',async()=>{await rpc('eliminar_mio',{chat:c.id,mensaje:m.id});chatSig='';await refresh(generation);}),mine&&!m.eliminado?button('Eliminar para todos',async()=>{if(confirm('¿Eliminar el contenido para ambos?')){await rpc('eliminar_todos',{chat:c.id,mensaje:m.id});chatSig='';await refresh(generation);}},'danger'):null));}
