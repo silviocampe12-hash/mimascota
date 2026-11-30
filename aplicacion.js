@@ -1,3 +1,4 @@
+import {directorioVeterinario} from './veterinarios.js?v=44';
 import {aparienciaVista,configuracionVista} from './apariencia.js?v=38';
 // Mimo · router, estado y vistas
 import { h, limpiar, numero, leer, guardar } from './seguridad.js?v=15'
@@ -106,7 +107,14 @@ const iniciarMapa = async () => {
     if(zona.pais==='AR'&&normal(zona.provincia)==='cordoba'&&normal(zona.ciudad)==='cordoba'){
       aviso.textContent+=' · Los puntos son ejemplos ficticios, no datos de emergencia.';
       VETS.filter(v=>estado.filtroMapa==='Todos'||v.tipo===estado.filtroMapa).forEach(v=>L.marker([v.lat,v.lng]).addTo(actual).bindPopup(h('div',{},h('strong',{},v.nombre),h('br'),v.tipo+' · Ejemplo ficticio')));
-    }else aviso.textContent+=' · Aún no hay puntos verificados en el directorio de esta ciudad.';
+    }
+    if(['Todos','Veterinaria'].includes(estado.filtroMapa)){
+      try{const fichas=await directorioVeterinario();if(mapa!==actual||!el.isConnected)return;
+        const clinicas=fichas.map(x=>x.clinica?.datos).filter(d=>d&&d.lat!==''&&d.lng!==''&&d.lat!=null&&d.lng!=null&&Number.isFinite(Number(d.lat))&&Number.isFinite(Number(d.lng))&&Math.abs(Number(d.lat))<=90&&Math.abs(Number(d.lng))<=180&&d.pais===zona.pais&&normal(d.provincia)===normal(zona.provincia)&&normal(d.localidad)===normal(zona.ciudad));
+        for(const d of clinicas)L.marker([Number(d.lat),Number(d.lng)]).addTo(actual).bindPopup(h('div',{},h('strong',{},d.nombre),h('p',{},d.direccion),h('a',{href:'#profesionales'},'Directorio veterinario')));
+        if(!clinicas.length)aviso.textContent+=' · Sin clínicas aprobadas con ubicación en esta ciudad.';
+      }catch(e){if(mapa===actual&&el.isConnected)aviso.textContent+=' · No se pudo consultar el directorio verificado.';}
+    }
   }catch(e){if(mapa===actual&&el.isConnected)aviso.textContent='No se pudo localizar tu ciudad. Revisá la conexión o desplazá el mapa manualmente.';}
 }
 
