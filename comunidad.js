@@ -119,7 +119,7 @@ export function crearComunidad(render){
     return h('div',{class:'social-autor'},img,h('div',{},h('strong',{},nombreMascotaLink(p.autor,p.propietario,p.mascotaId)),nota(p.demo?'Perfil ficticio':fecha(p.fecha)+' · '+(p.visibilidad==='Privada'?'Solo yo':p.remote?'Publicación':'Publicación local'))),!p.propio?btn(estado.siguiendo.includes(p.autorId)?'Siguiendo':'Seguir',toggle('siguiendo',p.autorId),{'aria-pressed':String(estado.siguiendo.includes(p.autorId)),class:'social-accion social-seguir'}):null);
   }
   function editor(ctx){
-    const p=cloudPosts.find(x=>x.id===editId&&x.propio)||estado.posts.find(x=>x.id===editId);
+    const p=editId?(cloudPosts.find(x=>x.id===editId&&x.propio)||estado.posts.find(x=>x.id===editId)):null;
     if(!ctx.perfil.activo)return card(h('h2',{},'Crear publicación'),nota('Completá tu perfil personal y registrá una mascota real para publicar.'),h('a',{class:'btn',href:'#persona'},'Completar mi perfil'),btn('Cancelar',()=>{compositorAbierto=false;editId=null;location.hash='social';}));
     // La recuperación automática conserva el id y la audiencia original.
     ctx={...ctx,mascotas:ctx.mascotas.filter(m=>!m.demo)};
