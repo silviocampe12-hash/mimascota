@@ -208,7 +208,7 @@ export function crearComunidad(render){
     if(fallo)return card(h('h1',{class:'social-mimos-titulo mimo-wordmark','aria-label':'mimos'},'mim',h('span',{class:'mimo-wordmark-o'},'o',h('span',{class:'mimo-wordmark-paw','aria-hidden':'true'},h('i',{}),h('i',{}),h('i',{}))),'s'),nota('No se pudieron leer tus datos: '+fallo));
     fotosPublicas.clear();
     const ctx=fuentes();
-    const zona=ctx.perfil.ubicacion;const linkPerfiles=new URL('./social-v13.html',location.href);linkPerfiles.searchParams.set('vista','buscar');linkPerfiles.searchParams.set('ambito',ambito);
+
     const area=h('div',{class:'social-feed'},nota('Consultando publicaciones…'));
     const fondo=h('img',{class:'social-fondo',alt:'','aria-hidden':'true'}),fondoKey='mimo_comunidad_fondo_v1';
     function aplicarFondo(){let v='';try{v=almacen.getItem(fondoKey)||'';}catch{}if(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v)){fondo.src=v;fondo.hidden=false;}else{fondo.hidden=true;fondo.removeAttribute('src');}}
@@ -233,7 +233,9 @@ export function crearComunidad(render){
       items=[...r.posts.map(p=>({...p,avatarPet:p.propio?ctx.mascotas.find(m=>m.id===p.mascotaId):null})),...(ambito==='global'?ctx.externos:[])];
       area.replaceChildren();if(r.error){avisoFeed=nota('No se completó la recuperación automática: '+r.error);area.append(avisoFeed);}listo=true;pintarLocal();
     }).catch(e=>{if(area.isConnected)area.replaceChildren(nota('No se pudo consultar: '+e.message));});
-    return h('section',{class:'social-feed social-comunidad'},fondo,h('h1',{},'Comunidad'),h('nav',{class:'social-tabs','aria-label':'Ámbito de Comunidad'},...['local','global'].map(t=>btn(t==='local'?'Local':'Global',()=>{ambito=t;comentando=null;render();},{'aria-pressed':String(ambito===t)}))),nota(ambito==='local'?(zona?zona.ciudad+' · '+zona.provincia+' · '+zona.nombrePais:'Completá tu ciudad en Mi perfil para ver Comunidad local.'):'Publicaciones de todos los lugares, según su privacidad.'),h('a',{class:'chip',href:linkPerfiles.href},ambito==='local'?'Ver perfiles locales':'Ver perfiles globales'),h('nav',{class:'social-tabs','aria-label':'Filtros de Comunidad'},filtros.map(t=>btn(t,()=>{filtro=t;comentando=null;render();},{'aria-pressed':String(t===filtro)}))),restaurar,area);
+    return h('section',{class:'social-feed social-comunidad','aria-label':'Comunidad'},fondo,h('nav',{class:'social-tabs social-filtros-unificados','aria-label':'Filtros de Comunidad'},
+      ...['local','global'].map(t=>btn(t==='local'?'Local':'Global',()=>{if(ambito===t)return;ambito=t;comentando=null;render();},{class:'social-accion social-ambito','aria-pressed':String(ambito===t)})),
+      ...filtros.map(t=>btn(t,()=>{if(filtro===t)return;filtro=t;comentando=null;render();},{'aria-pressed':String(t===filtro)}))),restaurar,area);
   }
   return {vista,publicar,nuevaPublicacion,limpiar};
 }
