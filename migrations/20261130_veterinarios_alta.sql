@@ -1,6 +1,8 @@
 -- Perfil veterinario integrado. REQUIERE autorización antes de aplicar a Supabase.
 -- Basado en perfiles_especiales, mimo_v12_privado.invitaciones y responsables existentes.
 begin;
+-- Identifica las nuevas invitaciones sin alterar las existentes.
+alter table mimo_v12_privado.invitaciones add column if not exists finalidad text not null default 'responsable' check(finalidad in ('responsable','veterinario'));
 create table if not exists mimo_v12_privado.vet_alta (
  perfil_id uuid primary key references public.perfiles_especiales(id),
  titular uuid unique references auth.users(id),
@@ -87,7 +89,7 @@ begin
  if accion='invitar' then
   destino:=lower(btrim(datos->>'correo'));
   if destino is null or char_length(destino)>254 or destino !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$' or coalesce(datos->>'huella','') !~ '^[0-9a-f]{64}$' then raise exception 'Invitación inválida'; end if;
-  v_huella:=decode(datos->>'huella','hex');
+  v_huella:=sha256(decode(datos->>'huella','hex'));
   perform pg_advisory_xact_lock(hashtextextended(destino,51));
   select a.perfil_id into p from mimo_v12_privado.vet_alta a where a.correo_invitado=destino order by a.actualizado_en desc limit 1;
   if p is not null and exists(select 1 from mimo_v12_privado.vet_alta a where a.perfil_id=p and a.titular is not null) then raise exception 'Este profesional ya tiene alta; debe ingresar con su cuenta'; end if;
@@ -104,18 +106,18 @@ begin
   perform 1 from public.perfiles_especiales f where f.id=p and f.estado<>'Archivado' for update;
   if not found then raise exception 'Ficha archivada'; end if;
   update mimo_v12_privado.invitaciones i set revocado_en=now() where i.perfil_id=p and i.correo=destino and i.usado_en is null and i.revocado_en is null;
-  insert into mimo_v12_privado.invitaciones(perfil_id,correo,huella,creado_por) values(p,destino,v_huella,u) returning * into inv;
+  insert into mimo_v12_privado.invitaciones(perfil_id,correo,huella,creado_por,finalidad) values(p,destino,v_huella,u,'veterinario') returning * into inv;
   insert into mimo_v12_privado.vet_auditoria(perfil_id,actor,accion) values(p,u,'invitar');
   return jsonb_build_object('id',inv.id,'vence_en',inv.vence_en);
  elsif accion='aceptar' then
   if coalesce(datos->>'huella','') !~ '^[0-9a-f]{64}$' then raise exception 'Invitación inválida'; end if;
-  v_huella:=decode(datos->>'huella','hex');
-  select i.perfil_id into p from mimo_v12_privado.invitaciones i join mimo_v12_privado.vet_alta a on a.perfil_id=i.perfil_id where i.huella=v_huella;
+  v_huella:=sha256(decode(datos->>'huella','hex'));
+  select i.perfil_id into p from mimo_v12_privado.invitaciones i join mimo_v12_privado.vet_alta a on a.perfil_id=i.perfil_id where i.huella=v_huella and i.finalidad='veterinario';
   perform 1 from public.perfiles_especiales f where f.id=p and f.estado<>'Archivado' for update;
   if not found then raise exception 'Invitación no disponible'; end if;
   select * into v from mimo_v12_privado.vet_alta a where a.perfil_id=p for update;
   if v.titular is not null or v.correo_invitado<>correo or exists(select 1 from mimo_v12_privado.vet_alta a where a.titular=u) then raise exception 'Invitación no disponible para esta cuenta'; end if;
-  update mimo_v12_privado.invitaciones i set usado_en=now(),usado_por=u where i.perfil_id=p and i.huella=v_huella and i.correo=vet_operar.correo and i.usado_en is null and i.revocado_en is null and i.vence_en>now() returning * into inv;
+  update mimo_v12_privado.invitaciones i set usado_en=now(),usado_por=u where i.perfil_id=p and i.huella=v_huella and i.finalidad='veterinario' and i.correo=vet_operar.correo and i.usado_en is null and i.revocado_en is null and i.vence_en>now() returning * into inv;
   if not found then raise exception 'Invitación inválida, vencida, usada, revocada o destinada a otro correo'; end if;
   insert into mimo_v12_privado.responsables(perfil_id,usuario_id) values(p,u) on conflict do nothing;
   update mimo_v12_privado.vet_alta a set titular=u,actualizado_en=now() where a.perfil_id=p;
@@ -126,10 +128,10 @@ begin
   return case when p is null then 'null'::jsonb else mimo_v12_privado.vet_datos(p)||jsonb_build_object('correo',correo) end;
  elsif accion='admin' then
   return jsonb_build_object('perfiles',coalesce((select jsonb_agg(mimo_v12_privado.vet_datos(a.perfil_id)||jsonb_build_object('correo',a.correo_invitado,'titular',a.titular) order by a.actualizado_en desc) from mimo_v12_privado.vet_alta a),'[]'::jsonb),
-   'invitaciones',coalesce((select jsonb_agg(jsonb_build_object('id',i.id,'correo',i.correo,'vence_en',i.vence_en,'estado',case when i.usado_en is not null then 'Usada' when i.revocado_en is not null then 'Revocada' when i.vence_en<=now() then 'Vencida' else 'Pendiente' end) order by i.creado_en desc) from mimo_v12_privado.invitaciones i join mimo_v12_privado.vet_alta a on a.perfil_id=i.perfil_id),'[]'::jsonb),
+   'invitaciones',coalesce((select jsonb_agg(jsonb_build_object('id',i.id,'correo',i.correo,'vence_en',i.vence_en,'estado',case when i.usado_en is not null then 'Usada' when i.revocado_en is not null then 'Revocada' when i.vence_en<=now() then 'Vencida' else 'Pendiente' end) order by i.creado_en desc) from mimo_v12_privado.invitaciones i join mimo_v12_privado.vet_alta a on a.perfil_id=i.perfil_id where i.finalidad='veterinario'),'[]'::jsonb),
    'auditoria',coalesce((select jsonb_agg(to_jsonb(z) order by z.fecha desc) from (select * from mimo_v12_privado.vet_auditoria order by fecha desc limit 100) z),'[]'::jsonb));
  elsif accion='revocar' then
-  update mimo_v12_privado.invitaciones i set revocado_en=now() where i.id=(datos->>'id')::uuid and i.usado_en is null and i.revocado_en is null and exists(select 1 from mimo_v12_privado.vet_alta a where a.perfil_id=i.perfil_id) returning * into inv;
+  update mimo_v12_privado.invitaciones i set revocado_en=now() where i.id=(datos->>'id')::uuid and i.finalidad='veterinario' and i.usado_en is null and i.revocado_en is null and exists(select 1 from mimo_v12_privado.vet_alta a where a.perfil_id=i.perfil_id) returning * into inv;
   if not found then raise exception 'Invitación no pendiente'; end if;
   insert into mimo_v12_privado.vet_auditoria(perfil_id,actor,accion) values(inv.perfil_id,u,'revocar');
   return jsonb_build_object('ok',true);
@@ -209,4 +211,95 @@ returns jsonb language sql set search_path='' as $$ select mimo_v12_privado.vet_
 revoke all on function mimo_v12_privado.vet_confirmado(),mimo_v12_privado.vet_admin(),mimo_v12_privado.vet_titular(uuid),mimo_v12_privado.vet_aprobado(uuid),mimo_v12_privado.vet_campos(jsonb,text[]),mimo_v12_privado.vet_completo(jsonb,text[]),mimo_v12_privado.vet_datos(uuid),mimo_v12_privado.vet_operar(text,jsonb),mimo_v12_privado.vet_proteger_publicacion() from public,anon,authenticated;
 revoke all on function public.mimo_vet_v1(text,jsonb) from public,anon;
 grant execute on function mimo_v12_privado.vet_operar(text,jsonb),public.mimo_vet_v1(text,jsonb) to authenticated;
+-- Conserva la API institucional y excluye el circuito veterinario de las operaciones antiguas.
+CREATE OR REPLACE FUNCTION mimo_v12_privado.operar(accion text, datos jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+ u uuid := auth.uid();
+ correo_actual text;
+ admin boolean;
+ perfil uuid;
+ v_correo text;
+ token text;
+ inv mimo_v12_privado.invitaciones%rowtype;
+ prop mimo_v12_privado.propuestas%rowtype;
+ salida jsonb;
+begin
+ select lower(a.email) into correo_actual from auth.users a
+ where a.id=u and a.email_confirmed_at is not null and a.deleted_at is null and a.is_anonymous is not true;
+ if u is null or correo_actual is null then raise exception 'Necesitás una cuenta con correo confirmado.'; end if;
+ select exists(select 1 from public.permisos p where p.usuario_id=u and p.rol in ('administrador','superadministrador')) into admin;
+ if accion in ('crear','listar_admin','revocar','quitar','revisar','crear_ficha') and not admin then raise exception 'Acceso administrativo requerido.'; end if;
+ if accion='crear_ficha' then
+   insert into public.perfiles_especiales(tipo,nombre,pais,provincia,ciudad,organizacion)
+   values(datos->>'tipo',trim(datos->>'nombre'),upper(trim(datos->>'pais')),trim(datos->>'provincia'),trim(datos->>'ciudad'),case when datos->>'tipo'='rescatista' then datos->>'organizacion' else '' end)
+   returning id into perfil;
+   insert into public.perfiles_especiales_privados(id,contacto,notas) values(perfil,'','');
+   return jsonb_build_object('perfil_id',perfil);
+ elsif accion='crear' then
+   perfil := (datos->>'perfil_id')::uuid; v_correo := lower(trim(datos->>'correo')); token := datos->>'token';
+   if v_correo is null or char_length(v_correo)>254 or v_correo !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+ or token is null or token !~ '^[0-9a-f]{64} then raise exception 'Correo o invitación inválidos.'; end if;
+   perform 1 from public.perfiles_especiales p where p.id=perfil and p.estado<>'Archivado' for update;
+   if not found then raise exception 'Ficha inexistente o archivada.'; end if;
+   if exists(select 1 from mimo_v12_privado.vet_alta v where v.perfil_id=perfil) then raise exception 'Usá el alta veterinaria'; end if;
+   update mimo_v12_privado.invitaciones i set revocado_en=now() where i.perfil_id=perfil and i.correo=v_correo and i.usado_en is null and i.revocado_en is null;
+   insert into mimo_v12_privado.invitaciones(perfil_id,correo,huella,creado_por) values(perfil,v_correo,sha256(convert_to(token,'UTF8')),u) returning * into inv;
+   return jsonb_build_object('id',inv.id,'vence_en',inv.vence_en);
+ elsif accion='aceptar' then
+   token := datos->>'token';
+   if token is null or token !~ '^[0-9a-f]{64} then raise exception 'Invitación inválida.'; end if;
+   -- Bloqueo en el mismo orden que crear: primero ficha, luego invitación.
+   select i.perfil_id into perfil from mimo_v12_privado.invitaciones i where i.huella=sha256(convert_to(token,'UTF8')) and i.finalidad='responsable';
+   perform 1 from public.perfiles_especiales p where p.id=perfil and p.estado<>'Archivado' for update;
+   if not found then raise exception 'Invitación inválida, vencida o revocada.'; end if;
+   update mimo_v12_privado.invitaciones i set usado_en=now(),usado_por=u
+    where i.huella=sha256(convert_to(token,'UTF8')) and i.finalidad='responsable' and i.correo=correo_actual and i.usado_en is null and i.revocado_en is null and i.vence_en>now() returning * into inv;
+   if not found then raise exception 'Invitación inválida, vencida, usada, revocada o destinada a otro correo.'; end if;
+   insert into mimo_v12_privado.responsables(perfil_id,usuario_id) values(inv.perfil_id,u) on conflict do nothing;
+   return jsonb_build_object('perfil_id',inv.perfil_id);
+ elsif accion='mis_perfiles' then
+   select coalesce(jsonb_agg(jsonb_build_object('id',p.id,'nombre',p.nombre,'tipo',p.tipo,'estado',p.estado,'zona',p.zona,'especies',p.especies,'descripcion',p.descripcion) order by p.nombre),'[]'::jsonb) into salida
+   from public.perfiles_especiales p join mimo_v12_privado.responsables r on r.perfil_id=p.id where r.usuario_id=u and p.estado<>'Archivado';
+   return salida;
+ elsif accion='proponer' then
+   perfil := (datos->>'perfil_id')::uuid;
+   perform 1 from public.perfiles_especiales p where p.id=perfil and p.estado<>'Archivado' for update;
+   if not found or not exists(select 1 from mimo_v12_privado.responsables r where r.perfil_id=perfil and r.usuario_id=u) then raise exception 'No administrás esta ficha.'; end if;
+   if exists(select 1 from mimo_v12_privado.vet_alta v where v.perfil_id=perfil) then raise exception 'Editá la ficha desde el alta veterinaria'; end if;
+   insert into mimo_v12_privado.propuestas(perfil_id,autor_id,zona,especies,descripcion) values(perfil,u,coalesce(datos->>'zona',''),coalesce(datos->>'especies',''),coalesce(datos->>'descripcion',''));
+   return jsonb_build_object('ok',true);
+ elsif accion='listar_admin' then
+   return jsonb_build_object(
+    'fichas',(select coalesce(jsonb_agg(jsonb_build_object('id',p.id,'nombre',p.nombre,'tipo',p.tipo,'estado',p.estado) order by p.nombre),'[]'::jsonb) from public.perfiles_especiales p),
+    'invitaciones',(select coalesce(jsonb_agg(jsonb_build_object('id',i.id,'perfil_id',i.perfil_id,'nombre',p.nombre,'correo',i.correo,'vence_en',i.vence_en,'estado',case when i.usado_en is not null then 'Usada' when i.revocado_en is not null then 'Revocada' when i.vence_en<=now() then 'Vencida' else 'Pendiente' end) order by i.creado_en desc),'[]'::jsonb) from mimo_v12_privado.invitaciones i join public.perfiles_especiales p on p.id=i.perfil_id where i.finalidad='responsable'),
+    'responsables',(select coalesce(jsonb_agg(jsonb_build_object('perfil_id',r.perfil_id,'usuario_id',r.usuario_id,'nombre',p.nombre,'correo',a.email)),'[]'::jsonb) from mimo_v12_privado.responsables r join public.perfiles_especiales p on p.id=r.perfil_id join auth.users a on a.id=r.usuario_id),
+    'propuestas',(select coalesce(jsonb_agg(jsonb_build_object('id',s.id,'nombre',p.nombre,'zona',s.zona,'especies',s.especies,'descripcion',s.descripcion,'estado',s.estado) order by s.creado_en desc),'[]'::jsonb) from mimo_v12_privado.propuestas s join public.perfiles_especiales p on p.id=s.perfil_id where s.estado='Pendiente'));
+ elsif accion='revocar' then
+   update mimo_v12_privado.invitaciones set revocado_en=now() where id=(datos->>'id')::uuid and finalidad='responsable' and usado_en is null and revocado_en is null;
+   if not found then raise exception 'La invitación ya no está pendiente.'; end if;
+ elsif accion='quitar' then
+   perfil := (datos->>'perfil_id')::uuid;
+   perform 1 from public.perfiles_especiales p where p.id=perfil for update;
+   delete from mimo_v12_privado.responsables r where r.perfil_id=perfil and r.usuario_id=(datos->>'usuario_id')::uuid;
+   update mimo_v12_privado.invitaciones i set revocado_en=now() where i.perfil_id=perfil and i.usado_en is null and i.revocado_en is null and i.correo=(select lower(a.email) from auth.users a where a.id=(datos->>'usuario_id')::uuid);
+   update mimo_v12_privado.propuestas s set estado='Rechazada',revisado_en=now() where s.perfil_id=perfil and s.autor_id=(datos->>'usuario_id')::uuid and s.estado='Pendiente';
+ elsif accion='revisar' then
+   select s.perfil_id into perfil from mimo_v12_privado.propuestas s where s.id=(datos->>'id')::uuid;
+   perform 1 from public.perfiles_especiales p where p.id=perfil for update;
+   select * into prop from mimo_v12_privado.propuestas s where s.id=(datos->>'id')::uuid and s.estado='Pendiente' for update;
+   if not found then raise exception 'Propuesta ya revisada o inexistente.'; end if;
+   if exists(select 1 from mimo_v12_privado.vet_alta v where v.perfil_id=perfil) then raise exception 'Revisá la ficha desde el alta veterinaria'; end if;
+   if datos->>'decision'='Aprobada' then
+     update public.perfiles_especiales p set zona=prop.zona,especies=prop.especies,descripcion=prop.descripcion,actualizado_en=now() where p.id=prop.perfil_id and p.estado<>'Archivado';
+     if not found then raise exception 'La ficha está archivada.'; end if;
+   elsif datos->>'decision' is distinct from 'Rechazada' then raise exception 'Decisión inválida.'; end if;
+   update mimo_v12_privado.propuestas set estado=datos->>'decision',revisado_en=now() where id=prop.id;
+ else raise exception 'Operación inválida.';
+ end if;
+ return jsonb_build_object('ok',true);
+end; $function$;
 commit;
