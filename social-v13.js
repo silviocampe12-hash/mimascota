@@ -124,6 +124,7 @@ function profileActions(p){
   );
 }
 function abrirFichaMascota(p,pet){
+  if(p.id===user.id){const u=new URL('./index.html',location.href);u.searchParams.set('mascota',pet.id);u.hash='mascota';location.assign(u.href);return;}
   const url=new URL(location.href);
   url.searchParams.set('vista','mascota');
   url.searchParams.set('usuario',p.id);
@@ -158,6 +159,7 @@ async function verFichaMascota(g){
   root.replaceChildren(h('h1',{},'Perfil de mascota'),
     note('Cargando ficha pública…'));
   if(!usuario||!mascota){root.append(note('Mascota no disponible.'));return;}
+  if(usuario===user.id){const u=new URL('./index.html',location.href);u.searchParams.set('mascota',mascota);u.hash='mascota';location.replace(u.href);return;}
   try{
     const m=await datosMascotaPublica(usuario,mascota);
     if(g!==generation)return;
