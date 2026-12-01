@@ -175,6 +175,24 @@ nav.mimo-nav .mimo-top .mimo-anuncio-nombre small{
 nav.mimo-nav .mimo-top .mimo-anuncio-dulce-suenos{
   padding:0;
   background:linear-gradient(100deg,#e9aebd,#f8d9d6 25%,#f6c5cd 65%,#e9acbd);
+  isolation:isolate;
+}
+/* Prolongar las nubes originales por todo el ancho en pantallas panorámicas,
+   sin estirar el logo central ni duplicar texto nítido. */
+nav.mimo-nav .mimo-top .mimo-anuncio-dulce-suenos::before{
+  content:"";
+  position:absolute;
+  inset:-1.5rem;
+  z-index:0;
+  background:url("./dulce_sueños/banner_dulces_suenos.png") center/cover no-repeat;
+  filter:blur(22px);
+  opacity:.85;
+  pointer-events:none;
+}
+nav.mimo-nav .mimo-top .mimo-anuncio-dulce-suenos .mimo-anuncio-imagen,
+nav.mimo-nav .mimo-top .mimo-anuncio-dulce-suenos .mimo-anuncio-respaldo{
+  position:relative;
+  z-index:1;
 }
 nav.mimo-nav .mimo-top .mimo-anuncio-dulce-suenos .mimo-anuncio-imagen{
   display:block;
