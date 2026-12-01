@@ -96,3 +96,12 @@ form { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem }
 #vista .mimo-form input[type=checkbox]{flex:none;accent-color:var(--mimo-primary);width:1.15rem;height:1.15rem}
 #vista .mimo-pila .tarjeta .fila>a:is([href^="tel:"],[href^="https://wa.me/"]){display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:.7rem;flex:1 1 7rem}
 #vista .mimo-pila .tarjeta .mimo-medio img{background:var(--mimo-soft);object-fit:contain}
+
+/* Accesibilidad de formularios y acciones de contacto existentes. */
+#vista :is(form,.especial-card,.tarjeta) :is(input,select,textarea,button,a):focus-visible{outline:3px solid var(--mimo-primary);outline-offset:3px}
+#vista :is(a.btn,a.chip)[href^="mailto:"],#vista :is(a.btn,a.chip)[href^="tel:"],#vista :is(a.btn,a.chip)[href^="https://wa.me/"]{min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center;white-space:normal}
+#vista [role=status]:empty{display:none}
+#vista [role=status]:not(:empty){overflow-wrap:anywhere}
+#vista form :is(button,input,select,textarea):disabled{cursor:not-allowed}
+#vista form :is(input,select,textarea)[aria-invalid=true]{border:2px solid #b42335}
+:root[data-tema="oscuro"] #vista form :is(input,select,textarea)[aria-invalid=true]{border-color:#ffb4b4}
