@@ -85,3 +85,14 @@ form { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem }
 #vista .mimo-pila .tarjeta:has(.mimo-form) h2{margin-bottom:.65rem}
 #vista .mimo-form input[type=file]{overflow:hidden}
 @media(max-width:560px){#vista .mimo-form{grid-template-columns:minmax(0,1fr)}#vista .mimo-form > .btn{width:100%}}
+
+/* Ayuda y avisos: formularios largos, consentimiento y acciones existentes. */
+#vista .mimo-form.mimo-form-vertical{grid-template-columns:minmax(0,1fr)}
+#vista .mimo-form>fieldset,#vista .mimo-form>label:has(textarea),#vista .mimo-form>label:has(input[type=checkbox]),#vista .mimo-form>p{grid-column:1/-1}
+#vista .mimo-form>fieldset{min-width:0;border:1px solid var(--mimo-border);border-radius:.8rem;padding:.8rem}
+#vista .mimo-form>fieldset legend{padding-inline:.4rem;font-weight:700}
+#vista .mimo-form>fieldset label,#vista .mimo-form>label:has(input[type=checkbox]){min-height:44px;overflow-wrap:anywhere}
+#vista .mimo-form>label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:.6rem;padding:.75rem;background:var(--mimo-soft);border-radius:.7rem}
+#vista .mimo-form input[type=checkbox]{flex:none;accent-color:var(--mimo-primary);width:1.15rem;height:1.15rem}
+#vista .mimo-pila .tarjeta .fila>a:is([href^="tel:"],[href^="https://wa.me/"]){display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:.7rem;flex:1 1 7rem}
+#vista .mimo-pila .tarjeta .mimo-medio img{background:var(--mimo-soft);object-fit:contain}
