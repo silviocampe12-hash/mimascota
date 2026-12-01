@@ -1,4 +1,4 @@
-/* Siete sprites de 12 cuadros: seis originales y perro con pelota. Ambos perros tienen celda rectangular. */
+/* Seis sprites originales, perro con pelota (12 cuadros) y gato jugando (16 cuadros). */
 .mimo-animal-loading{
   --mimo-animal-tamano:64px;
   --mimo-animal-duracion:1.2s;
@@ -20,6 +20,7 @@
 }
 .mimo-animal--perro{--mimo-animal-sprite:url("./perro.svg");--mimo-animal-proporcion:358/230;--mimo-animal-duracion:1.8s}
 .mimo-animal--perro-pelota{--mimo-animal-sprite:url("./perro_pelota.svg");--mimo-animal-proporcion:358/230;--mimo-animal-duracion:1.8s}
+.mimo-animal--gato-jugando{--mimo-animal-sprite:url("./gato_jugando.svg");--mimo-animal-proporcion:180/126;-webkit-mask-size:1600% 100%;mask-size:1600% 100%;--mimo-animal-duracion:4.1s}
 .mimo-animal--gato{--mimo-animal-sprite:url("./gato.svg");--mimo-animal-duracion:1.08s}
 .mimo-animal--caballo{--mimo-animal-sprite:url("./caballo.svg");--mimo-animal-duracion:1.08s}
 .mimo-animal--vaca{--mimo-animal-sprite:url("./vaca.svg");--mimo-animal-duracion:1.2s}
@@ -53,3 +54,67 @@
 [data-mimo-rotar]>.mimo-animal-loading{animation-name:mimo-animal-fotogramas,mimo-animal-aparecer;animation-duration:var(--mimo-animal-duracion),.18s;animation-timing-function:steps(1,end),ease-out;animation-iteration-count:infinite,1}
 @keyframes mimo-animal-aparecer{from{opacity:.15}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){[data-mimo-rotar]>.mimo-animal-loading{animation:none}}
+
+/* Las secuencias de juego se completan antes de rotar; la carga real nunca se retrasa. */
+[data-mimo-rotar]>.mimo-animal--perro-pelota{animation:mimo-perro-juego 4.1s steps(1,end) 1 both}
+[data-mimo-rotar]>.mimo-animal--gato-jugando{animation:mimo-gato-juego 4.1s steps(1,end) 1 both}
+.mimo-indicador-animal .mimo-animal--gato-jugando{--mimo-animal-tamano:48px}
+@keyframes mimo-perro-juego{
+  0.000000%{-webkit-mask-position:0.000000% 0;mask-position:0.000000% 0}
+  3.846154%{-webkit-mask-position:9.090909% 0;mask-position:9.090909% 0}
+  7.692308%{-webkit-mask-position:18.181818% 0;mask-position:18.181818% 0}
+  11.538462%{-webkit-mask-position:27.272727% 0;mask-position:27.272727% 0}
+  15.384615%{-webkit-mask-position:36.363636% 0;mask-position:36.363636% 0}
+  19.230769%{-webkit-mask-position:45.454545% 0;mask-position:45.454545% 0}
+  23.076923%{-webkit-mask-position:54.545455% 0;mask-position:54.545455% 0}
+  26.923077%{-webkit-mask-position:63.636364% 0;mask-position:63.636364% 0}
+  30.769231%{-webkit-mask-position:63.636364% 0;mask-position:63.636364% 0}
+  34.615385%{-webkit-mask-position:63.636364% 0;mask-position:63.636364% 0}
+  38.461538%{-webkit-mask-position:72.727273% 0;mask-position:72.727273% 0}
+  42.307692%{-webkit-mask-position:81.818182% 0;mask-position:81.818182% 0}
+  46.153846%{-webkit-mask-position:90.909091% 0;mask-position:90.909091% 0}
+  50.000000%{-webkit-mask-position:100.000000% 0;mask-position:100.000000% 0}
+  53.846154%{-webkit-mask-position:72.727273% 0;mask-position:72.727273% 0}
+  57.692308%{-webkit-mask-position:81.818182% 0;mask-position:81.818182% 0}
+  61.538462%{-webkit-mask-position:90.909091% 0;mask-position:90.909091% 0}
+  65.384615%{-webkit-mask-position:100.000000% 0;mask-position:100.000000% 0}
+  69.230769%{-webkit-mask-position:72.727273% 0;mask-position:72.727273% 0}
+  73.076923%{-webkit-mask-position:81.818182% 0;mask-position:81.818182% 0}
+  76.923077%{-webkit-mask-position:90.909091% 0;mask-position:90.909091% 0}
+  80.769231%{-webkit-mask-position:100.000000% 0;mask-position:100.000000% 0}
+  84.615385%{-webkit-mask-position:72.727273% 0;mask-position:72.727273% 0}
+  88.461538%{-webkit-mask-position:81.818182% 0;mask-position:81.818182% 0}
+  92.307692%{-webkit-mask-position:90.909091% 0;mask-position:90.909091% 0}
+  96.153846%{-webkit-mask-position:100.000000% 0;mask-position:100.000000% 0}
+  100%{-webkit-mask-position:100.000000% 0;mask-position:100.000000% 0}
+}
+@keyframes mimo-gato-juego{
+  0.000000%{-webkit-mask-position:0.000000% 0;mask-position:0.000000% 0}
+  3.846154%{-webkit-mask-position:6.666667% 0;mask-position:6.666667% 0}
+  7.692308%{-webkit-mask-position:13.333333% 0;mask-position:13.333333% 0}
+  11.538462%{-webkit-mask-position:20.000000% 0;mask-position:20.000000% 0}
+  15.384615%{-webkit-mask-position:26.666667% 0;mask-position:26.666667% 0}
+  19.230769%{-webkit-mask-position:33.333333% 0;mask-position:33.333333% 0}
+  23.076923%{-webkit-mask-position:40.000000% 0;mask-position:40.000000% 0}
+  26.923077%{-webkit-mask-position:46.666667% 0;mask-position:46.666667% 0}
+  30.769231%{-webkit-mask-position:53.333333% 0;mask-position:53.333333% 0}
+  34.615385%{-webkit-mask-position:60.000000% 0;mask-position:60.000000% 0}
+  38.461538%{-webkit-mask-position:66.666667% 0;mask-position:66.666667% 0}
+  42.307692%{-webkit-mask-position:66.666667% 0;mask-position:66.666667% 0}
+  46.153846%{-webkit-mask-position:66.666667% 0;mask-position:66.666667% 0}
+  50.000000%{-webkit-mask-position:73.333333% 0;mask-position:73.333333% 0}
+  53.846154%{-webkit-mask-position:80.000000% 0;mask-position:80.000000% 0}
+  57.692308%{-webkit-mask-position:86.666667% 0;mask-position:86.666667% 0}
+  61.538462%{-webkit-mask-position:93.333333% 0;mask-position:93.333333% 0}
+  65.384615%{-webkit-mask-position:100.000000% 0;mask-position:100.000000% 0}
+  69.230769%{-webkit-mask-position:0.000000% 0;mask-position:0.000000% 0}
+  73.076923%{-webkit-mask-position:6.666667% 0;mask-position:6.666667% 0}
+  76.923077%{-webkit-mask-position:13.333333% 0;mask-position:13.333333% 0}
+  80.769231%{-webkit-mask-position:20.000000% 0;mask-position:20.000000% 0}
+  84.615385%{-webkit-mask-position:26.666667% 0;mask-position:26.666667% 0}
+  88.461538%{-webkit-mask-position:33.333333% 0;mask-position:33.333333% 0}
+  92.307692%{-webkit-mask-position:40.000000% 0;mask-position:40.000000% 0}
+  96.153846%{-webkit-mask-position:46.666667% 0;mask-position:46.666667% 0}
+  100%{-webkit-mask-position:46.666667% 0;mask-position:46.666667% 0}
+}
+@media(prefers-reduced-motion:reduce){[data-mimo-rotar]>.mimo-animal--perro-pelota,[data-mimo-rotar]>.mimo-animal--gato-jugando{animation:none}}

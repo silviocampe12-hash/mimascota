@@ -1,23 +1,9 @@
-# Animaciones de Mimos — base v47 + perro con pelota
+# Animaciones de Mimos — v51
 
-Los siete SVG activos son los seis sprites originales de 12 fotogramas (perro, gato, caballo, vaca, paloma y tortuga) y perro_pelota.svg. Ambos perros tienen celdas de 358 × 230 px (4296 × 230 en total); los otros tienen celdas de 96 × 96 (1152 × 96). No deformar las proporciones.
+Seis animales originales, perro_pelota.svg (12 cuadros) y gato_jugando.svg (16 cuadros vectorizados de la lámina gato_jugando.jpg). Se conserva el JPG original. El gato tiene cuadros de 180 × 126, los perros 358 × 230 y los restantes 96 × 96.
 
-## Funcionamiento
-- `../../animales.js`: catálogo de especies, selección aleatoria y rotación de indicadores. Cada anuncio elige dos especies distintas; no se repite inmediatamente la misma pareja, ni siquiera en orden invertido. Cambia al comienzo del ciclo, fuera de pantalla.
-- `animales.css`: máscaras SVG, proporciones, tamaños y fotogramas; usa `--mimo-primary` para el color de la paleta activa.
-- `loading.css`: sincronización de publicidad, animales y barrido del logo. Conserva 20 s de ciclo, 4,1 s de recorrido y 1,8 s por 12 fotogramas (6,7 FPS).
-- Cada indicador empieza con una especie aleatoria; si la espera continúa, cambia a otra tras aproximadamente 2,4 s. No se alarga la carga real. Al salir de la pantalla, deja de rotar.
-- Con movimiento reducido, la carga muestra una silueta aleatoria estática y el banner oculta los animales, igual que antes.
-
-## Incorporar otro animal
-1. Subí un SVG transparente con 12 cuadros horizontales a esta carpeta, por ejemplo conejo.svg.
-2. En animales.css agregá `.mimo-animal--conejo{--mimo-animal-sprite:url("./conejo.svg");--mimo-animal-duracion:1.2s}`. Si la celda no es cuadrada, agregá `--mimo-animal-proporcion:ancho/alto` con sus medidas reales.
-3. En ../../animales.js agregá 'conejo' al arreglo especies. A partir de ahí entra tanto en la publicidad como en las cargas.
-4. Actualizá la versión de caché de animales.js y animales.css en los tres HTML (index, social-v13, invitaciones).
-
-Para cambiar cada cuánto se transforma durante una carga, editá `const intervalo=2400` en animales.js (milisegundos). Para cambiar la velocidad de cada especie, modificá --mimo-animal-duracion en animales.css; la cabecera conserva su propio ritmo en loading.css. No modificar el reloj publicitario sin revisar también los tiempos del logo y los anuncios.
-
-## Reutilizar en otra carga
-Para un nodo de estado existente, usá `MimoAnimales.indicador(nodo)` y retiralo normalmente al completar o fallar la consulta. Si utilizás un mensaje de estado de interfaz con role="status" y texto breve como "Cargando…", el indicador central lo agrega automáticamente. No usar en texto de publicaciones ni en datos del usuario.
-
-El perro con pelota participa en la selección del banner y de las cargas. Las dos animaciones de perro se consideran una misma especie al evitar repeticiones. No se activan otras variantes. Referencias de caché de las animaciones: v50.
+- Las especies originales aparecen en parejas aleatorias distintas, sin repetir inmediatamente la pareja. Las dos variantes de juego aparecen individualmente y también participan de la rotación aleatoria de carga.
+- Perro: pausa en el cuadro 8 durante dos cuadros adicionales, luego sigue con 9–12. Gato: 1–16, pausa en 11 durante dos cuadros adicionales, reinicio 1–8; termina en el 8.
+- El recorrido publicitario sigue durando 4,1 s, dentro del ciclo de 20 s. Las pausas sincronizan animales, logo y publicidad mediante linear() en navegadores compatibles; en navegadores antiguos se mantienen las pausas de fotogramas aunque el desplazamiento no se detiene.
+- Carga común: rotación cada 2,4 s; carga de juego: cada 4,1 s si sigue pendiente. No se demora ninguna operación real. La rotación evita la misma especie inmediatamente después, incluso sus variantes.
+- Para agregar otro animal, subí un SVG transparente, agregalo al catálogo de animales.js y define su máscara, proporción y fotogramas en animales.css. Actualizá las referencias de caché en index.html, social-v13.html e invitaciones.html. Para cambiar una pausa, modifica las secuencias CSS de juego y su curva de recorrido en loading.css conjuntamente.

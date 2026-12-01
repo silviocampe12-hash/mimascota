@@ -1,21 +1,26 @@
 // Un solo catálogo para la publicidad y todos los indicadores de carga de Mimos.
 (() => {
   'use strict';
-  const especies=Object.freeze(['perro','gato','caballo','vaca','paloma','tortuga','perro-pelota']);
-  const especie=tipo=>tipo==='perro-pelota'?'perro':tipo;
-  const intervalo=2400;
-  const reducir=matchMedia('(prefers-reduced-motion: reduce)');
+  const especies=Object.freeze(['perro','gato','caballo','vaca','paloma','tortuga','perro-pelota','gato-jugando']);
+  const juegos=new Set(['perro-pelota','gato-jugando']);
+  const plazo=tipo=>juegos.has(tipo)?4100:2400;
+  const especie=tipo=>tipo==='perro-pelota'?'perro':tipo==='gato-jugando'?'gato':tipo;
+    const reducir=matchMedia('(prefers-reduced-motion: reduce)');
   const elegir=(lista)=>lista[Math.floor(Math.random()*lista.length)];
   const otro=(anterior)=>elegir(especies.filter(e=>especie(e)!==especie(anterior)));
-  let ultimaPareja=null,ultimaCarga=null;
+  let ultimaEscena=null,ultimaCarga=null;
   function pareja(){
-    const posibles=especies.flatMap(a=>especies.filter(b=>especie(a)!==especie(b)).map(b=>[a,b]));
-    const p=elegir(posibles.filter(([a,b])=>!ultimaPareja||!ultimaPareja.includes(especie(a))||!ultimaPareja.includes(especie(b))));
-    ultimaPareja=p.map(especie);return p;
+    const normales=especies.filter(a=>!juegos.has(a));
+    const posibles=normales.flatMap(a=>normales.filter(b=>especie(a)!==especie(b)).map(b=>[a,b]));
+    // Dos escenas de juego individuales, con peso suficiente para aparecer regularmente.
+    for(const j of juegos)for(let i=0;i<5;i++)posibles.push([j]);
+    const clave=p=>p.slice().sort().join(',');
+    const p=elegir(posibles.filter(p=>clave(p)!==ultimaEscena));
+    ultimaEscena=clave(p);return p;
   }
   function primero(){ultimaCarga=otro(ultimaCarga);return ultimaCarga;}
   function animal(tipo){if(!especies.includes(tipo))throw Error('Animal desconocido');return '<span class="mimo-animal-loading mimo-animal--'+tipo+'" aria-hidden="true"></span>';}
-  function duo(){return pareja().map(tipo=>'<span class="mimo-runner">'+animal(tipo)+'</span>').join('');}
+  function duo(){return pareja().map(tipo=>'<span class="mimo-runner'+(juegos.has(tipo)?' mimo-runner--juego mimo-runner--'+tipo:'')+'">'+animal(tipo)+'</span>').join('');}
   function carga(){const tipo=primero();return '<div class="mimo-carga-animales" data-mimo-rotar="'+tipo+'" aria-hidden="true">'+animal(tipo)+'</div>';}
   const plazos=new WeakMap();
   function indicador(nodo){
@@ -28,10 +33,10 @@
     if(document.hidden||reducir.matches)return;
     for(const el of document.querySelectorAll('[data-mimo-rotar]')){
       if(!el.getClientRects().length||el.closest('[hidden]')){plazos.delete(el);continue;}
-      if(!plazos.has(el)){plazos.set(el,ahora+intervalo);continue;}
+      if(!plazos.has(el)){plazos.set(el,ahora+plazo(el.dataset.mimoRotar));continue;}
       if(ahora<plazos.get(el))continue;
       const tipo=otro(el.dataset.mimoRotar);el.dataset.mimoRotar=tipo;el.innerHTML=animal(tipo);
-      plazos.set(el,ahora+intervalo);
+      plazos.set(el,ahora+plazo(el.dataset.mimoRotar));
     }
   }
   // La pareja cambia al comenzar el siguiente ciclo, cuando está fuera de pantalla.
@@ -60,7 +65,7 @@
   observer.observe(document.body,{childList:true,subtree:true,characterData:true});
   revisarArbol(document.body);
   setInterval(rotar,200);
-  // Preparar los siete archivos locales antes de que entre la publicidad.
+  // Preparar los ocho archivos locales antes de que entre la publicidad.
   for(const tipo of especies){const img=new Image();img.src='./icons/loading/'+tipo.replaceAll('-','_')+'.svg';}
   globalThis.MimoAnimales=Object.freeze({especies,animal,duo,carga,indicador});
 })();
