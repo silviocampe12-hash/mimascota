@@ -30,3 +30,15 @@
 .persona-camara{position:absolute;right:-.3rem;bottom:-.3rem;width:36px;height:36px;border:2px solid #fff;border-radius:50%;background:var(--uva);color:white;display:grid;place-items:center;font-size:1rem;line-height:1;cursor:pointer;box-shadow:0 2px 5px #1e154640}
 .persona-avatar-editor input[hidden]{display:none}
 .persona-gps-acciones{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center}
+
+/* Componentes del perfil: respetan las paletas y los controles existentes. */
+.persona-pagina .persona-card,.persona-pagina .persona-entrevista{border:1px solid var(--mimo-border);border-radius:1.15rem;box-shadow:0 4px 18px color-mix(in srgb,var(--mimo-text) 7%,transparent);gap:1rem}
+.persona-pagina .persona-form .mimo-campo :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border:1px solid var(--mimo-control-border,color-mix(in srgb,var(--mimo-text) 50%,var(--mimo-surface)));border-radius:.7rem;min-height:48px}
+.persona-pagina .persona-form .mimo-campo textarea{min-height:6rem}
+.persona-pagina .persona-rol{border-color:var(--mimo-border);padding:1rem;min-width:0;overflow-wrap:anywhere}
+.persona-pagina .persona-rol:has(input:checked){border-color:var(--mimo-primary);background:var(--mimo-soft)}
+.persona-pagina .persona-check{min-height:44px;align-items:center}
+.persona-pagina .persona-form :is(.btn,.chip){min-height:44px;border-radius:.7rem;white-space:normal}
+.persona-pagina .persona-form>.btn{justify-self:stretch}
+.persona-pagina .persona-gps-acciones>*{max-width:100%}
+.persona-pagina .persona-form .suave{opacity:1;color:var(--mimo-muted)}
