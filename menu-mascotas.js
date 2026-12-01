@@ -5,7 +5,7 @@ import {sb,resultado} from './supabase.js?v=11';
 let revision=0;
 async function cargar(){
  const n=++revision,el=document.getElementById('mimo-menu-mascotas-lista');if(!el)return;
- el.replaceChildren(h('p',{class:'suave'},'Cargando mascotas…'));
+ el.replaceChildren(globalThis.MimoAnimales.indicador(h('p',{class:'suave'},'Cargando mascotas…')));
  try{
   let lista;
   if(nubeActiva())lista=cargarMascotas();

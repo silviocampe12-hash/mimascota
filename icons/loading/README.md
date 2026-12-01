@@ -1,36 +1,23 @@
-# Animaciones de Mimos
+# Animaciones de Mimos — base v47 + perro con pelota
 
-## Archivos
-- `perro.svg`: sprite horizontal de 12 fotogramas de 358 × 230, con fondo transparente, vectorizados a partir de la lámina original del usuario (4 × 3). Se recortó el margen vacío y se simplificaron los contornos aproximadamente 2 píxeles en la escala original.
-- `loading.css`: reproducción, color, tamaño y recorrido de la cabecera publicitaria.
-- `../../menu-unificado.js`: contiene las dos instancias de la animación.
+Los siete SVG activos son los seis sprites originales de 12 fotogramas (perro, gato, caballo, vaca, paloma y tortuga) y perro_pelota.svg. Ambos perros tienen celdas de 358 × 230 px (4296 × 230 en total); los otros tienen celdas de 96 × 96 (1152 × 96). No deformar las proporciones.
 
-## Editar desde GitHub
-Entrá en la rama feature/perfiles-mascotas, carpeta icons/loading. Abrí loading.css y pulsá el lápiz (Edit this file). Confirmá con Commit changes en esta misma rama.
+## Funcionamiento
+- `../../animales.js`: catálogo de especies, selección aleatoria y rotación de indicadores. Cada anuncio elige dos especies distintas; no se repite inmediatamente la misma pareja, ni siquiera en orden invertido. Cambia al comienzo del ciclo, fuera de pantalla.
+- `animales.css`: máscaras SVG, proporciones, tamaños y fotogramas; usa `--mimo-primary` para el color de la paleta activa.
+- `loading.css`: sincronización de publicidad, animales y barrido del logo. Conserva 20 s de ciclo, 4,1 s de recorrido y 1,8 s por 12 fotogramas (6,7 FPS).
+- Cada indicador empieza con una especie aleatoria; si la espera continúa, cambia a otra tras aproximadamente 2,4 s. No se alarga la carga real. Al salir de la pantalla, deja de rotar.
+- Con movimiento reducido, la carga muestra una silueta aleatoria estática y el banner oculta los animales, igual que antes.
 
-- Velocidad de los cuadros: `--perro-duracion: 1.8s` (12 / 1.8 = 6.67 fps). Subí a 2.4s para 5 fps o bajá a 1.2s para 10 fps. No cambia la duración total de la publicidad.
-- Tamaño: `--perro-ancho: 64px`.
-- Color: `background-color: var(--mimo-primary)` toma el acento de la paleta y modo actuales. No hace falta generar un archivo por paleta.
-- Recorrido: en mimo-carrera-perros, 32.5% a 53% de 20 s = 4.1 s. No cambies el ciclo de 20 s sin revisar el reloj de los anuncios y el menú superior.
+## Incorporar otro animal
+1. Subí un SVG transparente con 12 cuadros horizontales a esta carpeta, por ejemplo conejo.svg.
+2. En animales.css agregá `.mimo-animal--conejo{--mimo-animal-sprite:url("./conejo.svg");--mimo-animal-duracion:1.2s}`. Si la celda no es cuadrada, agregá `--mimo-animal-proporcion:ancho/alto` con sus medidas reales.
+3. En ../../animales.js agregá 'conejo' al arreglo especies. A partir de ahí entra tanto en la publicidad como en las cargas.
+4. Actualizá la versión de caché de animales.js y animales.css en los tres HTML (index, social-v13, invitaciones).
 
-## Sumar otro perro
-En menu-unificado.js, buscá mimo-carrera-publicitaria y duplicá un span de clase mimo-dog-runner. Si agregás una tercera instancia, ajustá también el desplazamiento inicial de -140px a aproximadamente -210px para que empiece fuera de la pantalla.
+Para cambiar cada cuánto se transforma durante una carga, editá `const intervalo=2400` en animales.js (milisegundos). Para cambiar la velocidad de cada especie, modificá --mimo-animal-duracion en animales.css; la cabecera conserva su propio ritmo en loading.css. No modificar el reloj publicitario sin revisar también los tiempos del logo y los anuncios.
 
-## Sumar otro animal
-1. Creá un sprite de siluetas con fondo transparente. Para reutilizar estas reglas sin cambios, usá 12 cuadros horizontales de 358 × 230 px (4296 × 230 px en total). Puede ser SVG o PNG.
-2. En GitHub, Add file > Upload files, dentro de icons/loading. Por ejemplo, gato.svg.
-3. En loading.css, agregá:
-   ```css
-   .mimo-carrera-publicitaria .mimo-dog-runner--gato {
-     -webkit-mask-image: url("./gato.svg");
-     mask-image: url("./gato.svg");
-   }
-   ```
-4. En menu-unificado.js, agregá la clase mimo-dog-runner--gato a una de las instancias o duplicala.
-5. Si cambia la cantidad de cuadros, adaptá el tamaño de máscara (N × 100% de ancho), los N pasos y posiciones i/(N-1) × 100%, así como la relación de aspecto de cada cuadro.
-6. Actualizá el parámetro ?v= de las referencias de los archivos que editaste en index.html, social-v13.html e invitaciones.html, para evitar caché.
+## Reutilizar en otra carga
+Para un nodo de estado existente, usá `MimoAnimales.indicador(nodo)` y retiralo normalmente al completar o fallar la consulta. Si utilizás un mensaje de estado de interfaz con role="status" y texto breve como "Cargando…", el indicador central lo agrega automáticamente. No usar en texto de publicaciones ni en datos del usuario.
 
-La animación se oculta si el dispositivo solicita movimiento reducido. La carga de inicio de sesión y las demás funciones permanecen sin cambios.
-
-## Variante activa sobre v46
-Se añade únicamente `perro_pelota.svg`: el segundo perro del banner utiliza esa variante y la carga de inicio de sesión conserva perro, gato y caballo, con perro-pelota como cuarto animal. Los otros SVG de esta carpeta permanecen disponibles, sin selección automática. Las versiones v47 y v48 de rotación aleatoria no están activas.
+El perro con pelota participa en la selección del banner y de las cargas. Las dos animaciones de perro se consideran una misma especie al evitar repeticiones. No se activan otras variantes. Referencias de caché de las animaciones: v50.

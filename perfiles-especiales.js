@@ -1,12 +1,12 @@
-import {directorioVeterinario,tarjetaVeterinariaPublica} from './veterinarios.js?v=46';
+import {directorioVeterinario,tarjetaVeterinariaPublica} from './veterinarios.js?v=47';
 // Directorios especiales: fichas de terceros; la gestión de responsables se realiza en Perfiles institucionales.
 import { h } from './seguridad.js?v=15';
 import { nuevoId } from './mascotas.js?v=15';
 import { PAISES, ubicacionPublica } from './ubicacion.js?v=9';
-import { esAdmin, verificar } from './sesion.js?v=46';
+import { esAdmin, verificar } from './sesion.js?v=47';
 import { sb, resultado } from './supabase.js?v=11';
-import {detallesPublicos,panelGestion} from './perfiles-v17.js?v=33';
-import {panelTurnos} from './turnos.js?v=44';
+import {detallesPublicos,panelGestion} from './perfiles-v17.js?v=47';
+import {panelTurnos} from './turnos.js?v=47';
 import {VETS} from './datos.js';
 const nombreDemo=(VETS.find(v=>v.id===1)?.nombre||'Clínica Cuatro Patas')+' (demo)';
 const TIPOS=['rescatista','veterinario'];
@@ -92,6 +92,6 @@ export function crearEspeciales(render){
   admin&&abierto&&abierto.estado!=='Archivado'?card(panelGestion(abierto)):null,
   h('div',{class:'grilla'},visibles.length?visibles.map(p=>card(h('div',{class:'especial-identidad'},h('span',{class:'especial-avatar','aria-hidden':'true'},p.nombre.slice(0,1).toUpperCase()),h('div',{},h('h3',{},p.nombre),nota(p.ubicacion.ciudad+' · '+p.ubicacion.provincia))),nota(admin?p.estado+' · No verificado':'Ficha no verificada'),btn(abierto?.id===p.id?'Cerrar ficha':'Ver perfil',()=>{detalle[tipo]=abierto?.id===p.id?null:p.id;render();}),admin?h('div',{class:'fila'},btn('Editar',()=>{edicion[tipo]=p.id;render();}),p.estado!=='Archivado'?btn('Archivar',intentar(async()=>{if(confirm('¿Archivar esta ficha de prueba?')){await archivarEspecial(p.id);detalle[tipo]=null;edicion[tipo]=null;render();}})):null):null)):nuevos.length?null:nota('Todavía no hay fichas para mostrar.')));
  }
- function vista(tipo){const cont=h('div',{},nota('Cargando perfiles…'));Promise.all([leerEspeciales(tipo),tipo==='veterinario'?directorioVeterinario().catch(()=>[]):Promise.resolve([])]).then(([datos,altas])=>{if(cont.isConnected)cont.replaceChildren(contenido(tipo,datos,altas));}).catch(e=>{if(cont.isConnected)cont.replaceChildren(nota('No se pudieron consultar las fichas: '+e.message));});return cont;}
+ function vista(tipo){const cont=h('div',{},globalThis.MimoAnimales.indicador(nota('Cargando perfiles…')));Promise.all([leerEspeciales(tipo),tipo==='veterinario'?directorioVeterinario().catch(()=>[]):Promise.resolve([])]).then(([datos,altas])=>{if(cont.isConnected)cont.replaceChildren(contenido(tipo,datos,altas));}).catch(e=>{if(cont.isConnected)cont.replaceChildren(nota('No se pudieron consultar las fichas: '+e.message));});return cont;}
  return {rescatistas:()=>vista('rescatista'),veterinarios:()=>vista('veterinario')};
 }

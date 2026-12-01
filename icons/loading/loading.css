@@ -1,24 +1,16 @@
-/* Dos perritos en la cabecera publicitaria. No modifica la pantalla de carga. */
+/* Dos animales diferentes y aleatorios. Se conserva el reloj del anuncio. */
 nav.mimo-nav .mimo-carrera-publicitaria {
-  --perro-duracion: 1.8s; /* 12 cuadros / 1.8 s = 6.67 fps */
-  --perro-ancho: 64px;
-  gap: .25rem;
-  animation-name: mimo-carrera-perros;
+  --mimo-runner-ancho:64px;
+  gap:.25rem;
+  animation-name:mimo-carrera-perros;
 }
-.mimo-carrera-publicitaria .mimo-dog-runner {
-  display: block;
-  flex: 0 0 var(--perro-ancho);
-  width: var(--perro-ancho);
-  aspect-ratio: 358 / 230;
-  background-color: var(--mimo-primary);
-  -webkit-mask: url("./perro.svg") no-repeat 0% 0% / 1200% 100%;
-  mask: url("./perro.svg") no-repeat 0% 0% / 1200% 100%;
-  mask-mode: alpha;
-  animation: mimo-perro-fotogramas var(--perro-duracion) steps(1,end) infinite;
+.mimo-carrera-publicitaria .mimo-runner{
+  display:flex;align-items:center;justify-content:center;
+  flex:0 0 var(--mimo-runner-ancho);width:var(--mimo-runner-ancho);height:52px;
 }
-.mimo-carrera-publicitaria .mimo-dog-runner--dos {
-  animation-delay: -.45s;
-}
+.mimo-carrera-publicitaria .mimo-animal-loading{--mimo-animal-tamano:52px;--mimo-animal-duracion:1.8s}
+.mimo-carrera-publicitaria :is(.mimo-animal--perro,.mimo-animal--perro-pelota){--mimo-animal-tamano:64px}
+.mimo-carrera-publicitaria .mimo-runner:nth-child(2) .mimo-animal-loading{animation-delay:-.45s}
 /* Reloj compartido: 20 s por anuncio, 40 s por alternancia.
    La izquierda del grupo de perros y la derecha del anuncio mantienen 8 px de separación.
    El logo se recorta de izquierda a derecha mientras pasa el perro delantero. */
@@ -67,24 +59,9 @@ nav.mimo-nav .mimo-top .mimo-perfil-anchor>button.mimo-hamburguesa{
   26.5%{color:#fff8ed}
   76.5%{color:#efffec}
 }
-@keyframes mimo-perro-fotogramas {
-  0.000000% { -webkit-mask-position: 0.000000% 0%; mask-position: 0.000000% 0%; }
-  8.333333% { -webkit-mask-position: 9.090909% 0%; mask-position: 9.090909% 0%; }
-  16.666667% { -webkit-mask-position: 18.181818% 0%; mask-position: 18.181818% 0%; }
-  25.000000% { -webkit-mask-position: 27.272727% 0%; mask-position: 27.272727% 0%; }
-  33.333333% { -webkit-mask-position: 36.363636% 0%; mask-position: 36.363636% 0%; }
-  41.666667% { -webkit-mask-position: 45.454545% 0%; mask-position: 45.454545% 0%; }
-  50.000000% { -webkit-mask-position: 54.545455% 0%; mask-position: 54.545455% 0%; }
-  58.333333% { -webkit-mask-position: 63.636364% 0%; mask-position: 63.636364% 0%; }
-  66.666667% { -webkit-mask-position: 72.727273% 0%; mask-position: 72.727273% 0%; }
-  75.000000% { -webkit-mask-position: 81.818182% 0%; mask-position: 81.818182% 0%; }
-  83.333333% { -webkit-mask-position: 90.909091% 0%; mask-position: 90.909091% 0%; }
-  91.666667% { -webkit-mask-position: 100.000000% 0%; mask-position: 100.000000% 0%; }
-  100% { -webkit-mask-position: 100% 0%; mask-position: 100% 0%; }
-}
 @media (prefers-reduced-motion: reduce) {
   nav.mimo-nav .mimo-carrera-publicitaria { display: none; animation: none; }
-  .mimo-carrera-publicitaria .mimo-dog-runner { animation: none; }
+  .mimo-carrera-publicitaria .mimo-animal-loading { animation: none; }
 }
 
 @media(prefers-reduced-motion:reduce){
@@ -94,18 +71,3 @@ nav.mimo-nav .mimo-top .mimo-perfil-anchor>button.mimo-hamburguesa{
 }
 @keyframes mimo-logo-estatico-v42{0%,98%,100%{opacity:1}53%{opacity:0}}
 @keyframes mimo-anuncio-estatico-v42{0%,49%,100%{opacity:0}26.5%{opacity:1}}
-
-/* Única variante añadida al comportamiento v46. */
-.mimo-carrera-publicitaria .mimo-dog-runner--pelota{
- -webkit-mask-image:url("./perro_pelota.svg");mask-image:url("./perro_pelota.svg");
-}
-.mimo-carga-animales .mimo-animal-pelota{
- width:90px;height:57.82px;bottom:.3rem;
- background-color:var(--mimo-primary,currentColor);
- -webkit-mask:url("./perro_pelota.svg") no-repeat 0% 0% / 1200% 100%;
- mask:url("./perro_pelota.svg") no-repeat 0% 0% / 1200% 100%;
- mask-mode:alpha;
- animation:mimo-carga-especie 4.8s linear 3.6s infinite,mimo-perro-fotogramas 1.2s steps(1,end) 3.6s infinite;
-}
-.mimo-carga-mini .mimo-carga-animales .mimo-animal-pelota{width:68px;height:43.69px}
-@media(prefers-reduced-motion:reduce){.mimo-carga-animales .mimo-animal-pelota{animation:none;opacity:0}}

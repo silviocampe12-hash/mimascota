@@ -6,8 +6,8 @@ import {h} from './seguridad.js?v=15';
 import {almacen,fijarCuenta} from './almacenamiento.js?v=15';
 import {prepararNube} from './nube.js?v=15';
 import {sincronizarFotoPublica} from './social-publico.js?v=16';
-import {datosMascotaPublica} from './perfiles-v17.js?v=33';
-import {nombreMascotaLink,panelSocialMascota,contadoresSeguimiento,limpiarMediosSociales} from './mascota-social.js?v=38';
+import {datosMascotaPublica} from './perfiles-v17.js?v=47';
+import {nombreMascotaLink,panelSocialMascota,contadoresSeguimiento,limpiarMediosSociales} from './mascota-social.js?v=47';
 const privacidadRpc=(accion,datos={})=>resultado(sb.rpc('mimo_v16',{accion,datos}));
 const root=document.getElementById('root'),status=document.getElementById('status'),logout=document.getElementById('salir');
 const rpc=(accion,datos={})=>resultado(sb.rpc('mimo_v13',{accion,datos}));
@@ -157,7 +157,7 @@ async function verFichaMascota(g){
   const args=new URLSearchParams(location.search);
   const usuario=args.get('usuario'),mascota=args.get('mascota');
   root.replaceChildren(h('h1',{},'Perfil de mascota'),
-    note('Cargando ficha pública…'));
+    globalThis.MimoAnimales.indicador(note('Cargando ficha pública…')));
   if(!usuario||!mascota){root.append(note('Mascota no disponible.'));return;}
   if(usuario===user.id){const u=new URL('./index.html',location.href);u.searchParams.set('mascota',mascota);u.hash='mascota';location.replace(u.href);return;}
   try{
@@ -185,7 +185,7 @@ async function searchProfiles(g){
   function guardarBusqueda(){const u=new URL(location.href);if(searchQuery)u.searchParams.set('q',searchQuery);else u.searchParams.delete('q');u.searchParams.set('filtro',searchFilter);u.searchParams.set('ambito',ambito);u.searchParams.delete('usuario');u.searchParams.delete('mascota');history.replaceState(null,'',u);}
   async function buscar(){
     clearTimeout(timer);if(g!==generation||!results.isConnected)return;const v=++peticion;searchQuery=input.value.trim().slice(0,80);guardarBusqueda();results.replaceChildren();
-    results.replaceChildren(note('Buscando perfiles…'));
+    results.replaceChildren(globalThis.MimoAnimales.indicador(note('Buscando perfiles…')));
     try{
       const termino=searchQuery,people=await buscarMascotas(termino,ambito);
       if(g!==generation||v!==peticion||termino!==input.value.trim().slice(0,80))return;
@@ -211,7 +211,7 @@ function localInput(x){if(!x)return '';const d=new Date(x);return new Date(d.get
 function mapUrl(e){const q=e.lat!=null&&e.lng!=null?`${e.lat},${e.lng}`:[e.lugar,e.ciudad,e.provincia,e.pais].join(', ');return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);}
 function validImage(s){return typeof s==='string'&&s.length<=220000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(s);}
 async function compress(file){if(!file||!file.size)return '';if(file.size>12*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Elegí JPG, PNG o WebP de hasta 12 MB');const b=await createImageBitmap(file);try{const c=document.createElement('canvas');for(const max of [1000,800,640,480]){const ratio=Math.min(1,max/Math.max(b.width,b.height));c.width=Math.max(1,Math.round(b.width*ratio));c.height=Math.max(1,Math.round(b.height*ratio));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(b,0,0,c.width,c.height);for(const quality of [.78,.60,.42]){const url=c.toDataURL('image/jpeg',quality);if(validImage(url))return url;}}throw Error('No se pudo reducir la imagen');}finally{b.close();}}
-async function events(g){root.replaceChildren(h('div',{class:'row spread'},h('h1',{},'Eventos'),button('＋ Crear evento',()=>eventForm(),'primary')),form('Buscar',async d=>{evQuery=String(d.get('q'));await render();},field('q','Buscar título, ciudad o categoría',evQuery,{type:'search',maxlength:100})),note('Castraciones, encuentros, adopciones y actividades de la comunidad. Datos publicados por sus organizadores.'),h('div',{id:'eventlist',class:'grid'},'Cargando…'));try{const list=await rpc('eventos',{q:evQuery});if(g!==generation)return;const el=document.getElementById('eventlist');el.replaceChildren(...(list.length?list.map(eventCard):[note('No hay eventos para mostrar.')]));}catch(e){if(g===generation)notice(e.message,true);}}
+async function events(g){root.replaceChildren(h('div',{class:'row spread'},h('h1',{},'Eventos'),button('＋ Crear evento',()=>eventForm(),'primary')),form('Buscar',async d=>{evQuery=String(d.get('q'));await render();},field('q','Buscar título, ciudad o categoría',evQuery,{type:'search',maxlength:100})),note('Castraciones, encuentros, adopciones y actividades de la comunidad. Datos publicados por sus organizadores.'),globalThis.MimoAnimales.indicador(h('div',{id:'eventlist',class:'grid'},'Cargando…')));try{const list=await rpc('eventos',{q:evQuery});if(g!==generation)return;const el=document.getElementById('eventlist');el.replaceChildren(...(list.length?list.map(eventCard):[note('No hay eventos para mostrar.')]));}catch(e){if(g===generation)notice(e.message,true);}}
 function eventCard(e){const ended=Date.parse(e.fin)<Date.now();return h('article',{class:'card'+(e.cancelado?' cancelled':'')},validImage(e.imagen)?h('img',{class:'eventimg',src:e.imagen,alt:'Imagen del evento',loading:'lazy'}):h('div',{class:'eventimg eventplaceholder','aria-hidden':'true'},'🐾'),row(h('span',{class:'pill'},e.categoria),e.cancelado?h('span',{class:'pill'},'Cancelado'):ended?h('span',{class:'pill'},'Finalizado'):null),h('h2',{},e.titulo),note('Por '+e.organizador),h('p',{},'📅 '+date(e.inicio)+' — '+date(e.fin)),h('p',{},'📍 '+[e.lugar,e.ciudad,e.provincia,e.pais].join(' · ')),h('a',{href:mapUrl(e),target:'_blank',rel:'noopener noreferrer',class:'action'},'Ver ubicación'),h('p',{},e.descripcion),e.requisitos?h('p',{},'Requisitos: '+e.requisitos):null,e.costo?h('p',{},'Costo: '+e.costo):null,note(`${e.asistentes} asistirán · ${e.interesados} interesados`),!e.cancelado&&!ended?row(...[['voy','Voy'],['interesa','Me interesa'],['ninguno','Quitar respuesta']].map(([s,t])=>button((e.mi_asistencia===s?'✓ ':'')+t,async()=>{await rpc('asistencia',{id:e.id,estado:s});await render();},e.mi_asistencia===s?'primary':''))):null,(e.autor===user.id||admin)&&!e.cancelado?row(e.autor===user.id&&!ended?button('Editar',()=>eventForm(e)):null,button('Cancelar evento',async()=>{if(confirm('¿Cancelar el evento para todos?')){await rpc('cancelar_evento',{id:e.id});await render();}},'danger')):null);}
 function eventForm(e={}){stop();const zona=perfilVisible().ubicacion;let point=e.lat!=null?{lat:Number(e.lat),lng:Number(e.lng)}:null,chosen=e.imagen||'';const mapEl=h('div',{class:'map'}),pos=note(point?`${point.lat}, ${point.lng}`:'Sin punto marcado; se usará la dirección.'),preview=h('div',{},validImage(chosen)?h('img',{class:'eventimg',src:chosen,alt:'Imagen actual'}):null),file=h('input',{type:'file',accept:'image/jpeg,image/png,image/webp'});let marker;
 file.addEventListener('change',async()=>{try{if(file.files[0]){chosen=await compress(file.files[0]);preview.replaceChildren(h('img',{class:'eventimg',src:chosen,alt:'Vista previa'}));}}catch(err){notice(err.message,true);file.value='';}});
@@ -245,7 +245,7 @@ async function messages(g){
    ...[['chats','Chats'],['solicitudes','Solicitudes'],['personas','Personas']].map(([k,t])=>h('button',{type:'button',class:folder===k?'primary':'','aria-pressed':String(folder===k),'data-folder':k,onclick:()=>{folder=k;active=null;render().catch(e=>notice(e.message,true));}},t))),
    filtros,
    folder==='personas'?form('Buscar',async d=>{personQuery=String(d.get('q'));await render();},field('q','Buscar personas',personQuery,{type:'search',maxlength:80})):null,
-   h('div',{id:'chatlist',class:'chatlist'},'Cargando…')),
+   globalThis.MimoAnimales.indicador(h('div',{id:'chatlist',class:'chatlist'},'Cargando…'))),
   h('section',{class:'chatpanel card',id:'chatpanel'},chatVacio())));
  if(active?.new)showNew(active);
  try{await refresh(g);}catch(e){if(g===generation)notice(e.message,true);}
@@ -293,7 +293,7 @@ function personCard(p,list){
   );
 }
 
-function openChat(c){active={id:c.id};document.getElementById('layout')?.classList.add('open');chatSig='';document.getElementById('chatpanel')?.replaceChildren(note('Cargando conversación…'));render().catch(e=>notice(e.message,true));}
+function openChat(c){active={id:c.id};document.getElementById('layout')?.classList.add('open');chatSig='';document.getElementById('chatpanel')?.replaceChildren(globalThis.MimoAnimales.indicador(note('Cargando conversación…')));render().catch(e=>notice(e.message,true));}
 function back(){active=null;document.getElementById('layout')?.classList.remove('open');document.getElementById('chatpanel')?.replaceChildren(chatVacio());pintarListaChats(listaChats);}
 function composer(person,after){const ta=h('textarea',{name:'texto',placeholder:'Escribí un mensaje…','aria-label':'Mensaje',maxlength:4000,required:true,rows:2});const f=h('form',{class:'compose',onsubmit:async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;try{const x=await rpc('enviar',{persona:person,texto:ta.value});ta.value='';await after(x);}catch(err){notice(err.message,true);}finally{b.disabled=false;}}},ta,h('button',{type:'submit',class:'primary'},'Enviar'));ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!f.querySelector('button').disabled)f.requestSubmit();}});return f;}
 function showNew(p){document.getElementById('chatpanel')?.replaceChildren(h('div',{class:'chathead'},row(button('‹ Volver',back),h('strong',{},p.nombre))),h('div',{class:'messages'},note('El primer mensaje puede llegar como solicitud según la privacidad del destinatario.')),composer(p.persona,async x=>{folder=x.estado==='solicitud'?'solicitudes':'chats';active={id:x.chat};await render();}));}
