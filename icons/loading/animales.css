@@ -18,11 +18,11 @@
   mask-repeat:no-repeat;
   animation:mimo-animal-fotogramas var(--mimo-animal-duracion) steps(1,end) infinite;
 }
-.mimo-animal--gato{--mimo-animal-sprite:url("./gato.svg")}
-.mimo-animal--caballo{--mimo-animal-sprite:url("./caballo.svg")}
-.mimo-animal--vaca{--mimo-animal-sprite:url("./vaca.svg")}
-.mimo-animal--paloma{--mimo-animal-sprite:url("./paloma.svg")}
-.mimo-animal--tortuga{--mimo-animal-sprite:url("./tortuga.svg")}
+.mimo-animal--gato{--mimo-animal-sprite:url("./gato.svg");--mimo-animal-duracion:1.08s}
+.mimo-animal--caballo{--mimo-animal-sprite:url("./caballo.svg");--mimo-animal-duracion:1.08s}
+.mimo-animal--vaca{--mimo-animal-sprite:url("./vaca.svg");--mimo-animal-duracion:1.2s}
+.mimo-animal--paloma{--mimo-animal-sprite:url("./paloma.svg");--mimo-animal-duracion:1.32s}
+.mimo-animal--tortuga{--mimo-animal-sprite:url("./tortuga.svg");--mimo-animal-duracion:1.68s}
 @keyframes mimo-animal-fotogramas{
   0%{-webkit-mask-position:0% 0;mask-position:0% 0}
   8.3333%{-webkit-mask-position:9.0909% 0;mask-position:9.0909% 0}
