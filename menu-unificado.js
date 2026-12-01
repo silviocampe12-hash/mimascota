@@ -37,7 +37,7 @@
     <div class="mimo-top"><div class="mimo-banner">
       <span class="mimo-brand-recorte"><span class="mimo-brand mimo-logo" role="img" aria-label="Mimos"></span></span>
       <span class="mimo-carrera-publicitaria" aria-hidden="true">${globalThis.MimoAnimales.duo()}</span>
-      <div class="mimo-publicidad" role="region" aria-label="Publicidades ficticias de demostración">
+      <div class="mimo-publicidad" role="region" aria-label="Publicidades y empresas amigas de Mimos">
         <div class="mimo-anuncio mimo-anuncio-uno">
           <span class="mimo-anuncio-logo mimo-logo-construccion"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 16 18 5l13 11M9 14v16h18V14M15 30V20h6v10M24 9V5h5v9"/><path d="m12 13 12 10m0-10L12 23" class="mimo-logo-detalle"/></svg></span>
           <span class="mimo-anuncio-copy"><span class="mimo-anuncio-nombre"><strong>Constructora X</strong><small>Demo</small></span><span class="mimo-anuncio-eslogan">Construimos futuro.</span></span>
@@ -45,6 +45,13 @@
         <div class="mimo-anuncio mimo-anuncio-dos">
           <span class="mimo-anuncio-logo mimo-logo-huella"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 30C7 31 6 22 12 20c3-1 3-5 6-5s3 4 6 5c6 2 5 11-6 10Z"/><ellipse cx="8" cy="13" rx="3" ry="4"/><ellipse cx="16" cy="8" rx="3" ry="4"/><ellipse cx="25" cy="10" rx="3" ry="4"/><ellipse cx="30" cy="18" rx="2.5" ry="3.5"/></svg></span>
           <span class="mimo-anuncio-copy"><span class="mimo-anuncio-nombre"><strong>Huella Verde</strong><small>Demo</small></span><span class="mimo-anuncio-eslogan">Cuidamos cada huella.</span></span>
+        </div>
+        <div class="mimo-anuncio mimo-anuncio-tres mimo-anuncio-dulce-suenos" aria-label="Dulces Sueños, blanquería, empresa amiga">
+          <img class="mimo-anuncio-imagen" src="./empresas_amigas/dulce_sueños/banner_dulces_suenos.png" alt="Dulces Sueños - Blanquería" width="1200" height="300" decoding="async" hidden>
+          <span class="mimo-anuncio-copy mimo-anuncio-respaldo">
+            <span class="mimo-anuncio-nombre"><strong>Dulces Sueños</strong><small>Empresa amiga</small></span>
+            <span class="mimo-anuncio-eslogan">Blanquería</span>
+          </span>
         </div>
       </div>
     </div><div class="mimo-actions">
@@ -99,6 +106,19 @@
         <span class="mimo-sos-text" aria-hidden="true">S.O.S</span><span class="mimo-sos-label">Alertas</span>
       </button>
     </div>`;
+
+  // La imagen se muestra solo si el PNG local existe. Mientras tanto la publicidad
+  // conserva su identificación textual; no se depende de URLs temporales de Canva.
+  const dulceImagen = nav.querySelector('.mimo-anuncio-dulce-suenos .mimo-anuncio-imagen');
+  const dulceRespaldo = nav.querySelector('.mimo-anuncio-dulce-suenos .mimo-anuncio-respaldo');
+  function actualizarDulceImagen(){
+    const disponible = !!dulceImagen?.complete && dulceImagen.naturalWidth > 0;
+    if(dulceImagen) dulceImagen.hidden = !disponible;
+    if(dulceRespaldo) dulceRespaldo.hidden = disponible;
+  }
+  dulceImagen?.addEventListener('load', actualizarDulceImagen);
+  dulceImagen?.addEventListener('error', actualizarDulceImagen);
+  actualizarDulceImagen();
 
   // Reservar el alto real del banner y los controles, también con zoom o fuente grande.
   const topBar=nav.querySelector('.mimo-top'), bottomBar=nav.querySelector('.mimo-bottom');
