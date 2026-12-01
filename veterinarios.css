@@ -20,3 +20,18 @@
 .vet-card a.btn:not(.sos),.vet-card button.btn{background:var(--mimo-chat-active,var(--mimo-primary));color:var(--mimo-chat-on-active,#fff);border-color:var(--mimo-chat-active,var(--mimo-primary))}
 .vet-card input[type=checkbox]{accent-color:var(--mimo-primary);width:1rem;height:1rem}
 @media(max-width:480px){.vet-form{grid-template-columns:1fr}.vet-fila>*{max-width:100%}.vet-card{padding:.75rem}}
+
+/* Fichas y asistente existentes: jerarquía, lectura y acciones táctiles. */
+.vet-pila .vet-card{border-radius:var(--mimo-card-radius,1.15rem);padding:clamp(1rem,3vw,1.5rem);gap:1rem;box-shadow:0 4px 18px color-mix(in srgb,var(--mimo-text) 7%,transparent)}
+.vet-pila .vet-card h3{font-size:1.25rem;line-height:1.25}
+.vet-pila .vet-form{gap:var(--mimo-field-gap,1rem);margin:0}
+.vet-pila .vet-form :is(input:not([type=checkbox]):not([type=radio]),select,textarea){min-height:var(--mimo-field-height,48px);border-radius:var(--mimo-field-radius,.7rem);border-color:var(--mimo-control-border,color-mix(in srgb,var(--mimo-text) 50%,var(--mimo-surface)))}
+.vet-pila .vet-form textarea{min-height:6rem;resize:vertical}
+.vet-pila .vet-card :is(button,a.chip,a.btn){min-height:44px;border-radius:.7rem;white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.vet-pila .vet-card a:is(.chip,.btn){display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.vet-pila .vet-publica-foto{width:min(100%,320px);height:auto;max-height:240px;object-fit:contain;background:var(--mimo-soft)}
+.vet-pila .vet-paso{font-size:.9rem;letter-spacing:.02em}
+.vet-pila .vet-card progress{height:.85rem}
+.vet-pila .vet-review summary{min-height:44px;padding:.5rem 0}
+.vet-pila .suave{opacity:1;color:var(--mimo-muted)}
+@media(max-width:560px){.vet-pila .vet-form{grid-template-columns:minmax(0,1fr)}.vet-pila .vet-fila>*{max-width:100%}.vet-pila .vet-card>.vet-fila>button{flex:1 1 9rem}}
