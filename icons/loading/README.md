@@ -31,3 +31,34 @@ En menu-unificado.js, buscá mimo-carrera-publicitaria y duplicá un span de cla
 6. Actualizá el parámetro ?v= de las referencias de los archivos que editaste en index.html, social-v13.html e invitaciones.html, para evitar caché.
 
 La animación se oculta si el dispositivo solicita movimiento reducido. La carga de inicio de sesión y las demás funciones permanecen sin cambios.
+
+## Animales añadidos — 12 fotogramas cada uno
+
+La carpeta incluye ahora `gato.svg`, `caballo.svg`, `vaca.svg`, `paloma.svg` y `tortuga.svg`, además del `perro.svg` ya existente. Son sprites vectoriales de silueta negra con fondo transparente, preparados para recibir el color de la paleta desde CSS. **Cada archivo nuevo contiene 12 fotogramas horizontales de 96×96 px** (lienzo completo de 1152×96).
+
+Se vectorizaron a partir de las secuencias de imágenes previamente preparadas para Mimos, manteniendo el ciclo de movimiento. Para animar los cinco nuevos animales hay un archivo independiente `animales.css` que **no altera** la animación publicitaria del perro.
+
+### Uso de los nuevos sprites
+
+Agregá la hoja de estilos a la página que vaya a mostrarlos:
+
+```html
+<link rel="stylesheet" href="./icons/loading/animales.css">
+```
+
+Un ejemplo con el gato:
+
+```html
+<span class="mimo-animal-loading mimo-animal--gato" role="img" aria-label="Gato corriendo"></span>
+```
+
+También se puede usar `mimo-animal--caballo`, `mimo-animal--vaca`, `mimo-animal--paloma` y `mimo-animal--tortuga`.
+
+Personalización sin generar imágenes adicionales:
+
+- `--mimo-animal-tamano: 64px` controla la medida del loader.
+- `--mimo-animal-duracion` controla los 12 cuadros; cada animal conserva su ritmo original.
+- `--mimo-primary` define el color; si no existe, utiliza `currentColor`.
+- Se respeta `prefers-reduced-motion` para mostrar una imagen estática a quienes desactivaron las animaciones.
+
+**Importante:** estos archivos son sprites SVG para la aplicación, no copias binarias de los GIF y PNG originales. Los cinco están preparados para reutilizarse cuando se decida qué pantalla los mostrará; no se insertaron automáticamente en la interfaz.
