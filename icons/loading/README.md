@@ -19,3 +19,30 @@ Para cambiar cada cuánto se transforma durante una carga, editá `const interva
 
 ## Reutilizar en otra carga
 Para un nodo de estado existente, usá `MimoAnimales.indicador(nodo)` y retiralo normalmente al completar o fallar la consulta. Si utilizás un mensaje de estado de interfaz con role="status" y texto breve como "Cargando…", el indicador central lo agrega automáticamente. No usar en texto de publicaciones ni en datos del usuario.
+
+
+## Variantes de acciones (archivos nuevos, sin reemplazos)
+
+Además de los seis sprites originales, existen estas seis secuencias alternativas de **12 fotogramas horizontales** cada una:
+
+| Archivo | Secuencia |
+| --- | --- |
+| `perro_pelota.svg` | Corre, se alza para buscar una pelota, la atrapa y continúa con ella |
+| `gato_ovillo.svg` | Corre, se detiene a jugar con un ovillo y reanuda |
+| `vaca_pasto.svg` | Corre, se detiene, baja la cabeza a comer pasto durante dos cuadros centrales y sigue |
+| `caballo_alzado.svg` | Galopa, se levanta sobre las patas traseras y vuelve a galopar |
+| `tortuga_caparazon.svg` | Camina, retrae cabeza y patas, sale del caparazón y sigue |
+| `paloma_picoteando.svg` | Camina, se detiene, picotea y sigue |
+
+Se conserva `perro.svg`, `gato.svg`, `vaca.svg`, `caballo.svg`, `tortuga.svg` y `paloma.svg` sin cambios. Las variantes son **dibujos vectoriales nuevos inspirados en los anteriores**, no conversiones píxel a píxel de imágenes externas. Son sprites con transparencia, no GIF.
+
+El perro con pelota usa celdas de 358×230 px; las otras variantes, de 96×96 px. Todas funcionan con el mismo `@keyframes mimo-animal-fotogramas` de `animales.css` y toman automáticamente el color de `--mimo-primary`.
+
+Para usar una variante donde corresponda, agregá ambas clases:
+
+```html
+<span class="mimo-animal-loading mimo-animal--gato-ovillo"
+      role="img" aria-label="Gato jugando con un ovillo"></span>
+```
+
+Las otras clases son `mimo-animal--perro-pelota`, `mimo-animal--vaca-pasto`, `mimo-animal--caballo-alzado`, `mimo-animal--tortuga-caparazon` y `mimo-animal--paloma-picoteando`. No cambian la selección aleatoria ni reemplazan el catálogo actual de `animales.js`; podrán activarse cuando se defina la rotación de variantes.
