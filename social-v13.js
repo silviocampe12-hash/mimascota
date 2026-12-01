@@ -1,13 +1,13 @@
 import {centroCiudad} from './ubicacion.js?v=32';
 import {perfilVisible} from './usuario.js?v=24';
-import {audienciaPredeterminada,guardarAudienciaPredeterminada} from './audiencia-publicaciones.js?v=29';
+import {audienciaPredeterminada,guardarAudienciaPredeterminada,opcionesAudiencia} from './audiencia-publicaciones.js?v=52';
 import {sb,resultado} from './supabase.js?v=11';
 import {h} from './seguridad.js?v=15';
 import {almacen,fijarCuenta} from './almacenamiento.js?v=15';
 import {prepararNube} from './nube.js?v=15';
 import {sincronizarFotoPublica} from './social-publico.js?v=16';
 import {datosMascotaPublica} from './perfiles-v17.js?v=47';
-import {nombreMascotaLink,panelSocialMascota,contadoresSeguimiento,limpiarMediosSociales} from './mascota-social.js?v=47';
+import {nombreMascotaLink,panelSocialMascota,contadoresSeguimiento,limpiarMediosSociales} from './mascota-social.js?v=52';
 const privacidadRpc=(accion,datos={})=>resultado(sb.rpc('mimo_v16',{accion,datos}));
 const root=document.getElementById('root'),status=document.getElementById('status'),logout=document.getElementById('salir');
 const rpc=(accion,datos={})=>resultado(sb.rpc('mimo_v13',{accion,datos}));
@@ -74,14 +74,14 @@ async function privacyExtras(g){
       button('Rechazar',async()=>{await privacidadRpc('rechazar',{persona:p.id});await render();})
     )):note('No tenés solicitudes pendientes.')
   ),card(h('h2',{},'Privacidad de mis publicaciones'),
-    note('Estas opciones se aplican a Comunidad y al perfil público de tus mascotas. La audiencia predeterminada de las publicaciones nuevas se guarda en este navegador para tu cuenta. No cambia la audiencia de publicaciones anteriores.'),
+    note('Elegí la visibilidad predeterminada de tus nuevas publicaciones, fotos y reels. Podés cambiarla para una publicación concreta antes de publicarla, sin modificar esta preferencia. Se guarda en este navegador para tu cuenta y no cambia las publicaciones anteriores.'),
     form('Guardar preferencias',async d=>{
       await preferenciasRpc('guardar',{mostrar:d.has('mostrar'),comentarios:d.has('comentarios')});
       guardarAudienciaPredeterminada(d.get('audiencia'));
       notice('Preferencias guardadas.');
       await render();
     },
-      select('audiencia','Audiencia de nuevas publicaciones',[['solo_yo','Solo para mí'],['amigos','Solo amigos (personas que sigo)'],['publico','Público (todos en la app)']],audienciaPredeterminada()),
+      select('audiencia','Visibilidad predeterminada',opcionesAudiencia.map(([v,t])=>[v,v==='amigos'?'Seguidos (personas que sigo)':t]),audienciaPredeterminada()),
       check('mostrar','Mostrar mis publicaciones en Comunidad',prefs?.mostrar!==false),
       check('comentarios','Permitir comentarios en mis publicaciones',prefs?.comentarios!==false)
     )

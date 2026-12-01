@@ -208,7 +208,7 @@ function grilla(items,reels=false){
 function etiqueta(p,propia){
  if(p.local)return 'Pendiente de recuperar';
  if(!propia)return '';
- return p.audiencia==='solo_yo'?'Solo para mí':p.audiencia==='amigos'?'Solo amigos':'Pública';
+ return p.audiencia==='solo_yo'?'Solo para mí':p.audiencia==='amigos'?'Seguidos':'Pública';
 }
 function resumenInteracciones(p){const x=interacciones(p);return nota(x.likes+' huellita(s) · '+x.comentarios+' comentario(s)');}
 function publicacion(p,propia,propietario,m){
