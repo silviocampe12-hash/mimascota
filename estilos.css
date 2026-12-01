@@ -74,3 +74,14 @@ form { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem }
 .mimo-pila .tarjeta { overflow-wrap:anywhere; }
 .mimo-pila .tarjeta > * + * { margin-top:.6rem; }
 .mimo-form > button { justify-self:start; }
+
+/* Componentes compartidos: formularios existentes, sin cambiar sus contratos. */
+:root{--mimo-field-height:48px;--mimo-touch-height:44px;--mimo-field-radius:.7rem;--mimo-card-radius:1.15rem;--mimo-field-gap:1rem}
+#vista .mimo-form{gap:var(--mimo-field-gap);min-width:0}
+#vista .mimo-campo :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){min-height:var(--mimo-field-height);border-radius:var(--mimo-field-radius);border:1px solid var(--mimo-control-border,color-mix(in srgb,var(--mimo-text) 50%,var(--mimo-surface)));max-width:100%}
+#vista .mimo-campo textarea{min-height:6rem}
+#vista .mimo-form > .btn{min-height:var(--mimo-touch-height);border-radius:var(--mimo-field-radius);white-space:normal}
+#vista .mimo-pila .tarjeta:has(.mimo-form){border:1px solid var(--mimo-border);border-radius:var(--mimo-card-radius);padding:clamp(.85rem,3vw,1.4rem)}
+#vista .mimo-pila .tarjeta:has(.mimo-form) h2{margin-bottom:.65rem}
+#vista .mimo-form input[type=file]{overflow:hidden}
+@media(max-width:560px){#vista .mimo-form{grid-template-columns:minmax(0,1fr)}#vista .mimo-form > .btn{width:100%}}
