@@ -195,8 +195,7 @@ function mediaNode(m,{mini=false,video=false}={}){
 // Usa la misma publicación y RPC de siempre; nunca duplica contenido ni borra archivos de la galería privada.
 async function publicacionGestionable(p){
  if(!p.propio||p.propietario!==cuentaAlmacen())throw Error('Solo podés modificar tus publicaciones.');
- if(p.remote)return p;
- const r=await sincronizarAutomaticamente(),actual=r.propias.find(x=>clavePost(x)===clavePost(p)&&x.remote);
+ const r=p.remote?{propias:await leerPublicacionesNube('mios')}:await sincronizarAutomaticamente(),actual=r.propias.find(x=>clavePost(x)===clavePost(p)&&x.remote);
  if(!actual)throw Error('Primero debe recuperarse esta publicación desde el dispositivo original.');
  return actual;
 }
@@ -218,8 +217,8 @@ export function menuPublicacionPropia(p,actualizar){
       if(!audienciaValida(aud)||(!lista(actual.media).length&&!body))throw Error('Completá el texto y la visibilidad.');
       await guardarPublicacionNube({...actual,texto:body,audiencia:aud});
     }
-    cerrar();await actualizar();
-  }catch(e){msg.textContent=e.message;guardar.disabled=false;}});
+  }catch(e){msg.textContent=e.message;guardar.disabled=false;return;}
+    cerrar();try{await actualizar();}catch(e){alert('Cambio guardado. Volvé a abrir el perfil para actualizar la vista.');}});
   dialog.append(h('h2',{},accion),accion==='Editar'?h('label',{class:'mimo-campo'},'Texto',texto):accion==='Cambiar visibilidad'?h('label',{class:'mimo-campo'},'Quién puede ver esta publicación',vis):nota('Se quitará la publicación y sus adjuntos compartidos. La galería privada no se elimina.'),msg,h('div',{class:'mimo-post-dialog-acciones'},guardar,btn('Cancelar',cerrar)));
   dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
  };

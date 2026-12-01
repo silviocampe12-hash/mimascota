@@ -22,23 +22,10 @@ begin
  if char_length(especie) not between 1 and 100 or char_length(lugar) not between 1 and 180 or char_length(detalle) not between 1 and 1000 then raise exception 'Completá los datos del aviso'; end if;
  caracteristicas:=btrim(coalesce(datos->>'caracteristicas','')); consejos:=btrim(coalesce(datos->>'consejos','')); hacer:=btrim(coalesce(datos->>'hacer','')); evitar:=btrim(coalesce(datos->>'evitar','')); foto:=coalesce(datos->>'foto','');
  if greatest(char_length(caracteristicas),char_length(consejos),char_length(hacer),char_length(evitar))>1000 then raise exception 'Hasta 1000 caracteres por apartado'; end if;
- if char_length(foto)>180000 or (foto<>'' and foto !~ '^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}(hashtextextended(u::text,33));
- if (select count(*) from mimo_v13_privado.alertas_fauna a where a.autor=u and a.creado>now()-interval '1 day')>=10 then raise exception 'Límite diario de alertas alcanzado'; end if;
- insert into mimo_v13_privado.alertas_fauna(autor,zona,especie,lugar,detalle,caracteristicas,consejos,hacer,evitar,foto) values(u,z,especie,lugar,detalle,caracteristicas,consejos,hacer,evitar,foto) returning id into v_id;
- return jsonb_build_object('id',v_id);
- elsif accion='cerrar' then
- update mimo_v13_privado.alertas_fauna a set cerrado=true where a.id=(datos->>'id')::uuid and (a.autor=u or exists(select 1 from public.permisos p where p.usuario_id=u and p.rol in ('administrador','superadministrador')));
- if not found then raise exception 'Alerta no disponible'; end if;
- return jsonb_build_object('ok',true);
- end if;
- raise exception 'Acción inválida';
-end $$;
-revoke all on function public.mimo_fauna_v2(text,jsonb) from public,anon;
-grant execute on function public.mimo_fauna_v2(text,jsonb) to authenticated;
-) then raise exception 'Foto inválida'; end if;
+ if char_length(foto)>180000 or (foto<>'' and foto !~ '^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$') then raise exception 'Foto inválida'; end if;
  perform pg_advisory_xact_lock(hashtextextended(u::text,33));
  if (select count(*) from mimo_v13_privado.alertas_fauna a where a.autor=u and a.creado>now()-interval '1 day')>=10 then raise exception 'Límite diario de alertas alcanzado'; end if;
- insert into mimo_v13_privado.alertas_fauna(autor,zona,especie,lugar,detalle) values(u,z,especie,lugar,detalle) returning id into v_id;
+ insert into mimo_v13_privado.alertas_fauna(autor,zona,especie,lugar,detalle,caracteristicas,consejos,hacer,evitar,foto) values(u,z,especie,lugar,detalle,caracteristicas,consejos,hacer,evitar,foto) returning id into v_id;
  return jsonb_build_object('id',v_id);
  elsif accion='cerrar' then
  update mimo_v13_privado.alertas_fauna a set cerrado=true where a.id=(datos->>'id')::uuid and (a.autor=u or exists(select 1 from public.permisos p where p.usuario_id=u and p.rol in ('administrador','superadministrador')));

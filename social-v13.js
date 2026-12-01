@@ -7,7 +7,7 @@ import {almacen,fijarCuenta} from './almacenamiento.js?v=15';
 import {prepararNube} from './nube.js?v=15';
 import {sincronizarFotoPublica} from './social-publico.js?v=16';
 import {datosMascotaPublica} from './perfiles-v17.js?v=47';
-import {nombreMascotaLink,panelSocialMascota,contadoresSeguimiento,limpiarMediosSociales} from './mascota-social.js?v=52';
+import {nombreMascotaLink,panelSocialMascota,contadoresSeguimiento,limpiarMediosSociales} from './mascota-social.js?v=53';
 const privacidadRpc=(accion,datos={})=>resultado(sb.rpc('mimo_v16',{accion,datos}));
 const root=document.getElementById('root'),status=document.getElementById('status'),logout=document.getElementById('salir');
 const rpc=(accion,datos={})=>resultado(sb.rpc('mimo_v13',{accion,datos}));

@@ -4,7 +4,7 @@ import {aparienciaVista,configuracionVista} from './apariencia.js?v=38';
 import { h, limpiar, numero, leer, guardar } from './seguridad.js?v=15'
 import { VETS, PRODUCTOS } from './datos.js'
 import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=53'
-import { crearVistaGuardias } from './guardias.js?v=47'
+import { crearVistaGuardias } from './guardias.js?v=53'
 import { crearAyuda } from './ayuda.js?v=53'
 import { crearBiblioteca } from './biblioteca.js?v=15'
 import { crearComunidad } from './comunidad.js?v=53'
