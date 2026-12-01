@@ -42,3 +42,14 @@ nav.mimo-nav .mimo-anuncio-dulce-suenos [hidden]{display:none!important}
   10.833333%,32.666667%{opacity:1;transform:none}
   33.333333%,100%{opacity:0;transform:none}
 }
+
+/* Mantener el color del botón superior sincronizado con las tres publicidades. */
+nav.mimo-nav .mimo-top .mimo-perfil-anchor>button.mimo-hamburguesa{
+  animation:mimo-menu-tres-empresas 60s steps(1,end) infinite;
+}
+@keyframes mimo-menu-tres-empresas{
+  0%,16%,33.333333%,49%,66.666667%,82%,99%,100%{color:var(--mimo-primary)}
+  17.666667%{color:#fff8ed}
+  51%{color:#efffec}
+  84.333333%{color:#fce5ef}
+}
