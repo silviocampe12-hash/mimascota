@@ -1,0 +1,44 @@
+/* Rotación compartida de tres patrocinadores: 20 s por anuncio, 60 s por vuelta.
+   Mantiene la entrada/salida sincronizada con los animales y el barrido del logo (ciclos de 20 s).
+   El PNG de Dulces Sueños se aloja en ./dulce_sueños/banner_dulces_suenos.png. */
+nav.mimo-nav .mimo-top .mimo-anuncio{
+  animation:mimo-anuncio-tres-empresas 60s linear infinite both;
+}
+nav.mimo-nav .mimo-top .mimo-anuncio-uno{animation-delay:0s}
+nav.mimo-nav .mimo-top .mimo-anuncio-dos{animation-delay:20s}
+nav.mimo-nav .mimo-top .mimo-anuncio-tres{animation-delay:40s}
+@keyframes mimo-anuncio-tres-empresas{
+  0%,10.666667%{transform:translateX(calc(-100% + var(--mimo-carrera-inicio) - var(--mimo-carrera-separacion)));opacity:0}
+  10.833333%{transform:translateX(calc(-100% + var(--mimo-carrera-inicio) - var(--mimo-carrera-separacion)));opacity:1;animation-timing-function:var(--mimo-carrera-curva,linear)}
+  17.666667%,30.666667%{transform:translateX(0);opacity:1}
+  32.666667%{transform:translateX(101%);opacity:1}
+  33.333333%,100%{transform:translateX(101%);opacity:0}
+}
+/* Imagen original en el formato 1200 × 300, cuando esté disponible. */
+nav.mimo-nav .mimo-anuncio-dulce-suenos .mimo-anuncio-imagen{
+  width:100%;height:100%;max-height:3rem;min-width:0;display:block;
+  object-fit:contain;object-position:center center;border:0;border-radius:.45rem;
+}
+nav.mimo-nav .mimo-anuncio-dulce-suenos .mimo-anuncio-respaldo{
+  max-width:100%;min-width:0;min-height:2.5rem;
+  justify-content:center;text-align:center;
+  padding:.25rem .75rem;border-radius:.6rem;
+  background:linear-gradient(120deg,#fff2f7,#f9dfed 55%,#ffe9f2);
+  border:1px solid #f1c6dc;
+}
+nav.mimo-nav .mimo-anuncio-dulce-suenos .mimo-anuncio-nombre{justify-content:center}
+nav.mimo-nav .mimo-anuncio-dulce-suenos .mimo-anuncio-nombre strong{color:#6c294e}
+nav.mimo-nav .mimo-anuncio-dulce-suenos .mimo-anuncio-nombre small{color:#88546e}
+nav.mimo-nav .mimo-anuncio-dulce-suenos .mimo-anuncio-eslogan{color:#7e4660}
+nav.mimo-nav .mimo-anuncio-dulce-suenos [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){
+  nav.mimo-nav .mimo-top .mimo-anuncio{
+    animation:mimo-anuncio-estatico-tres 60s steps(1,end) infinite both;
+    transform:none;opacity:0;
+  }
+}
+@keyframes mimo-anuncio-estatico-tres{
+  0%,10.666667%{opacity:0;transform:none}
+  10.833333%,32.666667%{opacity:1;transform:none}
+  33.333333%,100%{opacity:0;transform:none}
+}
