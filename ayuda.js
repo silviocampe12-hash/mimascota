@@ -47,7 +47,7 @@ export function crearAyuda(render) {
   const urls = new Set();
   function foto(id) {
     if(!id) return null;
-    const box=h('div',{class:'mimo-medio'},nota('Cargando imagen…'));
+    const box=h('div',{class:'mimo-medio'},globalThis.MimoAnimales.indicador(nota('Cargando imagen…')));
     leerArchivo(id).then(b=>{if(!box.isConnected)return;if(!b){box.replaceChildren(nota('Imagen no disponible'));return;}const u=URL.createObjectURL(b);urls.add(u);box.replaceChildren(h('img',{src:u,alt:'Imagen del aviso'}));}).catch(()=>box.replaceChildren(nota('Imagen no disponible')));
     return box;
   }
@@ -108,7 +108,7 @@ export function crearAyuda(render) {
   }
   function fauna(){
     const zona=perfilVisible().ubicacion;
-    const lista=h('div',{class:'mimo-pila'},nota('Consultando alertas…'));
+    const lista=h('div',{class:'mimo-pila'},globalThis.MimoAnimales.indicador(nota('Consultando alertas…')));
     const rpc=(accion,datos={})=>resultado(sb.rpc('mimo_fauna_v1',{accion,datos}));
     async function consultar(){try{const items=await rpc('listar');if(!lista.isConnected)return;lista.replaceChildren(...(items.length?items.map(a=>card(h('h3',{},a.especie),nota(a.lugar+' · '+new Date(a.creado).toLocaleString('es-AR')),h('p',{},a.detalle),a.propio?btn('Cerrar alerta',intentar(async()=>{await rpc('cerrar',{id:a.id});await consultar();})):null)):[nota('No hay alertas activas de fauna en tu ciudad.')]));}catch(e){if(lista.isConnected)lista.replaceChildren(nota(e.message));}}
     const formulario=zona?card(h('h2',{},'Crear alerta local'),form([campo('especie','Animal observado (o desconocido)','','text',true),campo('lugar','Zona pública aproximada, sin domicilio particular','','text',true),texto('detalle','Qué sucede (sin datos personales ni coordenadas exactas)'),h('label',{},h('input',{type:'checkbox',required:true}),'Confirmo que es una observación real y no incluye datos privados.')],async f=>{await rpc('crear',{especie:f.get('especie'),lugar:f.get('lugar'),detalle:f.get('detalle')});alert('Alerta publicada en tu ciudad.');render();},'Publicar alerta')):card(nota('Completá tu ubicación en Mi perfil.'),h('a',{class:'chip',href:'#persona'},'Mi perfil'));

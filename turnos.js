@@ -57,7 +57,7 @@ export function turneroPerfil(perfil='demo',tipoFijo=null){
  }
  async function cargar(silencioso=false){
   silencioso=silencioso===true;const g=++version;cabecera();cargando=true;
-  if(!silencioso){datos=null;cuerpo.replaceChildren(nota('Consultando disponibilidad…'));}
+  if(!silencioso){datos=null;cuerpo.replaceChildren(globalThis.MimoAnimales.indicador(nota('Consultando disponibilidad…')));}
   try{const d=await rpc('listar',parametros());if(g!==version)return;const igual=silencioso&&JSON.stringify(datos)===JSON.stringify(d);datos=d;if(!silencioso||seleccion!==null&&!disponible(seleccion))seleccion=null;cargando=false;if(!igual)pintar();}
   catch(e){if(g===version){cargando=false;if(silencioso){msg.textContent='No se pudo actualizar la disponibilidad. Reintentando…';return;}cuerpo.replaceChildren(nota('No se pudo cargar la agenda: '+e.message),btn('Reintentar',()=>cargar()));}}
  }
@@ -129,7 +129,7 @@ export function turneroPerfil(perfil='demo',tipoFijo=null){
 }
 export const panelTurnos=turneroPerfil;
 export function misTurnosVista(){
- const root=h('section',{class:'turnos-modulo turnos-pagina'}), estado=h('p',{class:'turnos-estado',role:'status','aria-live':'polite'}), listado=h('div',{},nota('Cargando…'));
+ const root=h('section',{class:'turnos-modulo turnos-pagina'}), estado=h('p',{class:'turnos-estado',role:'status','aria-live':'polite'}), listado=h('div',{},globalThis.MimoAnimales.indicador(nota('Cargando…')));
  let sec=0;
  async function cargar(){
   const g=++sec;

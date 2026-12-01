@@ -1,11 +1,11 @@
-/* Sprites de 12 cuadros de 96x96, optimizados para loaders de Mimos.
-   No altera el perro publicitario ni activa nuevas animaciones por sí solo. */
+/* Seis sprites originales de 12 cuadros. El perro tiene una celda rectangular; los demás, cuadrada. */
 .mimo-animal-loading{
   --mimo-animal-tamano:64px;
   --mimo-animal-duracion:1.2s;
   display:inline-block;
   width:var(--mimo-animal-tamano);
-  height:var(--mimo-animal-tamano);
+  height:auto;
+  aspect-ratio:var(--mimo-animal-proporcion,1);
   flex:none;
   background-color:var(--mimo-primary,currentColor);
   -webkit-mask-image:var(--mimo-animal-sprite);
@@ -18,6 +18,7 @@
   mask-repeat:no-repeat;
   animation:mimo-animal-fotogramas var(--mimo-animal-duracion) steps(1,end) infinite;
 }
+.mimo-animal--perro{--mimo-animal-sprite:url("./perro.svg");--mimo-animal-proporcion:358/230;--mimo-animal-duracion:1.8s}
 .mimo-animal--gato{--mimo-animal-sprite:url("./gato.svg");--mimo-animal-duracion:1.08s}
 .mimo-animal--caballo{--mimo-animal-sprite:url("./caballo.svg");--mimo-animal-duracion:1.08s}
 .mimo-animal--vaca{--mimo-animal-sprite:url("./vaca.svg");--mimo-animal-duracion:1.2s}
@@ -40,3 +41,14 @@
 @media(prefers-reduced-motion:reduce){
   .mimo-animal-loading{animation:none}
 }
+
+/* Los indicadores pequeños conservan su texto de estado. */
+.mimo-indicador-animal{display:inline-flex;width:52px;height:42px;align-items:center;justify-content:center;vertical-align:middle;margin-inline-end:.45rem;--mimo-tamano-indicador:40px}
+.mimo-indicador-animal .mimo-animal-loading{--mimo-animal-tamano:var(--mimo-tamano-indicador)}
+.mimo-indicador-animal .mimo-animal--perro{--mimo-animal-tamano:48px}
+.mimo-carga-animales{display:flex;align-items:center;justify-content:center}
+.mimo-carga-animales .mimo-animal-loading{--mimo-animal-tamano:90px}
+.mimo-carga-mini .mimo-carga-animales .mimo-animal-loading{--mimo-animal-tamano:64px}
+[data-mimo-rotar]>.mimo-animal-loading{animation-name:mimo-animal-fotogramas,mimo-animal-aparecer;animation-duration:var(--mimo-animal-duracion),.18s;animation-timing-function:steps(1,end),ease-out;animation-iteration-count:infinite,1}
+@keyframes mimo-animal-aparecer{from{opacity:.15}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){[data-mimo-rotar]>.mimo-animal-loading{animation:none}}

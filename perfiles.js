@@ -1,10 +1,10 @@
-import { editorMascotaPublica } from './perfiles-v17.js?v=33';
+import { editorMascotaPublica } from './perfiles-v17.js?v=47';
 import { h } from './seguridad.js?v=15';
 import { avatar, COLORES, crearMascota,cargarMascotas,guardarMascotas,obtenerMascotaSeleccionadaId,guardarMascotaSeleccionadaId,nuevoId,fechaLocal,eliminarMascota } from './mascotas.js?v=15';
 import { validarArchivo,guardarArchivoNube as guardarArchivo,leerArchivoNube as leerArchivo,borrarArchivoNube as borrarArchivo } from './multimedia.js?v=15';
-import { retratoPublicoPropio,abrirEncuadrador,portadaMascotaPropia } from './foto-mascota.js?v=34';
+import { retratoPublicoPropio,abrirEncuadrador,portadaMascotaPropia } from './foto-mascota.js?v=47';
 import { cuentaAlmacen } from './almacenamiento.js?v=15';
-import { nombreMascotaLink,panelSocialMascota,contadoresSeguimiento,postGaleria,sincronizarPublicacionAnterior,dejarDeCompartirGaleria } from './mascota-social.js?v=38';
+import { nombreMascotaLink,panelSocialMascota,contadoresSeguimiento,postGaleria,sincronizarPublicacionAnterior,dejarDeCompartirGaleria } from './mascota-social.js?v=47';
 const H = h, boton = (texto,fn,clase='btn') => H('button',{type:'button',class:clase,onclick:async e=>{const b=e.currentTarget;b.disabled=true;try{await fn(e);}catch(error){aviso(error);}finally{b.disabled=false;}}},texto);
 const card = (...hijos) => H('article',{class:'tarjeta'},...hijos);
 const fila = (...hijos) => H('div',{class:'fila'},...hijos);
@@ -54,7 +54,7 @@ const actividadCampos = [C('tipo','Tipo','text',['Paseo','Juego','Entrenamiento'
 const urls = new Set();
 export function limpiarMedios() { for (const url of urls) URL.revokeObjectURL(url); urls.clear(); }
 function medio(id,tipo,principal=false) {
-  const caja=H('div',{class:principal?'mimo-principal':'mimo-medio'},vacio('Cargando archivo…'));
+  const caja=H('div',{class:principal?'mimo-principal':'mimo-medio'},globalThis.MimoAnimales.indicador(vacio('Cargando archivo…')));
   leerArchivo(id).then(blob=>{
     if (!caja.isConnected) return;
     if (!blob) { caja.replaceChildren(vacio('Archivo no disponible')); return; }

@@ -36,7 +36,7 @@
     <div class="mimo-menu-overlay" aria-hidden="true" hidden></div>
     <div class="mimo-top"><div class="mimo-banner">
       <span class="mimo-brand-recorte"><span class="mimo-brand mimo-logo" role="img" aria-label="Mimos"></span></span>
-      <span class="mimo-carrera-publicitaria" aria-hidden="true"><span class="mimo-dog-runner"></span><span class="mimo-dog-runner mimo-dog-runner--dos"></span></span>
+      <span class="mimo-carrera-publicitaria" aria-hidden="true">${globalThis.MimoAnimales.duo()}</span>
       <div class="mimo-publicidad" role="region" aria-label="Publicidades ficticias de demostración">
         <div class="mimo-anuncio mimo-anuncio-uno">
           <span class="mimo-anuncio-logo mimo-logo-construccion"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 16 18 5l13 11M9 14v16h18V14M15 30V20h6v10M24 9V5h5v9"/><path d="m12 13 12 10m0-10L12 23" class="mimo-logo-detalle"/></svg></span>

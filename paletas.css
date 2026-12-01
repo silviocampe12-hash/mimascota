@@ -391,22 +391,17 @@ nav.mimo-nav .mimo-panel .mimo-menu-mascota{background:var(--mimo-menu-fila);col
 .mimo-carga{min-height:65dvh;display:grid;align-content:center;justify-items:center;gap:.8rem;color:var(--mimo-primary)}
 .mimo-carga-escena{position:relative;width:min(290px,80vw);height:100px;border-bottom:2px solid var(--mimo-border);overflow:hidden}
 .mimo-carga-animales{position:absolute;inset:0;animation:mimo-carga-correr 2.4s ease-in-out infinite alternate}
-.mimo-carga-animales .mimo-animal{position:absolute;left:calc(50% - 45px);bottom:.3rem;width:90px;height:72px;opacity:0;animation:mimo-carga-especie 3.6s linear infinite}
-.mimo-carga-animales .mimo-animal-gato{animation-delay:1.2s}
-.mimo-carga-animales .mimo-animal-caballo{animation-delay:2.4s}
 @keyframes mimo-carga-correr{from{transform:translateX(-25%)}to{transform:translateX(25%)}}
-@keyframes mimo-carga-especie{0%{opacity:0;scale:.86}5%,29%{opacity:1;scale:1}34%,100%{opacity:0;scale:.86}}
 @media(prefers-reduced-motion:reduce){
  nav.mimo-nav .mimo-brand{animation:mimo-logo-ciclo 20s steps(1,end) infinite}
  nav.mimo-nav .mimo-carrera-publicitaria{display:none}
  nav.mimo-nav .mimo-anuncio{animation:mimo-anuncio-estatico-v38 40s steps(1,end) infinite;transform:none}
  nav.mimo-nav .mimo-anuncio-dos{animation-delay:20s}
- .mimo-carga-animales,.mimo-carga-animales .mimo-animal,.mimo-animal .mimo-patas-atras,.mimo-animal .mimo-patas-adelante{animation:none}
- .mimo-carga-animales .mimo-animal-perro{opacity:1}
+ .mimo-carga-animales{animation:none}
 }
 @keyframes mimo-anuncio-estatico-v38{0%,26%{opacity:0}27%,49%{opacity:1}50%,100%{opacity:0}}
 
-.mimo-carga-mini{display:block;width:min(240px,100%);height:70px;margin:0 auto .45rem}.mimo-carga-mini .mimo-animal{width:68px;height:52px;left:calc(50% - 34px)}
+.mimo-carga-mini{display:block;width:min(240px,100%);height:70px;margin:0 auto .45rem}
 @media(max-width:340px){nav.mimo-nav .mimo-bottom{gap:0;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.9fr) repeat(3,minmax(0,.666667fr))}nav.mimo-nav .mimo-bottom>a:not(.mimo-urgencias),nav.mimo-nav .mimo-bottom>button{font-size:.56rem;padding-inline:0}nav.mimo-nav .mimo-bottom svg{width:22px;height:22px}}
 
 /* v39: vistas sin títulos generales visibles. Se conservan para lectores de pantalla. */

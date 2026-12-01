@@ -1,7 +1,7 @@
-import {vetRpc,huellaInvitacion,panelAdminVeterinario,panelVeterinario} from './veterinarios.js?v=46';
+import {vetRpc,huellaInvitacion,panelAdminVeterinario,panelVeterinario} from './veterinarios.js?v=47';
 import { sb, resultado, REDIRECT_URL } from './supabase.js?v=11';
 import { h } from './seguridad.js?v=15';
-import {panelGestion,misGrupos,rpcPerfiles} from './perfiles-v17.js?v=17';
+import {panelGestion,misGrupos,rpcPerfiles} from './perfiles-v17.js?v=47';
 const root=document.getElementById('contenido'),aviso=document.getElementById('aviso'),salir=document.getElementById('salir');
 const fragmento=new URLSearchParams(location.hash.slice(1));
 let tokenVet=fragmento.get('veterinario')||'', token=fragmento.get('invitacion')||'', tokenVoluntario=fragmento.get('voluntario')||'', usuario=null, admin=false;
