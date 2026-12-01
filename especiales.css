@@ -13,3 +13,18 @@
 .especial-card>.btn,.especial-card>.chip{justify-self:start;text-decoration:none}
 .dock a[hidden]{display:none}
 .admin-indicador{border:1px solid #dff35b}
+
+/* Etapa 3: fichas institucionales y administración. */
+.especial-pagina .especial-card{background:var(--mimo-surface);color:var(--mimo-text);border-color:var(--mimo-border);padding:clamp(1rem,3vw,1.5rem);gap:1rem}
+.especial-pagina .especial-identidad>div{min-width:0}
+.especial-pagina .especial-avatar{background:var(--mimo-soft);color:var(--mimo-text)}
+.especial-pagina .especial-form label{display:grid;gap:.4rem;min-width:0}
+.especial-pagina :is(.especial-form,.especial-buscar) :is(input:not([type=checkbox]):not([type=radio]),select,textarea){width:100%;min-width:0;min-height:48px;border-radius:.7rem;border:1px solid var(--mimo-control-border,color-mix(in srgb,var(--mimo-text) 50%,var(--mimo-surface)));background:var(--mimo-surface);color:var(--mimo-text);font:inherit;padding:.65rem;box-sizing:border-box}
+.especial-pagina .especial-form textarea{min-height:6rem;resize:vertical}
+.especial-pagina .especial-checks{border-color:var(--mimo-border);min-width:0}
+.especial-pagina .especial-checks label{display:flex;align-items:center;min-height:44px;gap:.6rem}
+.especial-pagina :is(button,a.btn,a.chip){min-height:44px;white-space:normal;overflow-wrap:anywhere}
+.especial-pagina a:is(.btn,.chip){display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.especial-pagina .especial-form>button[type=submit]{width:100%}
+.especial-pagina .suave{color:var(--mimo-muted);opacity:1}
+@media(max-width:560px){.especial-pagina .especial-grid{grid-template-columns:minmax(0,1fr)}.especial-pagina .especial-buscar>*{flex:1 1 100%}}
