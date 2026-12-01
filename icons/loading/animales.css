@@ -1,0 +1,42 @@
+/* Sprites de 12 cuadros de 96x96, optimizados para loaders de Mimos.
+   No altera el perro publicitario ni activa nuevas animaciones por sí solo. */
+.mimo-animal-loading{
+  --mimo-animal-tamano:64px;
+  --mimo-animal-duracion:1.2s;
+  display:inline-block;
+  width:var(--mimo-animal-tamano);
+  height:var(--mimo-animal-tamano);
+  flex:none;
+  background-color:var(--mimo-primary,currentColor);
+  -webkit-mask-image:var(--mimo-animal-sprite);
+  mask-image:var(--mimo-animal-sprite);
+  -webkit-mask-size:1200% 100%;
+  mask-size:1200% 100%;
+  -webkit-mask-position:0 0;
+  mask-position:0 0;
+  -webkit-mask-repeat:no-repeat;
+  mask-repeat:no-repeat;
+  animation:mimo-animal-fotogramas var(--mimo-animal-duracion) steps(1,end) infinite;
+}
+.mimo-animal--gato{--mimo-animal-sprite:url("./gato.svg")}
+.mimo-animal--caballo{--mimo-animal-sprite:url("./caballo.svg")}
+.mimo-animal--vaca{--mimo-animal-sprite:url("./vaca.svg")}
+.mimo-animal--paloma{--mimo-animal-sprite:url("./paloma.svg")}
+.mimo-animal--tortuga{--mimo-animal-sprite:url("./tortuga.svg")}
+@keyframes mimo-animal-fotogramas{
+  0%{-webkit-mask-position:0% 0;mask-position:0% 0}
+  8.3333%{-webkit-mask-position:9.0909% 0;mask-position:9.0909% 0}
+  16.6667%{-webkit-mask-position:18.1818% 0;mask-position:18.1818% 0}
+  25%{-webkit-mask-position:27.2727% 0;mask-position:27.2727% 0}
+  33.3333%{-webkit-mask-position:36.3636% 0;mask-position:36.3636% 0}
+  41.6667%{-webkit-mask-position:45.4545% 0;mask-position:45.4545% 0}
+  50%{-webkit-mask-position:54.5455% 0;mask-position:54.5455% 0}
+  58.3333%{-webkit-mask-position:63.6364% 0;mask-position:63.6364% 0}
+  66.6667%{-webkit-mask-position:72.7273% 0;mask-position:72.7273% 0}
+  75%{-webkit-mask-position:81.8182% 0;mask-position:81.8182% 0}
+  83.3333%{-webkit-mask-position:90.9091% 0;mask-position:90.9091% 0}
+  91.6667%,100%{-webkit-mask-position:100% 0;mask-position:100% 0}
+}
+@media(prefers-reduced-motion:reduce){
+  .mimo-animal-loading{animation:none}
+}
