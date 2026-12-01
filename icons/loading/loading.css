@@ -9,7 +9,7 @@ nav.mimo-nav .mimo-carrera-publicitaria {
   flex:0 0 var(--mimo-runner-ancho);width:var(--mimo-runner-ancho);height:52px;
 }
 .mimo-carrera-publicitaria .mimo-animal-loading{--mimo-animal-tamano:52px;--mimo-animal-duracion:1.8s}
-.mimo-carrera-publicitaria .mimo-animal--perro{--mimo-animal-tamano:64px}
+.mimo-carrera-publicitaria :is(.mimo-animal--perro,.mimo-animal--perro-pelota){--mimo-animal-tamano:64px}
 .mimo-carrera-publicitaria .mimo-runner:nth-child(2) .mimo-animal-loading{animation-delay:-.45s}
 /* Reloj compartido: 20 s por anuncio, 40 s por alternancia.
    La izquierda del grupo de perros y la derecha del anuncio mantienen 8 px de separación.

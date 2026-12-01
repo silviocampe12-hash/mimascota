@@ -54,7 +54,7 @@
 /* Los indicadores pequeños conservan su texto de estado. */
 .mimo-indicador-animal{display:inline-flex;width:52px;height:42px;align-items:center;justify-content:center;vertical-align:middle;margin-inline-end:.45rem;--mimo-tamano-indicador:40px}
 .mimo-indicador-animal .mimo-animal-loading{--mimo-animal-tamano:var(--mimo-tamano-indicador)}
-.mimo-indicador-animal .mimo-animal--perro{--mimo-animal-tamano:48px}
+.mimo-indicador-animal :is(.mimo-animal--perro,.mimo-animal--perro-pelota){--mimo-animal-tamano:48px}
 .mimo-carga-animales{display:flex;align-items:center;justify-content:center}
 .mimo-carga-animales .mimo-animal-loading{--mimo-animal-tamano:90px}
 .mimo-carga-mini .mimo-carga-animales .mimo-animal-loading{--mimo-animal-tamano:64px}

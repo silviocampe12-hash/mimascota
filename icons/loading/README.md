@@ -1,12 +1,12 @@
-# Animaciones de Mimos — v47
+# Animaciones de Mimos — v48
 
-Los seis archivos SVG de esta carpeta son los sprites originales de 12 fotogramas: perro, gato, caballo, vaca, paloma y tortuga. El perro tiene celdas de 358 × 230 px (4296 × 230 en total); los otros tienen celdas de 96 × 96 (1152 × 96). No deformar las proporciones.
+El catálogo activo comprende 12 SVG de 12 fotogramas: seis especies originales (perro, gato, caballo, vaca, paloma y tortuga) y seis variantes de acciones. El perro tiene celdas de 358 × 230 px (4296 × 230 en total); los otros tienen celdas de 96 × 96 (1152 × 96). No deformar las proporciones.
 
 ## Funcionamiento
-- `../../animales.js`: catálogo de especies, selección aleatoria y rotación de indicadores. Cada anuncio elige dos especies distintas; no se repite inmediatamente la misma pareja, ni siquiera en orden invertido. Cambia al comienzo del ciclo, fuera de pantalla.
+- `../../animales.js`: catálogo de especies, selección aleatoria y rotación de indicadores. Cada anuncio elige dos especies distintas y una variante aleatoria de cada una; no se repite inmediatamente la misma pareja de especies, ni siquiera en orden invertido. Hay 60 combinaciones de sprites sin distinguir el orden. Cambia al comienzo del ciclo, fuera de pantalla.
 - `animales.css`: máscaras SVG, proporciones, tamaños y fotogramas; usa `--mimo-primary` para el color de la paleta activa.
 - `loading.css`: sincronización de publicidad, animales y barrido del logo. Conserva 20 s de ciclo, 4,1 s de recorrido y 1,8 s por 12 fotogramas (6,7 FPS).
-- Cada indicador empieza con una especie aleatoria; si la espera continúa, cambia a otra tras aproximadamente 2,4 s. No se alarga la carga real. Al salir de la pantalla, deja de rotar.
+- Cada indicador empieza con una de las 12 animaciones aleatorias; si la espera continúa, cambia a otra especie tras aproximadamente 2,4 s, con posibilidad de utilizar cualquiera de sus variantes. No se alarga la carga real. Al salir de la pantalla, deja de rotar.
 - Con movimiento reducido, la carga muestra una silueta aleatoria estática y el banner oculta los animales, igual que antes.
 
 ## Incorporar otro animal
@@ -45,4 +45,4 @@ Para usar una variante donde corresponda, agregá ambas clases:
       role="img" aria-label="Gato jugando con un ovillo"></span>
 ```
 
-Las otras clases son `mimo-animal--perro-pelota`, `mimo-animal--vaca-pasto`, `mimo-animal--caballo-alzado`, `mimo-animal--tortuga-caparazon` y `mimo-animal--paloma-picoteando`. No cambian la selección aleatoria ni reemplazan el catálogo actual de `animales.js`; podrán activarse cuando se defina la rotación de variantes.
+Las otras clases son `mimo-animal--perro-pelota`, `mimo-animal--vaca-pasto`, `mimo-animal--caballo-alzado`, `mimo-animal--tortuga-caparazon` y `mimo-animal--paloma-picoteando`. Las seis variantes ya participan en la selección aleatoria del banner y las cargas, junto a los seis sprites originales. Los identificadores CSS usan guiones; los nombres de archivos de variantes usan guiones bajos. Para sumar una variante, usá el patrón especie-accion en el catálogo y especie_accion.svg para el archivo.

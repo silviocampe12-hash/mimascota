@@ -1,16 +1,18 @@
 // Un solo catálogo para la publicidad y todos los indicadores de carga de Mimos.
 (() => {
   'use strict';
-  const especies=Object.freeze(['perro','gato','caballo','vaca','paloma','tortuga']);
+  const especies=Object.freeze(['perro','gato','caballo','vaca','paloma','tortuga','perro-pelota','gato-ovillo','caballo-alzado','vaca-pasto','paloma-picoteando','tortuga-caparazon']);
+  // Cada variante conserva la especie de su sprite original.
+  const especie=tipo=>tipo?.split('-')[0];
   const intervalo=2400;
   const reducir=matchMedia('(prefers-reduced-motion: reduce)');
   const elegir=(lista)=>lista[Math.floor(Math.random()*lista.length)];
-  const otro=(anterior)=>elegir(especies.filter(e=>e!==anterior));
+  const otro=(anterior)=>elegir(especies.filter(e=>especie(e)!==especie(anterior)));
   let ultimaPareja=null,ultimaCarga=null;
   function pareja(){
-    const posibles=especies.flatMap(a=>especies.filter(b=>a!==b).map(b=>[a,b]));
-    const p=elegir(posibles.filter(([a,b])=>!ultimaPareja||!ultimaPareja.includes(a)||!ultimaPareja.includes(b)));
-    ultimaPareja=p;return p;
+    const posibles=especies.flatMap(a=>especies.filter(b=>especie(a)!==especie(b)).map(b=>[a,b]));
+    const p=elegir(posibles.filter(([a,b])=>!ultimaPareja||!ultimaPareja.includes(especie(a))||!ultimaPareja.includes(especie(b))));
+    ultimaPareja=p.map(especie);return p;
   }
   function primero(){ultimaCarga=otro(ultimaCarga);return ultimaCarga;}
   function animal(tipo){if(!especies.includes(tipo))throw Error('Animal desconocido');return '<span class="mimo-animal-loading mimo-animal--'+tipo+'" aria-hidden="true"></span>';}
@@ -59,7 +61,7 @@
   observer.observe(document.body,{childList:true,subtree:true,characterData:true});
   revisarArbol(document.body);
   setInterval(rotar,200);
-  // Preparar los seis archivos locales antes de que entre la publicidad.
-  for(const tipo of especies){const img=new Image();img.src='./icons/loading/'+tipo+'.svg';}
+  // Preparar los doce archivos locales antes de que entre la publicidad.
+  for(const tipo of especies){const img=new Image();img.src='./icons/loading/'+tipo.replaceAll('-','_')+'.svg';}
   globalThis.MimoAnimales=Object.freeze({especies,animal,duo,carga,indicador});
 })();
