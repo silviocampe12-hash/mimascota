@@ -4,7 +4,7 @@ import { avatar, COLORES, crearMascota,cargarMascotas,guardarMascotas,obtenerMas
 import { validarArchivo,guardarArchivoNube as guardarArchivo,leerArchivoNube as leerArchivo,borrarArchivoNube as borrarArchivo } from './multimedia.js?v=15';
 import { retratoPublicoPropio,abrirEncuadrador,portadaMascotaPropia } from './foto-mascota.js?v=47';
 import { cuentaAlmacen } from './almacenamiento.js?v=15';
-import { nombreMascotaLink,panelSocialMascota,contadoresSeguimiento,postGaleria,sincronizarPublicacionAnterior,dejarDeCompartirGaleria } from './mascota-social.js?v=52';
+import { nombreMascotaLink,panelSocialMascota,contadoresSeguimiento,postGaleria,sincronizarPublicacionAnterior,dejarDeCompartirGaleria } from './mascota-social.js?v=53';
 const H = h, boton = (texto,fn,clase='btn') => H('button',{type:'button',class:clase,onclick:async e=>{const b=e.currentTarget;b.disabled=true;try{await fn(e);}catch(error){aviso(error);}finally{b.disabled=false;}}},texto);
 const card = (...hijos) => H('article',{class:'tarjeta'},...hijos);
 const fila = (...hijos) => H('div',{class:'fila'},...hijos);

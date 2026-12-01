@@ -2,7 +2,7 @@ import {h} from './seguridad.js?v=15';
 import {sb,resultado,REDIRECT_URL} from './supabase.js?v=11';
 import {PAISES} from './ubicacion.js?v=32';
 import {descargarFicha} from './veterinarios-pdf.js?v=46';
-import {panelTurnos} from './turnos.js?v=47';
+import {panelTurnos} from './turnos.js?v=53';
 export const vetRpc=(accion,datos={})=>resultado(sb.rpc('mimo_vet_v1',{accion,datos}));
 export const guardRpc=(accion,datos={})=>resultado(sb.rpc('mimo_vet_guardias_v1',{accion,datos}));
 export const huellaInvitacion=async token=>{

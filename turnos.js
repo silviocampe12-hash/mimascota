@@ -145,23 +145,32 @@ export function misTurnosVista(){
 export function iniciarAvisosTurnos(){
  const box=h('aside',{class:'turnos-aviso-global',hidden:true,'aria-live':'polite','aria-label':'Notificaciones de turnos'});
  document.body.append(box);
- let revision=0, ocupado=false;
+ let revision=0,ocupado=false,visible=null,ocultarTimer=null,cuenta=null;
+ const vistos=new Set();
+ function ocultar(){clearTimeout(ocultarTimer);ocultarTimer=null;visible=null;box.hidden=true;box.replaceChildren();}
+ async function aceptar(a,clave,g){
+  if(g!==revision||visible!==clave)return;
+  vistos.add(clave);ocultar();
+  try{await extra('leer_aviso',{id:a.id,clase:a.clase});}catch(e){console.warn('No se pudo marcar el aviso como leído',e.message);}
+ }
  async function actualizar(){
-  if(ocupado||document.hidden||!sb)return;ocupado=true;const g=revision;
+  if(ocupado||document.hidden||!sb||visible)return;ocupado=true;const g=revision;
   try{
    const s=await resultado(sb.auth.getSession());if(g!==revision)return;
-   if(!s?.session){box.hidden=true;box.replaceChildren();return;}
+   const id=s?.session?.user?.id;if(!id){ocultar();return;}if(cuenta!==id){vistos.clear();cuenta=id;}
    const ns=await extra('avisos');if(g!==revision)return;
-   const a=ns.find(n=>!n.leido_en);if(!a){box.hidden=true;box.replaceChildren();return;}
-   const msg=h('p',{role:'status',class:'turnos-nota'});
-   box.replaceChildren(h('strong',{},alertaTexto(a)),h('p',{},a.mascota+' · '+a.servicio+' · '+cuando(a.inicio)),fila(h('a',{href:'./#turnos',class:'turnos-boton'},'Mis turnos'),btn('Marcar leído',ejecutar(null,msg,async()=>{await extra('leer_aviso',{id:a.id,clase:a.clase});box.hidden=true;await actualizar();}))),msg);box.hidden=false;
-  }catch(e){if(g===revision){box.hidden=true;box.replaceChildren();}}finally{ocupado=false;}
+   const claveDe=a=>String(a.id)+':'+a.clase;
+   const a=ns.find(n=>!n.leido_en&&!vistos.has(claveDe(n)));if(!a)return;
+   const clave=claveDe(a);visible=clave;
+   box.replaceChildren(h('strong',{},alertaTexto(a)),h('p',{},a.mascota+' · '+a.servicio+' · '+cuando(a.inicio)),fila(h('a',{href:'./#turnos',class:'turnos-boton',onclick:()=>{aceptar(a,clave,g);}},'Mis turnos'),btn('Aceptar',()=>aceptar(a,clave,g))));box.hidden=false;
+   ocultarTimer=setTimeout(()=>aceptar(a,clave,g),6000);
+  }catch(e){if(g===revision)ocultar();}finally{ocupado=false;}
  }
  if(!sb)return;
- sb.auth.onAuthStateChange((event)=>{revision++;box.hidden=true;box.replaceChildren();if(event!=='SIGNED_OUT')setTimeout(actualizar,0);});
+ sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||session?.user?.id!==cuenta){revision++;ocultar();vistos.clear();cuenta=session?.user?.id||null;}if(event!=='SIGNED_OUT')setTimeout(actualizar,0);});
  const timer=setInterval(actualizar,30000);
  window.addEventListener('mimo-turnos-cambio',actualizar);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)actualizar();});
- window.addEventListener('pagehide',()=>{clearInterval(timer);});
+ window.addEventListener('pagehide',()=>{clearInterval(timer);clearTimeout(ocultarTimer);});
  actualizar();
 }
