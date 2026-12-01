@@ -1,9 +1,9 @@
-import {directorioVeterinario,tarjetaVeterinariaPublica} from './veterinarios.js?v=45';
+import {directorioVeterinario,tarjetaVeterinariaPublica} from './veterinarios.js?v=46';
 // Directorios especiales: fichas de terceros; la gestión de responsables se realiza en Perfiles institucionales.
 import { h } from './seguridad.js?v=15';
 import { nuevoId } from './mascotas.js?v=15';
 import { PAISES, ubicacionPublica } from './ubicacion.js?v=9';
-import { esAdmin, verificar } from './sesion.js?v=45';
+import { esAdmin, verificar } from './sesion.js?v=46';
 import { sb, resultado } from './supabase.js?v=11';
 import {detallesPublicos,panelGestion} from './perfiles-v17.js?v=33';
 import {panelTurnos} from './turnos.js?v=44';

@@ -1,19 +1,19 @@
-import {directorioVeterinario} from './veterinarios.js?v=45';
+import {directorioVeterinario} from './veterinarios.js?v=46';
 import {aparienciaVista,configuracionVista} from './apariencia.js?v=38';
 // Mimo · router, estado y vistas
 import { h, limpiar, numero, leer, guardar } from './seguridad.js?v=15'
 import { VETS, PRODUCTOS } from './datos.js'
 import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=38'
-import { crearVistaGuardias } from './guardias.js?v=45'
+import { crearVistaGuardias } from './guardias.js?v=46'
 import { crearAyuda } from './ayuda.js?v=33'
 import { crearBiblioteca } from './biblioteca.js?v=15'
-import { crearComunidad } from './comunidad.js?v=45'
+import { crearComunidad } from './comunidad.js?v=46'
 
 import { centroCiudad } from './ubicacion.js?v=32'
 import { crearPersona, mascotasReales, perfilVisible } from './usuario.js?v=24'
-import { accesoRuta, crearAdmin } from './admin.js?v=45'
-import { esAdmin, verificar, salir } from './sesion.js?v=45'
-import { crearEspeciales } from './perfiles-especiales.js?v=45'
+import { accesoRuta, crearAdmin } from './admin.js?v=46'
+import { esAdmin, verificar, salir } from './sesion.js?v=46'
+import { crearEspeciales } from './perfiles-especiales.js?v=46'
 
 import { misTurnosVista } from './turnos.js?v=44'
 

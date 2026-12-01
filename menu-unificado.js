@@ -35,7 +35,7 @@
   nav.innerHTML = `
     <div class="mimo-menu-overlay" aria-hidden="true" hidden></div>
     <div class="mimo-top"><div class="mimo-banner">
-      <span class="mimo-brand-recorte"><span class="mimo-brand mimo-wordmark" aria-label="mimos">mim<span class="mimo-wordmark-o">o<span class="mimo-wordmark-paw" aria-hidden="true"><i></i><i></i><i></i></span></span>s</span></span>
+      <span class="mimo-brand-recorte"><span class="mimo-brand mimo-logo" role="img" aria-label="Mimos"></span></span>
       <span class="mimo-carrera-publicitaria" aria-hidden="true"><span class="mimo-dog-runner"></span><span class="mimo-dog-runner mimo-dog-runner--dos"></span></span>
       <div class="mimo-publicidad" role="region" aria-label="Publicidades ficticias de demostración">
         <div class="mimo-anuncio mimo-anuncio-uno">

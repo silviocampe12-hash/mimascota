@@ -27,11 +27,16 @@ function lineas(ctx,value,max){
 }
 export async function crearFichaPDF(d){
  const p=d.profesional||{},personal=d.personal||{},pages=[];let canvas,ctx,y;
+ // La misma imagen del banner, teñida mediante su canal alfa para conservar el isologo.
+ const estilos=getComputedStyle(document.documentElement),fondoLogo=estilos.getPropertyValue('--mimo-primary').trim()||'#a94b26',colorLogo=estilos.getPropertyValue('--mimo-on-primary').trim()||'#fff8ed';
+ const logo=new Image();logo.src=new URL('./img/logo.png',import.meta.url).href;await logo.decode();
+ const sello=document.createElement('canvas');sello.width=logo.naturalWidth;sello.height=logo.naturalHeight;const tinta=sello.getContext('2d');tinta.drawImage(logo,0,0);tinta.globalCompositeOperation='source-in';tinta.fillStyle=colorLogo;tinta.fillRect(0,0,sello.width,sello.height);
  const fecha=new Date().toLocaleDateString('es-AR'),estado=d.estado==='aprobado'&&d.verificado_en?'Matrícula comprobada administrativamente · '+new Date(d.verificado_en).toLocaleDateString('es-AR'):'Matrícula declarada · Estado: '+(d.estado||'borrador');
  function pagina(){
   canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;ctx=canvas.getContext('2d');
-  ctx.fillStyle='#fffaf3';ctx.fillRect(0,0,W,H);ctx.fillStyle='#a94b26';ctx.fillRect(0,0,W,215);
-  ctx.fillStyle='#fff8ed';ctx.font='bold 82px Georgia,serif';ctx.fillText('mimös',90,125);
+  ctx.fillStyle='#fffaf3';ctx.fillRect(0,0,W,H);ctx.fillStyle=fondoLogo;ctx.fillRect(0,0,W,215);
+  ctx.drawImage(sello,90,125-240*sello.height/sello.width,240,240*sello.height/sello.width);
+  ctx.fillStyle=colorLogo;
   ctx.font='26px system-ui,sans-serif';ctx.fillText('FICHA PROFESIONAL VETERINARIA',93,175);
   ctx.fillStyle='#ffffff';ctx.fillRect(70,260,1100,1320);ctx.strokeStyle='#e2cfc0';ctx.lineWidth=3;ctx.strokeRect(70,260,1100,1320);
   ctx.fillStyle='#54382c';ctx.font='24px system-ui,sans-serif';ctx.fillText('Generada: '+fecha,90,1640);ctx.fillText('Ficha informativa de Mimos. No acredita habilitación profesional.',90,1680);

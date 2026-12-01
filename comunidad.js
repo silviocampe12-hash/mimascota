@@ -1,4 +1,4 @@
-import { esAdmin } from './sesion.js?v=45';
+import { esAdmin } from './sesion.js?v=46';
 import { datosMascotaPublica,rpcPerfiles } from './perfiles-v17.js?v=33';
 import {audienciaPredeterminada} from './audiencia-publicaciones.js?v=29';
 import { almacen,cuentaAlmacen } from './almacenamiento.js?v=15';
@@ -9,7 +9,7 @@ import { h } from './seguridad.js?v=15';
 import { POSTS } from './datos.js';
 import { avatar, huella, nuevoId } from './mascotas.js?v=15';
 import { perfilVisible } from './usuario.js?v=24';
-import { preferenciasComunidad } from './preferencias-comunidad.js?v=39';
+import { preferenciasComunidad } from './preferencias-comunidad.js?v=46';
 import { validarArchivo, guardarArchivo, leerArchivo, borrarArchivo } from './multimedia.js?v=15';
 const KEY='mimo_comunidad_v1';
 const tiposFeed=['Todos','Publicaciones','Fotos','Reels'];
@@ -213,7 +213,7 @@ export function crearComunidad(render){
   function nuevaPublicacion(){editId=null;compositorAbierto=false;}
   function vista(){
     try{estado=cargarComunidad();fallo='';}catch(e){fallo=e.message;}
-    if(fallo)return card(h('h1',{class:'social-mimos-titulo mimo-wordmark','aria-label':'mimos'},'mim',h('span',{class:'mimo-wordmark-o'},'o',h('span',{class:'mimo-wordmark-paw','aria-hidden':'true'},h('i',{}),h('i',{}),h('i',{}))),'s'),nota('No se pudieron leer tus datos: '+fallo));
+    if(fallo)return card(h('h1',{class:'social-mimos-titulo','aria-label':'Mimos'},h('span',{class:'mimo-logo',role:'img','aria-label':'Mimos'})),nota('No se pudieron leer tus datos: '+fallo));
     fotosPublicas.clear();
     const ctx=fuentes();
 
