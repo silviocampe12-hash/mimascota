@@ -24,6 +24,15 @@
 .mimo-animal--vaca{--mimo-animal-sprite:url("./vaca.svg");--mimo-animal-duracion:1.2s}
 .mimo-animal--paloma{--mimo-animal-sprite:url("./paloma.svg");--mimo-animal-duracion:1.32s}
 .mimo-animal--tortuga{--mimo-animal-sprite:url("./tortuga.svg");--mimo-animal-duracion:1.68s}
+
+/* Variantes con interacciones: archivos independientes, sin reemplazar los sprites originales. */
+.mimo-animal--perro-pelota{--mimo-animal-sprite:url("./perro_pelota.svg");--mimo-animal-proporcion:358/230;--mimo-animal-duracion:2.16s}
+.mimo-animal--gato-ovillo{--mimo-animal-sprite:url("./gato_ovillo.svg");--mimo-animal-duracion:2.04s}
+.mimo-animal--vaca-pasto{--mimo-animal-sprite:url("./vaca_pasto.svg");--mimo-animal-duracion:2.16s}
+.mimo-animal--caballo-alzado{--mimo-animal-sprite:url("./caballo_alzado.svg");--mimo-animal-duracion:1.92s}
+.mimo-animal--tortuga-caparazon{--mimo-animal-sprite:url("./tortuga_caparazon.svg");--mimo-animal-duracion:2.4s}
+.mimo-animal--paloma-picoteando{--mimo-animal-sprite:url("./paloma_picoteando.svg");--mimo-animal-duracion:2.16s}
+
 @keyframes mimo-animal-fotogramas{
   0%{-webkit-mask-position:0% 0;mask-position:0% 0}
   8.3333%{-webkit-mask-position:9.0909% 0;mask-position:9.0909% 0}
