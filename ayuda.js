@@ -106,7 +106,7 @@ export function crearAyuda(render) {
     function modo(m,rellenar){
       etapaManual.hidden=!!m;etapaManual.querySelector('select').disabled=!!m;
       etapaPerfil.hidden=!m;etapaPerfil.querySelector('input').disabled=!m;
-      if(rellenar){const v=m?valoresMascota(m):{};for(const n of ['nombre','especie','raza','pelo','color','sexo','tamano'])f.elements[n].value=v[n]||'';f.elements.etapa.value='';f.elements.edadPerfil.value=v.etapa||'';f.elements.detalle.value='';f.elements.foto.value='';}
+      if(rellenar){const v=m?valoresMascota(m):{};for(const n of ['nombre','especie','raza','pelo','color','sexo','tamano'])f.elements[n].value=v[n]||'';f.elements.etapa.value='';f.elements.edadPerfil.value=v.etapa||'';}
     }
     selector.addEventListener('change',()=>modo(mascotas.find(m=>m.id===selector.value),true));
     modo(mascotas.find(m=>m.id===selector.value),false);
