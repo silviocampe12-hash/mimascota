@@ -2,7 +2,7 @@ import {h} from './seguridad.js?v=15';
 import {sb,resultado,REDIRECT_URL} from './supabase.js?v=11';
 import {PAISES} from './ubicacion.js?v=32';
 import {descargarFicha} from './veterinarios-pdf.js?v=46';
-import {panelTurnos} from './turnos.js?v=47';
+import {panelTurnos} from './turnos.js?v=44';
 export const vetRpc=(accion,datos={})=>resultado(sb.rpc('mimo_vet_v1',{accion,datos}));
 export const guardRpc=(accion,datos={})=>resultado(sb.rpc('mimo_vet_guardias_v1',{accion,datos}));
 export const huellaInvitacion=async token=>{
@@ -82,7 +82,7 @@ export function panelVeterinario(inicial){
  editando=inicial.estado==='borrador'&&!inicial.profesional?.nombre;show();return root;
 }
 export function panelAdminVeterinario(){
- const root=h('section',{class:'vet-pila'},globalThis.MimoAnimales.indicador(nota('Consultando altas veterinarias…'))),msg=estado();
+ const root=h('section',{class:'vet-pila'},nota('Consultando altas veterinarias…')),msg=estado();
  async function cargar(){
   try{const d=await vetRpc('admin');const correo=h('input',{type:'email',required:true,maxlength:254,autocomplete:'off',placeholder:'correo@ejemplo.com'});const link=h('div',{});
    const invitar=h('form',{class:'vet-form',onsubmit:async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;try{

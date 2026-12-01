@@ -1,2 +1,2 @@
-import { iniciarAvisosTurnos } from './turnos.js?v=47';
+import { iniciarAvisosTurnos } from './turnos.js?v=44';
 iniciarAvisosTurnos();

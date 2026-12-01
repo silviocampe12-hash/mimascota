@@ -173,7 +173,7 @@ const btn=(t,fn,props={})=>h('button',{type:'button',class:'mascota-social-boton
 const fecha=x=>{const d=new Date(x);return Number.isFinite(+d)?d.toLocaleString('es-AR',{dateStyle:'medium',timeStyle:'short'}):'';};
 function mediaNode(m,{mini=false,video=false}={}){
  const esVideo=String(m.tipo||'').startsWith('video/');
- const box=h('div',{class:'mascota-media'+(mini?' mascota-media-mini':'')+(esVideo?' mascota-media-video':'')},esVideo?nota('Video'):globalThis.MimoAnimales.indicador(nota('Cargando foto…')));
+ const box=h('div',{class:'mascota-media'+(mini?' mascota-media-mini':'')+(esVideo?' mascota-media-video':'')},nota(esVideo?'Video':'Cargando foto…'));
  let iniciado=false;
  async function cargar(){
   if(iniciado)return;iniciado=true;
@@ -217,13 +217,13 @@ function publicacion(p,propia,propietario,m){
 }
 // Las tres pestañas y sus contadores se derivan exclusivamente del mismo listado de Comunidad.
 export function panelSocialMascota(m,{propietario,propia=false,pestana='Fotos',navegacion=true}={}){
- const root=h('section',{class:'mascota-social-panel'}),nav=h('div',{class:'mascota-social-tabs',role:'group','aria-label':'Pestañas sociales'}),contenido=h('div',{class:'mascota-social-contenido'},globalThis.MimoAnimales.indicador(nota('Cargando publicaciones…')));
+ const root=h('section',{class:'mascota-social-panel'}),nav=h('div',{class:'mascota-social-tabs',role:'group','aria-label':'Pestañas sociales'}),contenido=h('div',{class:'mascota-social-contenido'},nota('Cargando publicaciones…'));
  let actual=pestana,posts=[],cargado=false,error='',pendientes=0,peticion=0,ocupado=false;
  function pintar(){
   const {estados,fotos,reels}=separarPublicaciones(posts);
   for(const item of [...fotos,...reels])item.etiqueta=etiqueta(item.post,propia);
   nav.replaceChildren(...[[fotos.length,'Fotos'],[reels.length,'Reels'],[estados.length,'Publicaciones']].map(([n,t])=>h('button',{type:'button',class:'mascota-social-boton','aria-pressed':String(actual===t),onclick:()=>{actual=t;pintar();}},h('strong',{},cargado?String(n):'—'),h('span',{},t))));
-  const estado=error?nota('No se completó la recuperación automática: '+error):!cargado?globalThis.MimoAnimales.indicador(nota('Consultando publicaciones…')):pendientes?nota('Hay contenido anterior pendiente de recuperar desde el dispositivo original.'):null;
+  const estado=error?nota('No se completó la recuperación automática: '+error):!cargado?nota('Consultando publicaciones…'):pendientes?nota('Hay contenido anterior pendiente de recuperar desde el dispositivo original.'):null;
   const body=actual==='Fotos'?grilla(fotos):actual==='Reels'?grilla(reels,true):estados.length?h('div',{class:'mascota-posts'},...estados.map(p=>publicacion(p,propia,propietario,m))):nota('Todavía no hay estados escritos.');
   contenido.replaceChildren(...[estado,propia?h('a',{class:'mascota-social-boton mascota-social-primario',href:'#publicar/nueva'},'＋ Crear publicación'):null,cargado?body:null].filter(x=>x!=null));
  }

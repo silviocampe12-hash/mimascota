@@ -1,15 +1,15 @@
-import { esAdmin } from './sesion.js?v=47';
-import { datosMascotaPublica,rpcPerfiles } from './perfiles-v17.js?v=47';
+import { esAdmin } from './sesion.js?v=46';
+import { datosMascotaPublica,rpcPerfiles } from './perfiles-v17.js?v=33';
 import {audienciaPredeterminada} from './audiencia-publicaciones.js?v=29';
 import { almacen,cuentaAlmacen } from './almacenamiento.js?v=15';
 import { obtenerMascotaSeleccionadaId } from './mascotas.js?v=15';
-import { nombreMascotaLink,fuentePublicaciones,subirMediaPublicacion,leerMediaPublicacion,guardarPublicacionNube,borrarPublicacionNube,moderarPublicacion,esVideoPublicacion } from './mascota-social.js?v=47';
+import { nombreMascotaLink,fuentePublicaciones,subirMediaPublicacion,leerMediaPublicacion,guardarPublicacionNube,borrarPublicacionNube,moderarPublicacion,esVideoPublicacion } from './mascota-social.js?v=38';
 // Comunidad y perfiles consumen la misma fuente de publicaciones; las interacciones conservan su almacenamiento local.
 import { h } from './seguridad.js?v=15';
 import { POSTS } from './datos.js';
 import { avatar, huella, nuevoId } from './mascotas.js?v=15';
 import { perfilVisible } from './usuario.js?v=24';
-import { preferenciasComunidad } from './preferencias-comunidad.js?v=47';
+import { preferenciasComunidad } from './preferencias-comunidad.js?v=46';
 import { validarArchivo, guardarArchivo, leerArchivo, borrarArchivo } from './multimedia.js?v=15';
 const KEY='mimo_comunidad_v1';
 const tiposFeed=['Todos','Publicaciones','Fotos','Reels'];
@@ -110,7 +110,7 @@ export function crearComunidad(render){
   let actualizarLocal=()=>render();
   const toggle=(k,id)=>intentar(()=>{const actual=cargarComunidad()[k];cambiar(k,actual.includes(id)?actual.filter(x=>x!==id):[...actual,id]);actualizarLocal();});
   function medio(m,reel){
-    const box=h('div',{class:reel?'social-reel':'social-media'},globalThis.MimoAnimales.indicador(nota('Cargando archivo…')));
+    const box=h('div',{class:reel?'social-reel':'social-media'},nota('Cargando archivo…'));
     leerMediaPublicacion(m).then(blob=>{if(!box.isConnected)return;if(!blob){box.replaceChildren(nota('Archivo no disponible'));return;}const u=URL.createObjectURL(blob);urls.add(u);const el=m.tipo.startsWith('video/')?h('video',{src:u,controls:true,playsinline:true,preload:'metadata',loop:reel}):h('img',{src:u,alt:'Imagen de la publicación',loading:'lazy'});el.addEventListener('error',()=>box.replaceChildren(nota('No se pudo reproducir este archivo.')));box.replaceChildren(el);}).catch(()=>{if(box.isConnected)box.replaceChildren(nota('Archivo no disponible'));});return box;
   }
   const fotosPublicas=new Map();
@@ -217,7 +217,7 @@ export function crearComunidad(render){
     fotosPublicas.clear();
     const ctx=fuentes();
 
-    const area=h('div',{class:'social-feed'},globalThis.MimoAnimales.indicador(nota('Consultando publicaciones…')));
+    const area=h('div',{class:'social-feed'},nota('Consultando publicaciones…'));
     const fondo=h('img',{class:'social-fondo',alt:'','aria-hidden':'true'}),fondoKey='mimo_comunidad_fondo_v1';
     function aplicarFondo(){let v='';try{v=almacen.getItem(fondoKey)||'';}catch{}if(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v)){fondo.src=v;fondo.hidden=false;}else{fondo.hidden=true;fondo.removeAttribute('src');}}
     aplicarFondo();
