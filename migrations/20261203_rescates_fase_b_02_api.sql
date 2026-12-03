@@ -149,7 +149,8 @@ begin
      'estado',x.estado,'cierre_tipo',x.cierre_tipo,'creado_en',x.creado_en,
      'publicado_en',x.publicado_en,'cerrado_en',x.cerrado_en,
      'apodo',x.apodo_contacto,'es_autor',x.creador_id=u,
-     'puede_editar',(x.creador_id=u or ad or (co.usuario_id=u and 'editar'=any(co.alcances))),
+     'puede_editar',(x.creador_id=u or ad or coalesce((co.usuario_id=u and 'editar'=any(co.alcances)),false)),
+     'puede_novedades',(x.creador_id=u or ad or coalesce((co.usuario_id=u and 'novedades'=any(co.alcances)),false)),
      'puede_cerrar',(x.creador_id=u or ad or (co.usuario_id=u and 'cerrar'=any(co.alcances))),
      'sigo',exists(select 1 from mimo_rescates_privado.seguidores g where g.caso_id=cid and g.usuario_id=u)
    ) from mimo_rescates_privado.casos x where x.id=cid);
@@ -477,7 +478,8 @@ begin
  end if;
  if accion='listar_fotos' then
    return coalesce((select jsonb_agg(to_jsonb(t)) from (
-     select m.id,m.caso_id,m.avistamiento_id,m.ruta,m.estado,m.creado_en
+     select m.id,m.caso_id,m.avistamiento_id,m.ruta,m.estado,m.creado_en,m.autor_id,
+       m.autoriza_publicacion, m.saneada_en is not null as saneada
      from mimo_rescates_privado.medios m
      where m.caso_id=cid and (
         (m.estado='publico' and c.visible and c.publicado_en is not null)
