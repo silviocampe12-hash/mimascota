@@ -62,8 +62,19 @@ Deno.serve(async(req)=>{
        const pixels=new Uint8Array(12*12*4);
        for(let i=0;i<pixels.length;i+=4){pixels[i]=180;pixels[i+1]=98;pixels[i+2]=40;pixels[i+3]=255;}
        const raw=new Uint8Array(jpeg.encode({data:pixels,width:12,height:12},74).data);
-       const output=sanear(raw);
-       return respuesta({saneador:'operativo',entrada:raw.length,salida:output.length,formato:'image/jpeg'});
+       // Inserta un segmento APP1 Exif válido en un JPEG real generado por el encoder.
+       // El saneado debe retirarlo al regenerar la imagen desde píxeles.
+       const app1=new Uint8Array([0xff,0xe1,0x00,0x10,0x45,0x78,0x69,0x66,
+        0x00,0x00,0,0,0,0,0,0,0,0]);
+       const conExif=new Uint8Array(raw.length+app1.length);
+       conExif.set(raw.subarray(0,2),0);
+       conExif.set(app1,2);
+       conExif.set(raw.subarray(2),2+app1.length);
+       const output=sanear(conExif);
+       const salidaTexto=new TextDecoder('latin1').decode(output);
+       if(salidaTexto.includes('Exif'))throw Error('La información Exif no se eliminó.');
+       return respuesta({saneador:'operativo',entrada:conExif.length,salida:output.length,
+        exif_eliminado:true,formato:'image/jpeg'});
      }catch(error){
        return respuesta({error:'Autoprueba JPEG: '+error.message},422);
      }
