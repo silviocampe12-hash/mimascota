@@ -1,7 +1,7 @@
 // Registro inicial guiado: usa el modelo, el almacenamiento privado y el perfil existentes.
 // Lola y las ilustraciones definitivas son espacios semánticos/CSS, sin imágenes descargadas.
 import {h} from './seguridad.js?v=15';
-import {fechaLocal} from './mascotas.js?v=15';
+import {fechaLocal,huella} from './mascotas.js?v=54';
 
 export const ESPECIES_MIMOS=[
   'Perro','Gato','Tortuga','Serpiente','Tarántula','Conejo','Ave','Pez',
@@ -97,7 +97,7 @@ export function crearRegistroMascota({guardar,cancelar,abrirPerfil}){
   pantalla=destino==='variedad'&&!necesitaVariedad()?'acta':destino;
   pintar();
   raiz.querySelector('h1, h2, input:not([hidden]), button')?.focus({preventScroll:true});
-  raiz.scrollIntoView?.({block:'start',behavior:'instant'});
+  raiz.scrollIntoView?.({block:'start',behavior:'auto'});
  }
  function siguiente(){
   try{
@@ -261,7 +261,7 @@ export function crearRegistroMascota({guardar,cancelar,abrirPerfil}){
         h('div',{class:'registro-acta-resumen'},
           h('h2',{},d.nombre),
           h('dl',{},filas.map(([name,value])=>h('div',{class:'registro-acta-dato'},h('dt',{},name),h('dd',{},String(value))))))),
-      h('footer',{class:'registro-acta-pie'},h('span',{class:'registro-huella','aria-hidden':'true'},'● ● ● ●','\n','●'),
+      h('footer',{class:'registro-acta-pie'},h('span',{class:'registro-huella','aria-hidden':'true'},huella('perro')),
         h('span',{},'Con mucho cariño, MIMOS'))),
     h('div',{class:'registro-editar-acta'},h('h2',{},'¿Querés corregir algo?'),
       btn('Nombre, especie o foto',()=>moverse('inicio',true),'registro-link'),
@@ -282,9 +282,8 @@ export function crearRegistroMascota({guardar,cancelar,abrirPerfil}){
     limpiarFoto();
     pantalla='exito';
     error='';
-    pintar();
-  }catch(e){error=e.message||'No pudimos guardar la mascota. Revisá tu conexión e intentá nuevamente.';pantalla='acta';pintar();}
-  finally{estado.guardando=false;}
+  }catch(e){error=e.message||'No pudimos guardar la mascota. Revisá tu conexión e intentá nuevamente.';pantalla='acta';}
+  finally{estado.guardando=false;pintar();}
  }
  function exito(){
   const m=estado.guardada;
