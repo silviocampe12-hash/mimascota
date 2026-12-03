@@ -100,7 +100,7 @@ export function crearAyuda(render) {
       if(!limpiar(d.especie)||!limpiar(d.zona)||!d.fecha||d.fecha>fechaLocal())throw Error('Completá especie, zona y fecha válida.');
       const x={id:a.id||nuevoId(),tipo:d.tipo,mascotaOrigen:d.mascotaOrigen,nombre:limpiar(d.nombre)||'Sin identificar',especie:limpiar(d.especie),zona:limpiar(d.zona),fecha:d.fecha,detalle:limpiar(d.detalle,1000),contacto:c,social:a.social===true,estado:a.estado||'Abierto'};
       for(const [n] of caracteristicas)x[n]=limpiar(n==='etapa'&&d.mascotaOrigen?d.edadPerfil:d[n]);
-      await guardarConFoto('avisos',x,d.foto,a);editAviso=null;location.hash='perdidos';render();
+      await guardarConFoto('avisos',x,d.foto,a);editAviso=null;location.hash='perdidos-local';render();
     },'Guardar aviso');
     f.classList.add('mimo-form-vertical');
     function modo(m,rellenar){
@@ -110,7 +110,7 @@ export function crearAyuda(render) {
     }
     selector.addEventListener('change',()=>modo(mascotas.find(m=>m.id===selector.value),true));
     modo(mascotas.find(m=>m.id===selector.value),false);
-    return card(h('h2',{},editAviso?'Editar aviso':'Crear aviso'),f,h('a',{class:'chip',href:'#perdidos',onclick:()=>{editAviso=null;}},'Cancelar'));
+    return card(h('h2',{},editAviso?'Editar aviso':'Crear aviso'),f,h('a',{class:'chip',href:'#perdidos-local',onclick:()=>{editAviso=null;}},'Cancelar'));
   }
   async function cartel(a) {
     const c=document.createElement('canvas');c.width=1000;c.height=1200;const ctx=c.getContext('2d');
@@ -122,7 +122,7 @@ export function crearAyuda(render) {
     const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw Error('No se pudo crear el cartel.');const u=URL.createObjectURL(blob);h('a',{href:u,download:'mimo-aviso.png'}).click();setTimeout(()=>URL.revokeObjectURL(u),60000);
   }
   function avisoCard(a,social=false) {
-    return card(h('h3',{},`${a.tipo}: ${a.nombre}`),nota(a.demo?'Ejemplo ficticio':`Aviso local no verificado · ${a.estado}`),foto(a.fotoId),h('p',{},`${a.especie} · ${a.zona} · ${a.fecha}`),...caracteristicas.filter(([n])=>a[n]).map(([n,t])=>h('p',{},h('strong',{},t+': '),a[n])),h('p',{},a.detalle),!a.demo&&a.zona?h('a',{href:'https://www.openstreetmap.org/search?query='+encodeURIComponent(a.zona),target:'_blank',rel:'noopener noreferrer'},'Buscar zona en el mapa'):null,contacto(a),!a.demo&&!social?fila(btn(a.estado==='Cerrado'?'Reabrir':'Cerrar búsqueda',intentar(()=>{upsert('avisos',{...a,estado:a.estado==='Cerrado'?'Abierto':'Cerrado'});render();})),btn('Editar',()=>{editAviso=a.id;location.hash='perdidos/crear';render();}),a.estado==='Abierto'?btn('Descargar cartel',intentar(()=>cartel(a))):null,a.tipo==='Encontrada'?btn('Preparar caso de rescate',()=>{if(!confirm('¿Tenés autorización o responsabilidad sobre este animal para preparar un caso de rescate? No se cierra el aviso de búsqueda.'))return;borradorRescate={nombre:a.nombre,especie:a.especie,zona:a.zona,detalle:a.detalle,ayudas:[]};editRescate=null;location.hash='ayuda';render();}):null,btn('Eliminar',eliminar('avisos',a))):null,h('details',{class:'mimo-post-opciones'},h('summary',{'aria-label':'Opciones del aviso'},'⋮'),h('div',{class:'mimo-post-opciones-lista'},btn('Denunciar',intentar(()=>denunciar(a,'avisos'))))),h('button',{type:'button',class:'chip','aria-disabled':'true',title:'Próximamente'},'Tengo información'));
+    return card(h('h3',{},`${a.tipo}: ${a.nombre}`),nota(a.demo?'Ejemplo ficticio':`Aviso local no verificado · ${a.estado}`),foto(a.fotoId),h('p',{},`${a.especie} · ${a.zona} · ${a.fecha}`),...caracteristicas.filter(([n])=>a[n]).map(([n,t])=>h('p',{},h('strong',{},t+': '),a[n])),h('p',{},a.detalle),!a.demo&&a.zona?h('a',{href:'https://www.openstreetmap.org/search?query='+encodeURIComponent(a.zona),target:'_blank',rel:'noopener noreferrer'},'Buscar zona en el mapa'):null,contacto(a),!a.demo&&!social?fila(btn(a.estado==='Cerrado'?'Reabrir':'Cerrar búsqueda',intentar(()=>{upsert('avisos',{...a,estado:a.estado==='Cerrado'?'Abierto':'Cerrado'});render();})),btn('Editar',()=>{editAviso=a.id;location.hash='perdidos-local/crear';render();}),a.estado==='Abierto'?btn('Descargar cartel',intentar(()=>cartel(a))):null,a.tipo==='Encontrada'?btn('Preparar caso de rescate',()=>{if(!confirm('¿Tenés autorización o responsabilidad sobre este animal para preparar un caso de rescate? No se cierra el aviso de búsqueda.'))return;borradorRescate={nombre:a.nombre,especie:a.especie,zona:a.zona,detalle:a.detalle,ayudas:[]};editRescate=null;location.hash='ayuda';render();}):null,btn('Eliminar',eliminar('avisos',a))):null,h('details',{class:'mimo-post-opciones'},h('summary',{'aria-label':'Opciones del aviso'},'⋮'),h('div',{class:'mimo-post-opciones-lista'},btn('Denunciar',intentar(()=>denunciar(a,'avisos'))))),h('button',{type:'button',class:'chip','aria-disabled':'true',title:'Próximamente'},'Tengo información'));
   }
   function fauna(){
     const zona=perfilVisible().ubicacion;
@@ -145,10 +145,10 @@ export function crearAyuda(render) {
     return pila(h('h1',{},'Alerta por fauna silvestre'),nota(zona?zona.ciudad+' · '+zona.provincia:''),nota('No te acerques ni intentes capturar al animal. Si hay riesgo inmediato, contactá a la autoridad local competente. Esta alerta comunitaria no avisa automáticamente a servicios de emergencia.'),formulario,h('h2',{},'Alertas recientes'),lista);
   }
   function perdidos() {
-    if(location.hash==='#perdidos/crear')return fallo?error():pila(editorAviso());
+    if(location.hash==='#perdidos-local/crear')return fallo?error():pila(editorAviso());
     editAviso=null;
     if(fallo)return error();const items=filtrar([...data.avisos,...demoAvisos],qAviso).filter(a=>tabAviso==='Todos'||a.tipo===tabAviso||a.estado===tabAviso);
-    return pila(h('h1',{},'Perdidos y encontrados'),nota('Demostración local. No difunde avisos a otros usuarios. No publiques domicilios particulares.'),h('a',{class:'btn',href:'#perdidos/crear',onclick:()=>{editAviso=null;}},'＋ Crear aviso de mascota perdida o encontrada'),tabs(['Todos','Perdida','Encontrada','Cerrado'],tabAviso,x=>tabAviso=x),buscador(qAviso,x=>qAviso=x),h('div',{class:'grilla'},items.length?items.map(a=>avisoCard(a)):nota('Sin resultados.')));
+    return pila(h('h1',{},'Perdidos y encontrados'),nota('Demostración local. No difunde avisos a otros usuarios. No publiques domicilios particulares.'),h('a',{class:'btn',href:'#perdidos-local/crear',onclick:()=>{editAviso=null;}},'＋ Crear aviso de mascota perdida o encontrada'),tabs(['Todos','Perdida','Encontrada','Cerrado'],tabAviso,x=>tabAviso=x),buscador(qAviso,x=>qAviso=x),h('div',{class:'grilla'},items.length?items.map(a=>avisoCard(a)):nota('Sin resultados.')));
   }
   function editorRescate() {
     const a=data.rescates.find(x=>x.id===editRescate)||borradorRescate||{};
