@@ -102,13 +102,38 @@ begin
       raise exception 'La foto seleccionada no pertenece a tu perfil.';
     end if;
     if accion='enviar' then
-      if length(trim(coalesce(payload->'personal'->>'nombre','')))<2 or length(trim(coalesce(payload->'personal'->>'apellido','')))<2
-       or length(trim(coalesce(payload->'matricula'->>'numero','')))<2
-       or length(trim(coalesce(payload->'matricula'->>'jurisdiccion','')))<2 then
+      if length(trim(coalesce(payload->'personal'->>'nombre','')))=0 or length(trim(coalesce(payload->'personal'->>'apellido','')))=0
+       or length(trim(coalesce(payload->'matricula'->>'numero','')))=0
+       or length(trim(coalesce(payload->'matricula'->>'jurisdiccion','')))=0 then
          raise exception 'Completá nombre, apellido, matrícula y jurisdicción.'; end if;
       if length(payload->'personal'->>'nombre')>100 or length(payload->'personal'->>'apellido')>100
        or length(payload->'matricula'->>'numero')>80 or length(payload->'matricula'->>'jurisdiccion')>100 then
          raise exception 'Alguno de los datos personales o de matrícula es demasiado largo.'; end if;
+      if length(coalesce(payload->'contactos'->>'correoPublico',''))>254 or
+        (coalesce(payload->'contactos'->>'correoPublico','')<>'' and payload->'contactos'->>'correoPublico' !~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+
+      if jsonb_array_length(coalesce(payload->'modalidades','[]'::jsonb))<1 then raise exception 'Elegí al menos una modalidad de atención.'; end if;
+      if jsonb_array_length(coalesce(payload->'animales','[]'::jsonb))<1 or jsonb_array_length(coalesce(payload->'servicios','[]'::jsonb))<1 then
+        raise exception 'Indicá qué animales atendés y qué servicios ofrecés.'; end if;
+      if coalesce(payload->'modalidades','[]'::jsonb) ? 'consultorio' and jsonb_array_length(coalesce(payload->'consultorios','[]'::jsonb))<1 then
+        raise exception 'Agregá un consultorio o quitá esa modalidad.'; end if;
+      if payload->'modalidades' ? 'consultorio' then
+        for clinica in select value from jsonb_array_elements(payload->'consultorios') loop
+          if length(trim(coalesce(clinica->>'nombre','')))=0 or length(trim(coalesce(clinica->>'calle','')))=0
+           or length(trim(coalesce(clinica->>'ciudad','')))=0 or length(trim(coalesce(clinica->>'provincia','')))=0 then
+            raise exception 'Completá nombre, dirección, ciudad y provincia de cada consultorio.'; end if;
+          if jsonb_typeof(clinica->'horarios')<>'object' or coalesce(clinica->'horarios'->>'modo','') not in ('franjas','coordinar','variables') then
+            raise exception 'Revisá los horarios del consultorio.'; end if;
+        end loop;
+      end if;
+    end if;
+) then
+        raise exception 'Revisá el correo profesional público.'; end if;
+      if exists(select 1 from jsonb_array_elements_text(payload->'modalidades') v where v not in ('consultorio','domicilio','distancia','guardias')) then
+        raise exception 'Hay una modalidad desconocida.'; end if;
+      if exists(select 1 from jsonb_array_elements_text(payload->'animales') v where v not in ('perros','gatos','aves','exoticos','equinos','granja','otros')) then
+        raise exception 'Hay una categoría de animales desconocida.'; end if;
+      if exists(select 1 from jsonb_array_elements_text(payload->'servicios') v where v not in ('clinica','vacunacion','diagnostico','odontologia','cirugia','rehabilitacion','nutricion','otros')) then
+        raise exception 'Hay una categoría de servicios desconocida.'; end if;
       if coalesce((payload->>'acepta')::boolean,false) is not true then raise exception 'Necesitamos tu aceptación expresa de las condiciones.'; end if;
       if jsonb_array_length(coalesce(payload->'modalidades','[]'::jsonb))<1 then raise exception 'Elegí al menos una modalidad de atención.'; end if;
       if jsonb_array_length(coalesce(payload->'animales','[]'::jsonb))<1 or jsonb_array_length(coalesce(payload->'servicios','[]'::jsonb))<1 then
@@ -117,8 +142,8 @@ begin
         raise exception 'Agregá un consultorio o quitá esa modalidad.'; end if;
       if payload->'modalidades' ? 'consultorio' then
         for clinica in select value from jsonb_array_elements(payload->'consultorios') loop
-          if length(trim(coalesce(clinica->>'nombre','')))<2 or length(trim(coalesce(clinica->>'calle','')))<2
-           or length(trim(coalesce(clinica->>'ciudad','')))<2 or length(trim(coalesce(clinica->>'provincia','')))<2 then
+          if length(trim(coalesce(clinica->>'nombre','')))=0 or length(trim(coalesce(clinica->>'calle','')))=0
+           or length(trim(coalesce(clinica->>'ciudad','')))=0 or length(trim(coalesce(clinica->>'provincia','')))=0 then
             raise exception 'Completá nombre, dirección, ciudad y provincia de cada consultorio.'; end if;
         end loop;
       end if;
