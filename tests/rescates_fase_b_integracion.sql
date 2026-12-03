@@ -68,7 +68,14 @@ begin
  exception when others then if SQLERRM like 'FAIL %' then raise;end if;end;
  salida:=public.mimo_rescates_v1('cerrar',jsonb_build_object('caso_id',caso,'desenlace','final_no_feliz','confirmacion_reforzada',true));
  if salida->>'estado'<>'cerrado' then raise exception 'FAIL cierre';end if;
- if (select count(*) from mimo_rescates_privado.auditoria where caso_id=caso)<5 then
-  raise exception 'FAIL auditoría';end if;
- raise notice 'PASS: tres cuentas, avistamiento, alertas, consentimiento, fotos privadas, permisos, cierre, auditoría';
+ perform set_config('test.res_caso',caso::text,true);
+ raise notice 'PASS: tres cuentas, avistamiento, alertas, fotos privadas, permisos revocables y cierre';
 end $prueba$;
+reset role;
+DO $audit$
+begin
+ if (select count(*) from mimo_rescates_privado.auditoria where caso_id=current_setting('test.res_caso')::uuid)<5 then
+  raise exception 'FAIL auditoría';
+ end if;
+ raise notice 'PASS: auditoría preservada y acceso directo denegado a usuarios comunes';
+end $audit$;
