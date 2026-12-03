@@ -46,16 +46,22 @@ export function fichaRescate(id,ir){
       const url=URL.createObjectURL(blob);urls.push(url);
       cont.prepend(h('img',{src:url,alt:'Foto del caso, no verifica un avistamiento',loading:'lazy'}));
     }).catch(e=>{if(viva&&cont.isConnected)cont.append(nota('No se pudo cargar la foto.'))});
-    if(c.es_autor)cont.append(boton('Retirar foto',async()=>{
+    if((c.es_autor||esAdmin())&&m.estado==='privado'&&m.saneada&&m.autoriza_publicacion){
+      cont.append(boton('Publicar foto revisada',async()=>{
+       if(!confirm('¿Revisaste esta foto? Verificá que no exponga rostros, domicilios, matrículas, ubicaciones sensibles ni terceros vulnerables.'))return;
+       if(await actuar(()=>api.publicarFotoRescate(c.id,m.id)))cargar();
+      }));
+    }
+    if(c.es_autor||esAdmin()||m.autor_id===cuentaActual()?.id)cont.append(boton('Retirar foto',async()=>{
       if(!confirm('¿Retirar esta imagen del caso?'))return;
-      await actuar(()=>api.retirarFotoRescate(c.id,m.id));cargar();
+      if(await actuar(()=>api.retirarFotoRescate(c.id,m.id)))cargar();
     }));
   }
   if(!panel.children.length)panel.append(nota('No hay fotografías disponibles para tu cuenta.'));
   return panel;
  }
  function formularioNovedad(c){
-  if(c.estado==='cerrado'||!c.puede_editar&&!c.es_autor&&!esAdmin())return null;
+  if(c.estado==='cerrado'||!c.puede_novedades&&!c.es_autor&&!esAdmin())return null;
   const f=h('form',{class:'rescate-inline',onsubmit:async e=>{
     e.preventDefault();const txt=texto(e.currentTarget.elements.novedad.value,2000);
     if(txt.length<2){aviso.replaceChildren(err(Error('Escribí al menos dos caracteres.')));return;}
@@ -65,8 +71,21 @@ export function fichaRescate(id,ir){
   return tarjeta(h('h3',{},'Publicar una novedad'),f);
  }
  function gestionar(c){
-  if(!c.es_autor&&!esAdmin()&&!c.puede_cerrar)return null;
+  if(!c.es_autor&&!esAdmin()&&!c.puede_cerrar&&!c.puede_editar)return null;
   const contenido=h('div',{class:'rescate-stack'});
+  if(c.puede_editar){
+    contenido.append(h('form',{class:'rescate-inline',onsubmit:async e=>{
+      e.preventDefault();const f=e.currentTarget;
+      const datos={necesidad:texto(f.elements.necesidad.value,160)};
+      if(f.elements.referencia.value.trim())datos.ubicacion_privada=texto(f.elements.referencia.value,800);
+      if(await actuar(()=>api.actualizarCaso(c.id,datos)))cargar();
+    }},h('h3',{},'Corregir la información'),
+      h('label',{class:'rescate-campo'},'Necesidad principal',
+        h('input',{name:'necesidad',value:c.necesidad,required:true,maxlength:160})),
+      label('Cambiar referencia privada (opcional)','referencia',true),
+      nota('La referencia privada no se mostrará en el anuncio. Dejala vacía para conservar la anterior.'),
+      h('button',{type:'submit',class:'rescate-boton'},'Guardar corrección')));
+  }
   if(c.estado!=='cerrado'&&c.puede_cerrar){
    const estado=h('form',{class:'rescate-inline',onsubmit:async e=>{
     e.preventDefault();const x=e.currentTarget.elements.estado.value;
@@ -123,11 +142,17 @@ export function fichaRescate(id,ir){
   contenido.append(h('details',{},h('summary',{},'Añadir fotografías privadas'),
    nota('Una imagen privada no es una verificación del animal. Las imágenes públicas requieren saneado y revisión.'),
    h('form',{class:'rescate-inline',onsubmit:async e=>{
-    e.preventDefault();const files=Array.from(e.currentTarget.elements.foto.files||[]).slice(0,5);
-    for(const f of files){if(!(await actuar(()=>api.subirFotoRescate(c.id,f,{autoriza_publicacion:false}))))break;}
+    e.preventDefault();const formulario=e.currentTarget,files=Array.from(formulario.elements.foto.files||[]).slice(0,5);
+    const permiso=formulario.elements.autorizar?.checked===true;
+    for(const f of files){
+      const ok=await actuar(()=>api.subirFotoRescate(c.id,f,{autoriza_publicacion:permiso}));
+      if(!ok)break;
+    }
     cargar();
    }},h('input',{name:'foto',type:'file',multiple:true,accept:'image/jpeg,image/png,image/webp,image/avif'}),
-    h('button',{type:'submit',class:'rescate-boton'},'Subir foto privada'))));
+    h('label',{class:'rescate-checkbox'},h('input',{type:'checkbox',name:'autorizar'}),
+      'Autorizo la publicación de estas fotos únicamente después del saneado y la revisión humana.'),
+    h('button',{type:'submit',class:'rescate-boton'},'Subir fotografías'))));
   return tarjeta(h('h2',{},'Gestionar este caso'),contenido);
  }
  function contacto(c){
