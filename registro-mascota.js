@@ -187,7 +187,8 @@ export function crearRegistroMascota({guardar,cancelar,abrirPerfil}){
        h('label',{class:'registro-campo'},h('span',{class:'registro-etiqueta'},'¿Querés agregar una foto?'),archivo),
        h('small',{id:'registro-foto-ayuda',class:'registro-ayuda'},'Podés hacerlo ahora o más adelante.'),
        estado.foto?quitar:null)),
-   h('div',{class:'registro-navegacion'},btn('Cancelar',cancelarRegistro),
+   h('div',{class:'registro-navegacion'},
+     desdeActa?btn('Volver al acta',()=>moverse('acta')):btn('Cancelar',cancelarRegistro),
      h('button',{class:'registro-btn registro-btn-primario',type:'submit'},'Continuar')));
  }
  function edadvista(){
