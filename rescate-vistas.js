@@ -1,12 +1,12 @@
 // MIMOS · Pantallas de búsqueda comunitaria: listados, mapa, alertas y moderación.
 import {h} from './seguridad.js?v=15';
-import {esAdmin} from './sesion.js?v=62';
+import {esAdmin} from './sesion.js?v=63';
 import {sb,resultado} from './supabase.js?v=11';
 import * as api from './rescate-api.js?v=2';
-import {crearFormularioRescate} from './rescate-formulario.js?v=3';
-import {fichaRescate,formularioAvistamiento} from './rescate-ficha.js?v=3';
+import {crearFormularioRescate} from './rescate-formulario.js?v=4';
+import {fichaRescate,formularioAvistamiento} from './rescate-ficha.js?v=4';
 import {mapaAvistamientos,ordenarCronologia} from './rescate-mapa.js?v=1';
-import {configurarPushRescate,estadoPushRescate} from './rescate-push.js?v=1';
+import {configurarPushRescate,estadoPushRescate} from './rescate-push.js?v=2';
 const extra=(accion,datos={})=>resultado(sb.rpc('mimo_rescates_extra_v1',{accion,datos}));
 const nota=t=>h('p',{class:'rescate-ayuda'},t);
 const btn=(t,fn,primary=false)=>h('button',{type:'button',class:'rescate-boton'+(primary?' rescate-principal':''),onclick:fn},t);
