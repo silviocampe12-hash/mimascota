@@ -155,3 +155,10 @@ body.mimo-menu-activo #vista .rescate-pagina h1{
   animation:none!important;transition:none!important;scroll-behavior:auto!important
  }
 }
+
+/* Vista previa del reportante, siempre fuera de los controles interactivos. */
+.rescate-foto-avistamiento{
+ width:min(100%,320px);height:auto;max-height:320px;object-fit:contain;
+ background:var(--rescate-soft);border:1px solid var(--rescate-border);
+ border-radius:.9rem;
+}
