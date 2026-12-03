@@ -4,9 +4,9 @@ import { h } from './seguridad.js?v=15';
 import {panelGestion,misGrupos,rpcPerfiles} from './perfiles-v17.js?v=47';
 const root=document.getElementById('contenido'),aviso=document.getElementById('aviso'),salir=document.getElementById('salir');
 const fragmento=new URLSearchParams(location.hash.slice(1));
-let tokenVet=fragmento.get('veterinario')||'', token=fragmento.get('invitacion')||'', tokenVoluntario=fragmento.get('voluntario')||'', usuario=null, admin=false;
+let tokenVet=fragmento.get('veterinario')||'', token=fragmento.get('invitacion')||'', tokenVoluntario=fragmento.get('voluntario')||'', registroAdminTemporal=fragmento.has('registro-profesional-admin'), usuario=null, admin=false;
 // Quitar el secreto del historial. No se guarda en localStorage ni se envía a otros servidores.
-if(token||tokenVoluntario||tokenVet) history.replaceState(null,'',location.pathname+location.search);
+if(token||tokenVoluntario||tokenVet||registroAdminTemporal) history.replaceState(null,'',location.pathname+location.search);
 const nota=t=>h('p',{class:'suave'},t);
 const mensaje=(t,error=false)=>{aviso.textContent=t;aviso.className=error?'error':'';};
 const rpc=(accion,datos={})=>resultado(sb.rpc('mimo_v12',{accion,datos}));
@@ -43,6 +43,20 @@ async function panelAdmin(){
 }
 async function misPerfiles(idVet=null){const perfiles=(await rpc('mis_perfiles')).filter(p=>p.id!==idVet);return section('Mis perfiles institucionales',nota('Podés proponer cambios de tu ficha. El equipo de Mimo debe aprobarlos. Esto no acredita identidad profesional.'),...(perfiles.length?perfiles.map(p=>h('article',{},h('h3',{},p.nombre),nota(p.estado),form('Enviar cambios a revisión',async d=>{await rpc('proponer',{perfil_id:p.id,...d});mensaje('Propuesta enviada. La ficha pública no cambió todavía.');},area('zona','Zona de actividad',p.zona,300),area('especies','Especies',p.especies,300),area('descripcion','Presentación',p.descripcion,1200)),panelGestion(p))):[nota('Todavía no administrás ninguna ficha. Solicitá una invitación al equipo de Mimo.') ]));}
 async function cargar(){mensaje('Conectando…');try{if(!sb)throw Error('No se pudo conectar con Supabase.');await verificar();salir.hidden=!usuario;if(!usuario){acceso();mensaje('');return;}
+ // Acceso temporal desde Administración. La RPC vuelve a verificar el permiso
+ // directamente en Supabase: el fragmento no concede privilegios por sí solo.
+ if(registroAdminTemporal){
+   registroAdminTemporal=false;
+   try{
+     if(!admin)throw Error('Esta opción es exclusiva de Administración.');
+     await resultado(sb.rpc('mimo_vet_admin_temporal_v1'));
+   }catch(e){
+     root.replaceChildren(section('Crear perfil profesional',nota(e.message),
+       h('a',{href:'./index.html#admin',class:'accion'},'Volver a Administración')));
+     mensaje(e.message,true);
+     return;
+   }
+ }
  if(tokenVet){
   try{await vetRpc('aceptar',{token:tokenVet});tokenVet='';history.replaceState(null,'',location.pathname+location.search);}
   catch(e){root.replaceChildren(section('Invitación veterinaria',nota(e.message),nota('Cuenta actual: '+usuario.email),button('Cambiar de cuenta',async()=>{await resultado(sb.auth.signOut({scope:'local'}));await cargar();},true),button('Volver',()=>{tokenVet='';return cargar();},true)));mensaje('');return;}
