@@ -88,6 +88,7 @@
       <h2>Alertas y urgencias</h2><button type="button" class="mimo-close" aria-label="Cerrar menú">×</button>
       <a href="${route('urgencias')}">Guardia veterinaria</a>
       <a href="${route('perdidos')}">Mascota perdida o encontrada</a>
+      <a href="${route('rescate/mapa')}">Mapa comunitario de avistamientos</a>
       <a href="${route('fauna')}">Alerta por fauna silvestre</a>
     </section>
     <section class="mimo-panel" data-panel="mascotas" id="menu-mascotas" hidden>
