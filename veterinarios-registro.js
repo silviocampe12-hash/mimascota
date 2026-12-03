@@ -33,7 +33,7 @@ export function validarPaso(p,d){
    ...(d.modalidades.includes('domicilio')?[['Atención a domicilio',d.domicilio.horarios]]:[]),
    ...(d.modalidades.includes('distancia')?[['Orientación a distancia',d.distancia.horarios]]:[])]){
     if(h.modo==='franjas'&&!h.dias.length)throw Error('Elegí días y horarios para '+nombre+' o marcá «A coordinar» o «Horarios variables».');
-    for(const x of h.dias)for(const franja of x.franjas)if(!franja.desde||!franja.hasta||franja.desde>=franja.hasta)throw Error('Corregí una franja de horarios en '+nombre+'.');
+    for(const x of h.dias)if((x.modo||'franjas')==='franjas')for(const franja of x.franjas)if(!franja.desde||!franja.hasta||franja.desde>=franja.hasta)throw Error('Corregí una franja de horarios en '+nombre+'.');
   }
  }
  if(p===5&&(!d.animales.length||(d.animales.includes('otros')&&!d.otrosAnimales.trim())))throw Error('Elegí los animales que atendés y especificá «Otros» si corresponde.');
@@ -87,16 +87,22 @@ export function panelVeterinarioGuiado(inicial){
   selector.append(aviso('Podés añadir más de una franja por día. Son horarios informativos.'));
   for(const [key,label] of DIAS){
    let item=(es.dias||[]).find(x=>x.dia===key);
-   const header=check(label,!!item,yes=>{if(yes){es.dias=[...(es.dias||[]),{dia:key,franjas:[{desde:'09:00',hasta:'12:00'}]}];}
+   const header=check(label,!!item,yes=>{if(yes){es.dias=[...(es.dias||[]),{dia:key,modo:'franjas',franjas:[{desde:'09:00',hasta:'12:00'}]}];}
      else es.dias=(es.dias||[]).filter(x=>x.dia!==key);render();});
    const fila=h('div',{class:'vet-guiado-dia'},header);
    if(item){
-    for(const [index,slot] of item.franjas.entries())fila.append(h('div',{class:'vet-guiado-franja'},
-      h('input',{type:'time',value:slot.desde,'aria-label':label+' desde',onchange:e=>slot.desde=e.target.value}),
-      h('span',{},'a'),
-      h('input',{type:'time',value:slot.hasta,'aria-label':label+' hasta',onchange:e=>slot.hasta=e.target.value}),
-      boton('Quitar',()=>{item.franjas.splice(index,1);if(!item.franjas.length)es.dias=es.dias.filter(x=>x.dia!==key);render();})));
-    fila.append(boton('＋ Otra franja',()=>{item.franjas.push({desde:'16:00',hasta:'20:00'});render();}));
+    fila.append(h('div',{class:'vet-guiado-dos'},
+      ...[['franjas','Franjas horarias'],['coordinar','A coordinar'],['variables','Horario variable']].map(([v,label])=>
+        h('label',{class:'vet-guiado-check'},h('input',{type:'radio',name:'dia-'+nombre+'-'+key,value:v,
+          checked:(item.modo||'franjas')===v,onchange:()=>{item.modo=v;render();}}),label))));
+    if((item.modo||'franjas')==='franjas'){
+      for(const [index,slot] of item.franjas.entries())fila.append(h('div',{class:'vet-guiado-franja'},
+        h('input',{type:'time',value:slot.desde,'aria-label':label+' desde',onchange:e=>slot.desde=e.target.value}),
+        h('span',{},'a'),
+        h('input',{type:'time',value:slot.hasta,'aria-label':label+' hasta',onchange:e=>slot.hasta=e.target.value}),
+        boton('Quitar',()=>{item.franjas.splice(index,1);if(!item.franjas.length)es.dias=es.dias.filter(x=>x.dia!==key);render();})));
+      fila.append(boton('＋ Otra franja',()=>{item.franjas.push({desde:'16:00',hasta:'20:00'});render();}));
+    }
    }
    selector.append(fila);
   }
@@ -180,7 +186,7 @@ export function panelVeterinarioGuiado(inicial){
  function cambiarArrayMedio(value){d.distancia.medios=d.distancia.medios.includes(value)?d.distancia.medios.filter(x=>x!==value):[...d.distancia.medios,value];render();}
  function dato(label,value){return value?h('p',{class:'vet-guiado-dato'},h('strong',{},label+': '),String(value)):null;}
  function contactPublico(c){return [c.publicarWhatsapp?c.whatsapp:'',c.publicarTelefono?c.telefono:'',c.correoPublico||''].filter(Boolean).join(' · ');}
- function textoHorario(h){if(h.modo==='variables')return 'Horarios variables';if(h.modo==='coordinar')return 'A coordinar';return (h.dias||[]).map(x=>DIAS.find(y=>y[0]===x.dia)?.[1]+': '+x.franjas.map(f=>f.desde+'–'+f.hasta).join(', ')).join(' · ');}
+ function textoHorario(h){if(h.modo==='variables')return 'Horarios variables';if(h.modo==='coordinar')return 'A coordinar';return (h.dias||[]).map(x=>DIAS.find(y=>y[0]===x.dia)?.[1]+': '+(x.modo==='coordinar'?'A coordinar':x.modo==='variables'?'Horario variable':x.franjas.map(f=>f.desde+'–'+f.hasta).join(', '))).join(' · ');}
  function vistaPrevia(){
   const p=d.personal,c=d.contactos;
   return h('div',{class:'vet-guiado-pila'},
