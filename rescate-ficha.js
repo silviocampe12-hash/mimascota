@@ -223,7 +223,8 @@ export function formularioAvistamiento(casoId,ir){
  api.verCaso(casoId).then(c=>{
   if(!root.isConnected)return;
   const now=new Date(),local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
-  let busy=false;
+  let busy=false,previewURL=null;
+  const preview=h('div',{class:'rescate-fotos'});
   root.replaceChildren(h('h1',{},'Nuevo avistamiento'),
    nota('El reporte quedará Sin verificar, tenga o no foto. Guardamos hora observada e informada por separado.'),
    h('h2',{},c.especie+' · '+c.localidad),
@@ -241,7 +242,9 @@ export function formularioAvistamiento(casoId,ir){
         observado_en:observed.toISOString(),confirmar:true
       });
       const foto=f.elements.foto.files?.[0];
-      if(foto)try{await api.subirFotoRescate(casoId,foto,{avistamiento_id:r.id,autoriza_publicacion:false});}
+      if(foto)try{await api.subirFotoRescate(casoId,foto,{
+        avistamiento_id:r.id,autoriza_publicacion:d.has('autorizar_foto')
+      });}
        catch(err){alert('Avistamiento guardado sin fotografía: '+err.message);}
       ir('#rescate/caso/'+casoId);
     }catch(err){status.textContent=err.message;busy=false;b.disabled=false;}
@@ -250,7 +253,17 @@ export function formularioAvistamiento(casoId,ir){
     label('Zona aproximada (opcional)','zona'),
     label('Referencia precisa privada (opcional)','ubicacion_privada',true),
     label('Qué observaste (opcional)','notas',true),
-    h('label',{class:'rescate-archivo'},'Foto opcional',h('input',{name:'foto',type:'file',accept:'image/jpeg,image/png,image/webp,image/avif'})),
+    h('label',{class:'rescate-archivo'},'Foto opcional',h('input',{name:'foto',type:'file',
+      accept:'image/jpeg,image/png,image/webp,image/avif',onchange:e=>{
+        if(previewURL)URL.revokeObjectURL(previewURL);
+        previewURL=e.target.files?.[0]?URL.createObjectURL(e.target.files[0]):null;
+        preview.replaceChildren(previewURL?h('img',{
+          src:previewURL,alt:'Vista previa de la foto del avistamiento',
+          class:'rescate-foto-avistamiento'}):null);
+      }})),
+    preview,
+    h('label',{class:'rescate-checkbox'},h('input',{name:'autorizar_foto',type:'checkbox'}),
+      'Autorizo que mi foto pueda publicarse únicamente tras saneado del servidor y revisión humana.'),
     h('label',{class:'rescate-checkbox'},h('input',{name:'confirmar',type:'checkbox'}),'Confirmo que es lo que observé de buena fe. Una foto no confirma automáticamente la identidad.'),
     h('p',{class:'rescate-error',role:'alert'}),
     fila(boton('Volver',()=>ir('#rescate/caso/'+casoId)),h('button',{type:'submit',class:'rescate-boton rescate-principal'},'Enviar avistamiento'))));
