@@ -11,14 +11,11 @@ export const ESPECIES_MIMOS=[
 const NOMBRES_CONOCIDOS=new Set(ESPECIES_MIMOS.map(s=>s.toLocaleLowerCase('es')));
 const TIPOS_IMAGEN=new Set(['image/jpeg','image/png','image/webp','image/gif','image/avif']);
 const MAX_FOTO=12*1024*1024;
-const limite=n=>Number.isInteger(n)&&n>0&&n<=120;
 const texto=(s,n)=>String(s??'').trim().slice(0,n);
 const opciones=(nombre,items,valor)=>h('select',{name:nombre,id:'registro-'+nombre},items.map(([key,label])=>h('option',{value:key,selected:key===valor},label)));
 const btn=(label,accion,clase='registro-btn registro-btn-secundario')=>h('button',{type:'button',class:clase,onclick:accion},label);
-const en=nombre=>h('span',{class:'registro-sr'},nombre);
 const campo=(etiqueta,elemento,ayuda)=>h('label',{class:'registro-campo'},h('span',{class:'registro-etiqueta'},etiqueta),elemento,ayuda?h('small',{class:'registro-ayuda'},ayuda):null);
 const nota=mensaje=>h('p',{class:'registro-nota'},mensaje);
-const recorte=(s,n)=>texto(s,n);
 export function fechaNacimientoValida(valor,hoy=fechaLocal()){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(valor))return false;
  const [y,m,d]=valor.split('-').map(Number);
@@ -29,6 +26,17 @@ export function edadAproximadaValida(valor,unidad){
  const max={semanas:10400,meses:2400,'años':200}[unidad];
  return !!max&&/^\d+$/.test(String(valor))&&Number(valor)>=1&&Number(valor)<=max;
 }
+export function edadCalculada(fecha,hoy=fechaLocal()){
+ if(!fechaNacimientoValida(fecha,hoy))return '';
+ const [a,m,d]=fecha.split('-').map(Number),[ya,ma,da]=hoy.split('-').map(Number);
+ const dias=Math.max(0,Math.floor((Date.UTC(ya,ma-1,da)-Date.UTC(a,m-1,d))/86400000));
+ if(dias<14)return `${dias} ${dias===1?'día':'días'}`;
+ if(dias<60){const semanas=Math.floor(dias/7);return `${semanas} ${semanas===1?'semana':'semanas'}`;}
+ const meses=Math.max(0,(ya-a)*12+ma-m-(da<d?1:0));
+ if(meses<12)return `${Math.max(1,meses)} ${meses===1?'mes':'meses'}`;
+ const anios=Math.floor(meses/12);
+ return `${anios} ${anios===1?'año':'años'}`;
+}
 export function especieEspecifica(especie){
  const s=texto(especie,60).toLocaleLowerCase('es');
  // Una identificación personalizada de varias palabras ya aporta especie/variedad.
@@ -37,7 +45,7 @@ export function especieEspecifica(especie){
 export function crearRegistroMascota({guardar,cancelar,abrirPerfil}){
  const estado={nombre:'',especie:'',otro:'',foto:null,edadModo:'desconocida',nacimiento:'',
    edadValor:'',edadUnidad:'años',sexo:'',razaModo:'',razaTexto:'',guardando:false,guardada:null};
- let pantalla='inicio',desdeActa=false,fotoURL=null,error='',revisarEdicion=false;
+ let pantalla='inicio',desdeActa=false,fotoURL=null,error='';
  const raiz=h('section',{class:'registro-mascota','aria-label':'Registro guiado de una mascota'});
  const pasos=['inicio','edad','sexo','variedad','acta'];
  function limpiarFoto(){if(fotoURL){URL.revokeObjectURL(fotoURL);fotoURL=null;}}
@@ -126,7 +134,8 @@ export function crearRegistroMascota({guardar,cancelar,abrirPerfil}){
     h('p',{class:'registro-lola-texto'},mensaje));
  }
  function decoracion(){
-  return h('span',{class:'registro-ilustracion-reserva','aria-hidden':'true','data-ilustracion':'mascota'});
+  const tipo=especieFinal().toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-');
+  return h('span',{class:'registro-ilustracion-reserva','aria-hidden':'true','data-ilustracion':'mascota','data-especie':tipo||'sin-definir'});
  }
  function progreso(){
   const i=pasos.indexOf(pantalla);
@@ -242,7 +251,7 @@ export function crearRegistroMascota({guardar,cancelar,abrirPerfil}){
     h('div',{class:'registro-navegacion'},btn('Volver',anterior),btn('No lo sé',()=>{estado.razaModo='no_se';estado.razaTexto='';siguiente();}),btn('Continuar',siguiente,'registro-btn registro-btn-primario')));
  }
  function mostrarEdad(){
-  if(estado.edadModo==='fecha'&&estado.nacimiento)return ['Fecha de nacimiento',estado.nacimiento];
+  if(estado.edadModo==='fecha'&&estado.nacimiento)return ['Fecha de nacimiento',`${estado.nacimiento} · ${edadCalculada(estado.nacimiento)}`];
   if(estado.edadModo==='aproximada'&&edadAproximadaValida(estado.edadValor,estado.edadUnidad))
     return ['Edad aproximada',`${estado.edadValor} ${estado.edadUnidad} (aproximada)`];
   return null;
