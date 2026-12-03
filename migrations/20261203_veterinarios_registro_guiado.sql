@@ -39,6 +39,7 @@ declare
   adm boolean:=false;
   viejo jsonb;
   n integer;
+  estado_siguiente text;
 begin
   if u is null then raise exception 'Iniciá sesión para continuar.'; end if;
   select lower(email) into correo_actual from auth.users
@@ -81,8 +82,8 @@ begin
       where invit.perfil_id=v.perfil_id and invit.usado_por=u and invit.finalidad='veterinario'
       and invit.usado_en is not null and invit.revocado_en is null) then
       raise exception 'Tu habilitación de inscripción profesional no está disponible.'; end if;
-    if v.estado='verificado' then
-      raise exception 'Los cambios a un perfil verificado requieren revisión. Contactá al equipo de Mimos.';
+    if v.estado='verificado' and accion='guardar' then
+      raise exception 'En perfiles verificados los cambios se confirman juntos al finalizar la edición.';
     end if;
     payload:=datos->'formulario';
     if payload is null or jsonb_typeof(payload)<>'object' or length(payload::text)>75000 then
@@ -134,16 +135,24 @@ begin
         end loop;
       end if;
     end if;
-    -- Estado controlado exclusivamente por el servidor, nunca tomado del JSON del cliente.
+    -- Mantener la verificación cuando solo cambian datos no sensibles.
+    -- Cambios en identidad o matrícula regresan obligatoriamente a revisión.
+    estado_siguiente:=case
+      when accion='guardar' then 'borrador'
+      when v.estado='verificado' and payload->'matricula'=v.datos->'matricula'
+        and payload->'personal'=v.datos->'personal' then 'verificado'
+      else 'pendiente' end;
     update mimo_v12_privado.vet_registros a
-      set datos=payload-'acepta',estado=case when accion='enviar' then 'pendiente' else 'borrador' end,
+      set datos=payload-'acepta',estado=estado_siguiente,
       enviado_en=case when accion='enviar' then now() else null end,
-      verificado_en=null, observacion='',actualizado_en=now()
+      verificado_en=case when estado_siguiente='verificado' then v.verificado_en else null end,
+      observacion='',actualizado_en=now()
       where a.perfil_id=v.perfil_id;
-    -- Las fichas ordinarias no se convierten en publicadas/verificadas por enviar el formulario.
-    update public.perfiles_especiales f set autorizado=false,estado='Borrador',actualizado_en=now()
-      where f.id=v.perfil_id and f.tipo='veterinario';
-    return jsonb_build_object('id',v.perfil_id,'estado',case when accion='enviar' then 'pendiente' else 'borrador' end,
+    if estado_siguiente<>'verificado' then
+      update public.perfiles_especiales f set autorizado=false,estado='Borrador',actualizado_en=now()
+        where f.id=v.perfil_id and f.tipo='veterinario';
+    end if;
+    return jsonb_build_object('id',v.perfil_id,'estado',estado_siguiente,
       'datos',payload-'acepta','correo',correo_actual);
   end if;
   if accion='publico' then
