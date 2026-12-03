@@ -4,7 +4,7 @@ returns jsonb language plpgsql security definer set search_path='' as $res$
 declare
   u uuid:=auth.uid();
   admin boolean;
-  c mimo_rescates_privado.casos%rowtype;
+  caso_actual mimo_rescates_privado.casos%rowtype;
   cid uuid;
   target uuid;
   nota text;
@@ -63,16 +63,16 @@ begin
 
   cid:=nullif(datos->>'caso_id','')::uuid;
   if accion in ('colaboradores','reabrir') then
-    select * into c from mimo_rescates_privado.casos where id=cid;
+    select * into caso_actual from mimo_rescates_privado.casos where id=cid;
     if not found then raise exception 'Caso inexistente.';end if;
-    if u<>c.creador_id and not admin then raise exception 'No tenés permiso sobre este caso.';end if;
+    if u<>caso_actual.creador_id and not admin then raise exception 'No tenés permiso sobre este caso.';end if;
     if accion='colaboradores' then
       return coalesce((select jsonb_agg(jsonb_build_object(
         'usuario_id',x.usuario_id,'alcances',x.alcances,'invitado_en',x.invitado_en,
         'aceptado_en',x.aceptado_en,'revocado_en',x.revocado_en))
         from mimo_rescates_privado.colaboradores x where x.caso_id=cid),'[]'::jsonb);
     end if;
-    if c.estado<>'cerrado' then raise exception 'El caso ya se encuentra activo.';end if;
+    if caso_actual.estado<>'cerrado' then raise exception 'El caso ya se encuentra activo.';end if;
     nota:=btrim(coalesce(datos->>'motivo',''));
     if length(nota)<5 or length(nota)>1200 then raise exception 'Explicá brevemente por qué reabrís el caso.';end if;
     update mimo_rescates_privado.casos set estado='necesita_ayuda',
@@ -80,7 +80,7 @@ begin
     insert into mimo_rescates_privado.novedades(caso_id,autor_id,contenido,estado_anterior,estado_nuevo)
      values(cid,u,nota,'cerrado','necesita_ayuda');
     insert into mimo_rescates_privado.auditoria(caso_id,actor_id,evento,objetivo_id,antes,despues)
-     values(cid,u,'caso_reabierto',cid,jsonb_build_object('cierre',c.cierre_tipo),
+     values(cid,u,'caso_reabierto',cid,jsonb_build_object('cierre',caso_actual.cierre_tipo),
        jsonb_build_object('estado','necesita_ayuda','motivo',nota));
     return jsonb_build_object('estado','necesita_ayuda');
   end if;
