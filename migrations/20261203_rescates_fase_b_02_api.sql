@@ -107,9 +107,9 @@ begin
 
  if accion='mis_notificaciones' then
    return coalesce((select jsonb_agg(to_jsonb(t)) from (
-     select id,caso_id,avistamiento_id,tipo,contenido,creado_en,leido_en
-     from mimo_rescates_privado.notificaciones
-     where receptor_id=u order by creado_en desc limit 100
+     select n.id,n.caso_id,n.avistamiento_id,n.tipo,n.contenido,n.creado_en,n.leido_en
+     from mimo_rescates_privado.notificaciones n
+     where n.receptor_id=u order by n.creado_en desc limit 100
    ) t),'[]'::jsonb);
  end if;
  if accion='leer_notificacion' then
