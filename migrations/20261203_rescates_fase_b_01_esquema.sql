@@ -6,6 +6,7 @@ revoke all on schema mimo_rescates_privado from public, anon, authenticated;
 create table if not exists mimo_rescates_privado.casos (
  id uuid primary key default gen_random_uuid(),
  creador_id uuid not null references auth.users(id),
+ mascota_id uuid,
  tipo text not null check(tipo in ('rescate','perdido','encontrado')),
  situacion text not null check(situacion in ('peligro','perdido_abandonado','a_salvo_necesita_ayuda','no_se')),
  custodia text not null check(custodia in ('en_el_lugar','conmigo','con_tercero','desconocida')),
