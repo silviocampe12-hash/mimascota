@@ -37,7 +37,7 @@ export function pantallaAcceso(modo='login',mensaje=''){
 }
 function pantallaCarga(){const raiz=document.getElementById('vista');const anim=h('div',{class:'mimo-carga',role:'status','aria-live':'polite'},h('p',{},'Ingresando a Mimos…'));const figura=h('div',{class:'mimo-carga-escena'});figura.innerHTML=globalThis.MimoAnimales?.carga()||'';anim.prepend(figura);raiz.replaceChildren(anim);}
 let cargando=false,arrancado=false;
-async function entrar(){if(cargando||arrancado||recovery)return;cargando=true;pantallaCarga();try{await verificar();iniciarCuenta();await prepararNube();await cargarPreferenciasComunidad().catch(e=>console.warn('Preferencias sociales no disponibles',e));sincronizarFotoPublica().catch(e=>console.warn('Miniatura pública no sincronizada',e));document.querySelector('.dock').hidden=false;await import('./aplicacion.js?v=56');arrancado=true;}catch(e){pantallaAcceso('login','No se pudo verificar el acceso: '+e.message);}finally{cargando=false;}}
+async function entrar(){if(cargando||arrancado||recovery)return;cargando=true;pantallaCarga();try{await verificar();iniciarCuenta();await prepararNube();await cargarPreferenciasComunidad().catch(e=>console.warn('Preferencias sociales no disponibles',e));sincronizarFotoPublica().catch(e=>console.warn('Miniatura pública no sincronizada',e));document.querySelector('.dock').hidden=false;await import('./aplicacion.js?v=57');arrancado=true;}catch(e){pantallaAcceso('login','No se pudo verificar el acceso: '+e.message);}finally{cargando=false;}}
 export async function iniciar(){
  pantallaCarga();
  if(!sb){pantallaAcceso('login','No se pudo cargar Supabase. Recargá la página.');return;}
