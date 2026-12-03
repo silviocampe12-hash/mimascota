@@ -61,7 +61,16 @@ begin
     )q),'[]'::jsonb);
   end if;
 
-  cid:=nullif(datos->>'caso_id','')::uuid;
+  if accion='casos_ocultos' then
+    if not admin then raise exception 'Acceso reservado a moderación.';end if;
+    return coalesce((select jsonb_agg(to_jsonb(q)) from (
+      select x.id,x.especie,x.localidad_publica,x.creador_id,x.actualizado_en
+      from mimo_rescates_privado.casos x where not x.visible
+      order by x.actualizado_en desc limit 100
+    )q),'[]'::jsonb);
+  end if;
+
+    cid:=nullif(datos->>'caso_id','')::uuid;
   if accion in ('colaboradores','reabrir') then
     select * into caso_actual from mimo_rescates_privado.casos where id=cid;
     if not found then raise exception 'Caso inexistente.';end if;
@@ -85,7 +94,20 @@ begin
     return jsonb_build_object('estado','necesita_ayuda');
   end if;
 
-  if accion='denuncias_moderacion' then
+  if accion='restaurar_caso' then
+    if not admin then raise exception 'Acceso reservado a moderación.';end if;
+    select * into caso_actual from mimo_rescates_privado.casos where id=cid for update;
+    if not found or caso_actual.visible then raise exception 'Ese caso no está oculto.';end if;
+    nota:=btrim(coalesce(datos->>'motivo',''));
+    if length(nota)<5 or length(nota)>800 then raise exception 'Explicá por qué restaurás el caso.';end if;
+    update mimo_rescates_privado.casos
+      set visible=true,actualizado_en=now() where id=cid;
+    insert into mimo_rescates_privado.auditoria(caso_id,actor_id,evento,objetivo_id,despues)
+     values(cid,u,'caso_restaurado',cid,jsonb_build_object('motivo',nota));
+    return jsonb_build_object('id',cid,'visible',true);
+  end if;
+
+    if accion='denuncias_moderacion' then
     if not admin then raise exception 'Acceso reservado a moderación.';end if;
     return coalesce((select jsonb_agg(to_jsonb(q)) from (
       select d.id,d.caso_id,d.avistamiento_id,d.denunciante_id,d.motivo,d.detalle,d.estado,d.creado_en,
