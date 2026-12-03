@@ -172,6 +172,9 @@ begin
     t:=datos->>'decision';
     if t not in ('verificado','observado','rechazado') then raise exception 'Decisión no válida.'; end if;
     if trim(coalesce(datos->>'nota',''))='' then raise exception 'La revisión requiere una justificación.'; end if;
+    if t='verificado' and coalesce(datos->>'matricula_comprobada','false')<>'true' then
+      raise exception 'No se puede verificar un profesional sin confirmar su matrícula mediante el procedimiento administrativo.';
+    end if;
     update mimo_v12_privado.vet_registros set estado=t,
       verificado_en=case when t='verificado' then now() else null end,
       observacion=left(datos->>'nota',1200),actualizado_en=now()
