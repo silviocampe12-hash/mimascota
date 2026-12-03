@@ -406,6 +406,10 @@ begin
    sid:=nullif(datos->>'avistamiento_id','')::uuid;
    if sid is not null and not exists(select 1 from mimo_rescates_privado.avistamientos where id=sid and caso_id=cid)
      then raise exception 'El avistamiento no pertenece al caso.'; end if;
+   if exists(select 1 from mimo_rescates_privado.denuncias d where d.caso_id=cid
+     and d.denunciante_id=u and d.avistamiento_id is not distinct from sid) then
+     raise exception 'Ya recibimos tu denuncia sobre este contenido.';
+   end if;
    insert into mimo_rescates_privado.denuncias(caso_id,avistamiento_id,denunciante_id,motivo,detalle)
      values(cid,sid,u,motivo,left(coalesce(datos->>'detalle',''),1200)) returning id into oid;
    insert into mimo_rescates_privado.auditoria(caso_id,actor_id,evento,objetivo_id)
@@ -438,8 +442,8 @@ begin
      then raise exception 'Alcanzaste el máximo de fotos previsto para este registro.'; end if;
    oid:=gen_random_uuid();
    clave:=u::text||'/'||cid::text||'/'||oid::text||'.jpg';
-   insert into mimo_rescates_privado.medios(id,caso_id,avistamiento_id,autor_id,ruta)
-    values(oid,cid,sid,u,clave);
+   insert into mimo_rescates_privado.medios(id,caso_id,avistamiento_id,autor_id,ruta,autoriza_publicacion)
+    values(oid,cid,sid,u,clave,coalesce((datos->>'autoriza_publicacion')::boolean,false));
    return jsonb_build_object('id',oid,'ruta',clave,'bucket','mimo-rescates-v1','max_bytes',500000);
  end if;
  if accion='confirmar_foto' then
@@ -463,8 +467,10 @@ begin
      raise exception 'Revisá que la imagen no muestre personas, matrículas, domicilios o información sensible.';
    end if;
    update mimo_rescates_privado.medios m set estado='publico'
-     where m.id=oid and m.caso_id=cid and m.estado='privado';
-   if not found then raise exception 'No encontramos una foto privada confirmada.'; end if;
+     where m.id=oid and m.caso_id=cid and m.estado='privado' and m.autoriza_publicacion
+       and (m.avistamiento_id is null or exists(select 1 from mimo_rescates_privado.avistamientos v
+          where v.id=m.avistamiento_id and v.revision='confirmado' and v.visible));
+   if not found then raise exception 'La foto no está confirmada, su autor no autorizó la publicación o el avistamiento sigue sin verificar.'; end if;
    insert into mimo_rescates_privado.auditoria(caso_id,actor_id,evento,objetivo_id)
      values(cid,u,'foto_publicada',oid);
    return jsonb_build_object('id',oid,'estado','publico');
