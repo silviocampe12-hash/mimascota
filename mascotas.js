@@ -11,7 +11,12 @@ const vacuna = v => ({ ...v, id: v.id || nuevoId(), nombre: v.nombre || v.n || '
 export function crearMascota(d = {}) {
   return {
     id: d.id || nuevoId(), nombre: String(d.nombre || 'Mi mascota').slice(0,40), especie: d.especie || d.tipo || 'perro',
-    raza: d.raza || '', sexo: d.sexo || '', nacimiento: d.nacimiento || '', edadAproximada: d.edadAproximada ?? d.edad ?? '', peso: d.peso ?? '',
+    raza: d.raza || '', sexo: d.sexo || '', nacimiento: d.nacimiento || '', edadAproximada: d.edadAproximada ?? d.edad ?? '',
+    edadAproximadaUnidad: ['semanas','meses','años'].includes(d.edadAproximadaUnidad)?d.edadAproximadaUnidad:'años',
+    edadAproximadaEsEstimada: d.edadAproximadaEsEstimada===true || (d.edadAproximadaEsEstimada!==false && (d.edadAproximada ?? d.edad ?? '')!==''),
+    edadOrigen: ['fecha','aproximada','desconocida'].includes(d.edadOrigen)?d.edadOrigen:
+      (d.nacimiento?'fecha':(d.edadAproximada ?? d.edad ?? '')!==''?'aproximada':'desconocida'),
+    peso: d.peso ?? '',
     tamano: d.tamano || '', color: d.color || '', castrado: d.castrado === true ? 'Sí' : d.castrado === false ? 'No' : d.castrado || '', sobreMi: d.sobreMi || '',
     c1: esColor(d.c1) ? d.c1 : '#5B3DF5', c2: esColor(d.c2) ? d.c2 : '#FFC9B5',
     fotoPrincipalId: d.fotoPrincipalId || null, galeria: lista(d.galeria),
