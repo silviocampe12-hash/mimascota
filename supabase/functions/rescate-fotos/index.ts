@@ -59,9 +59,13 @@ Deno.serve(async(req)=>{
    if(body.modo==='autoprueba'){
      const secret=await rpc('mimo_rescates_push_worker_v1',{accion:'secreto',datos:{}});
      if(!compara(req.headers.get('x-mimos-cron'),secret?.cron_token))return respuesta({error:'Acceso denegado'},401);
-     const raw=Uint8Array.from(atob(SAMPLE),c=>c.charCodeAt(0));
-     const output=sanear(raw);
-     return respuesta({saneador:'operativo',entrada:raw.length,salida:output.length,formato:'image/jpeg'});
+     try{
+       const raw=Uint8Array.from(atob(SAMPLE),c=>c.charCodeAt(0));
+       const output=sanear(raw);
+       return respuesta({saneador:'operativo',entrada:raw.length,salida:output.length,formato:'image/jpeg'});
+     }catch(error){
+       return respuesta({error:'Autoprueba JPEG: '+error.message},422);
+     }
    }
    const bearer=req.headers.get('authorization')||'';
    if(!bearer.startsWith('Bearer '))return respuesta({error:'Cuenta requerida'},401);
