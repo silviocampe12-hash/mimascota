@@ -1,0 +1,232 @@
+/* Registro de mascotas Mimos 1.0 — ilustraciones no incluidas.
+   Componentes preparados para Lola y animales aprobados a futuro. */
+.registro-mascota{
+  --registro-fondo:color-mix(in srgb,var(--mimo-soft,#f5efff) 65%,var(--mimo-surface,#fff));
+  --registro-tinta:var(--mimo-text,#30283a);
+  --registro-linea:var(--mimo-border,#e7dce8);
+  color:var(--registro-tinta);
+  width:min(100%,760px);
+  margin:0 auto;
+  padding:clamp(.5rem,2vw,1.25rem);
+}
+.registro-mascota *{box-sizing:border-box}
+.registro-mascota .registro-form{
+  position:relative;display:grid;gap:clamp(.8rem,2.2vw,1.2rem);
+  padding:clamp(1rem,3.5vw,2rem);
+  background:var(--mimo-surface,#fff);
+  border:1px solid var(--registro-linea);
+  box-shadow:0 12px 40px #17111e0f;
+  border-radius:1.5rem;
+  overflow:hidden;
+}
+.registro-mascota :is(h1,h2,h3,p){margin:0}
+.registro-mascota h1{
+  font-size:clamp(1.5rem,5vw,2rem);
+  line-height:1.18;
+  letter-spacing:-.035em;
+  font-weight:800;
+  max-width:24ch;
+}
+.registro-mascota h1:focus{outline:0}
+.registro-mascota .registro-nota{
+  color:var(--mimo-text,#534457);
+  opacity:.82;
+  line-height:1.55;
+  font-size:clamp(.94rem,2.8vw,1rem);
+}
+.registro-mascota .registro-progreso{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem .65rem;
+  align-items:center;font-size:.83rem;
+  color:var(--mimo-text,#534457);
+}
+.registro-mascota .registro-progreso-texto{font-weight:700}
+.registro-mascota .registro-progreso-cuenta{opacity:.75;font-variant-numeric:tabular-nums}
+.registro-mascota .registro-progreso-pista{
+  grid-column:1/-1;height:5px;border-radius:999px;overflow:hidden;
+  background:var(--registro-linea);
+}
+.registro-mascota .registro-progreso-pista>span{
+  display:block;height:100%;
+  background:var(--mimo-primary,#7a55aa);
+  border-radius:999px;
+  transition:width .18s ease;
+}
+.registro-mascota .registro-lola{
+  display:flex;gap:.75rem;align-items:center;
+  border-radius:1rem;padding:.75rem 1rem;
+  background:var(--registro-fondo);border:1px solid var(--registro-linea);
+}
+.registro-mascota .registro-lola-espacio{
+  flex:none;display:block;width:26px;height:26px;
+  border:2px solid var(--mimo-primary,#7a55aa);
+  border-radius:50%;
+  background:radial-gradient(circle at 40% 38%,var(--mimo-primary,#7a55aa) 0 3px,transparent 3px);
+  opacity:.6;
+}
+.registro-mascota .registro-lola-texto{font-size:.92rem;font-weight:600;line-height:1.45}
+.registro-mascota .registro-ilustracion-reserva{
+  position:absolute;top:2.75rem;right:1.3rem;
+  width:20px;height:20px;opacity:.13;
+  border:2px solid var(--mimo-primary,#7a55aa);border-radius:45% 45% 45% 15%;
+  transform:rotate(25deg);pointer-events:none;z-index:0;
+}
+.registro-mascota .registro-campo{display:grid;gap:.5rem;min-width:0}
+.registro-mascota .registro-etiqueta{font-size:.98rem;line-height:1.25;font-weight:750}
+.registro-mascota .registro-ayuda{font-size:.82rem;line-height:1.4;opacity:.75}
+.registro-mascota :is(input:not([type=radio]),select){
+  font:inherit;min-width:0;max-width:100%;width:100%;height:auto;
+  min-height:48px;padding:.7rem .8rem;
+  border-radius:.78rem;
+  border:1px solid var(--registro-linea);
+  background:var(--mimo-surface,#fff);
+  color:var(--registro-tinta);
+  color-scheme:light dark;
+}
+.registro-mascota input[type=file]{font-size:.85rem;min-height:48px;padding:.55rem}
+.registro-mascota .registro-foto-elegir{
+  display:flex;gap:1rem;align-items:center;
+  padding:.8rem;border-radius:1.15rem;border:1px dashed var(--registro-linea);
+}
+.registro-mascota .registro-foto-controles{display:grid;gap:.35rem;min-width:0;flex:1}
+.registro-mascota .registro-foto-previa{width:104px;flex:none;aspect-ratio:1}
+.registro-mascota .registro-foto,
+.registro-mascota .registro-foto-vacia{
+  width:100%;height:100%;
+  object-fit:cover;border-radius:1rem;
+  border:2px solid var(--registro-linea);
+}
+.registro-mascota .registro-foto-vacia{
+  display:grid;place-items:center;color:var(--mimo-primary,#7a55aa);
+  background:var(--registro-fondo)
+}
+.registro-mascota .registro-foto-vacia svg{width:46px;height:46px;opacity:.65}
+.registro-mascota .registro-radios{
+  display:grid;gap:.6rem;min-width:0;
+  margin:0;padding:0;border:0;
+}
+.registro-mascota .registro-radio{
+  display:flex;align-items:center;gap:.75rem;
+  min-height:49px;padding:.7rem .85rem;border:1px solid var(--registro-linea);
+  border-radius:.8rem;background:var(--mimo-surface,#fff);
+  font-weight:550;cursor:pointer;
+}
+.registro-mascota .registro-radio:has(input:checked){
+  border-color:var(--mimo-primary,#7a55aa);background:var(--registro-fondo);
+}
+.registro-mascota .registro-radio input{
+  accent-color:var(--mimo-primary,#7a55aa);
+  width:19px;height:19px;flex:none;
+}
+.registro-mascota .registro-extra{min-width:0}
+.registro-mascota .registro-edad-campos{
+  display:grid;grid-template-columns:1fr 1fr;gap:.75rem;align-items:end;
+}
+.registro-mascota .registro-navegacion{
+  display:flex;gap:.55rem;flex-wrap:wrap;justify-content:flex-end;
+  padding-top:.45rem;margin-top:.3rem;
+}
+.registro-mascota .registro-btn{
+  font:inherit;font-weight:750;
+  min-height:47px;padding:.65rem 1.1rem;
+  border:1px solid var(--mimo-primary,#7a55aa);
+  border-radius:.8rem;cursor:pointer;
+}
+.registro-mascota .registro-btn-primario{
+  background:var(--mimo-primary,#7a55aa);
+  color:var(--mimo-on-primary,#fff);
+  border-color:var(--mimo-primary,#7a55aa);
+}
+.registro-mascota .registro-btn-secundario{
+  color:var(--mimo-primary,#7a55aa);
+  background:var(--mimo-surface,#fff);
+}
+.registro-mascota .registro-btn:disabled{cursor:wait;opacity:.55}
+.registro-mascota .registro-link{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:42px;min-width:0;
+  padding:.35rem .4rem;border:0;
+  border-radius:.5rem;background:transparent;
+  color:var(--mimo-primary,#7a55aa);
+  font:inherit;font-size:.87rem;font-weight:750;
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+}
+.registro-mascota :is(button,input,select):focus-visible{
+  outline:3px solid var(--mimo-primary,#7a55aa);outline-offset:3px;
+}
+.registro-mascota .registro-error{
+  border:1px solid #b83245;color:#ad273c;
+  border-radius:.8rem;padding:.8rem 1rem;
+  font-weight:650;background:#fff2f3;
+}
+.registro-mascota .registro-guardando{font-weight:700;color:var(--mimo-primary,#7a55aa)}
+.registro-mascota .registro-acta{
+  position:relative;isolation:isolate;
+  display:grid;gap:1.4rem;padding:clamp(1rem,4vw,2rem);
+  background:#fffaf2;color:#3d312c;
+  border:1px solid #c9b9a5;border-radius:.9rem;
+  box-shadow:inset 0 0 0 5px #fffaf2,inset 0 0 0 6px #e9dece;
+}
+.registro-mascota .registro-acta-decoracion{
+  position:absolute;z-index:-1;
+  width:40px;height:40px;border:1px solid #d8b998;opacity:.7;pointer-events:none
+}
+.registro-mascota .registro-acta-decoracion-uno{top:.5rem;left:.5rem;border-right:0;border-bottom:0;border-radius:70% 0 0 0}
+.registro-mascota .registro-acta-decoracion-dos{bottom:.5rem;right:.5rem;border-left:0;border-top:0;border-radius:0 0 70% 0}
+.registro-mascota .registro-acta-encabezado{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:.75rem;flex-wrap:wrap;border-bottom:1px solid #e5d6c7;padding-bottom:.8rem;
+  font-size:.84rem;font-weight:650;
+}
+.registro-mascota .registro-acta-marca{
+  color:#8d563c;font-weight:900;letter-spacing:.1em
+}
+.registro-mascota .registro-acta-contenido{
+  display:grid;grid-template-columns:minmax(120px,160px) minmax(0,1fr);gap:1.1rem;align-items:center;
+}
+.registro-mascota .registro-acta-retrato{width:100%;aspect-ratio:1}
+.registro-mascota .registro-acta-retrato .registro-foto,
+.registro-mascota .registro-acta-retrato .registro-foto-vacia{border:2px solid #e6d4be;background:#f8e9d6;color:#966c53}
+.registro-mascota .registro-acta h2{font-size:clamp(1.6rem,4vw,2.35rem);letter-spacing:-.03em;overflow-wrap:anywhere}
+.registro-mascota .registro-acta dl{display:grid;gap:.6rem;margin:.8rem 0 0}
+.registro-mascota .registro-acta-dato{
+  display:grid;grid-template-columns:105px minmax(0,1fr);gap:.4rem;
+  padding-bottom:.3rem;border-bottom:1px dashed #ddc9b3;font-size:.89rem
+}
+.registro-mascota .registro-acta-dato dt{font-weight:800;color:#705648}
+.registro-mascota .registro-acta-dato dd{margin:0;overflow-wrap:anywhere}
+.registro-mascota .registro-acta-pie{display:flex;align-items:center;gap:.6rem;justify-content:center;
+  font-size:.82rem;font-weight:700;color:#8b6b51}
+.registro-mascota .registro-huella svg{width:26px;height:26px;fill:currentColor}
+.registro-mascota .registro-editar-acta{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .65rem}
+.registro-mascota .registro-editar-acta h2{font-size:.94rem;width:100%}
+.registro-mascota .registro-exito{justify-items:center;text-align:center}
+.registro-mascota .registro-exito-icono{
+  display:grid;place-items:center;border-radius:50%;
+  height:65px;width:65px;background:var(--registro-fondo);
+  color:var(--mimo-primary,#7a55aa);font-size:2rem;font-weight:900;
+}
+.registro-mascota [hidden]{display:none!important}
+.registro-mascota .registro-sr{
+  position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;border:0
+}
+@media(max-width:560px){
+ .registro-mascota{padding:.35rem}
+ .registro-mascota .registro-form{border-radius:1.1rem;padding:1rem}
+ .registro-mascota .registro-foto-elegir{flex-direction:column;align-items:stretch}
+ .registro-mascota .registro-foto-previa{width:95px;align-self:center}
+ .registro-mascota .registro-acta-contenido{grid-template-columns:1fr;justify-items:center}
+ .registro-mascota .registro-acta-retrato{width:min(150px,58vw)}
+ .registro-mascota .registro-acta-resumen{width:100%}
+ .registro-mascota .registro-acta h2{text-align:center}
+ .registro-mascota .registro-navegacion{display:grid;grid-template-columns:1fr 1fr}
+ .registro-mascota .registro-btn-primario{grid-column:1/-1;grid-row:1}
+ .registro-mascota .registro-edad-campos{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+ .registro-mascota *, .registro-mascota *::before, .registro-mascota *::after{
+  animation:none!important;transition:none!important;scroll-behavior:auto!important
+ }
+}
+:root[data-tema=oscuro] .registro-mascota :is(input,select){color-scheme:dark}
+:root[data-tema=oscuro] .registro-mascota .registro-error{background:#45212b;color:#ffd0d4;border-color:#cf7184}
