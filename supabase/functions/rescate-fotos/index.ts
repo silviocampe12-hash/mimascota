@@ -21,7 +21,7 @@ function decodificar(datos){
  return x;
 }
 function escalar(im,limite){
- if(Math.max(im.width,im.height)<=limite)return im;
+ if(Math.max(im.width,im.height)<=limite)return {width:im.width,height:im.height,data:im.data};
  const factor=limite/Math.max(im.width,im.height);
  const w=Math.max(1,Math.floor(im.width*factor)),h=Math.max(1,Math.floor(im.height*factor));
  const out=new Uint8Array(w*h*4);
@@ -39,6 +39,7 @@ function sanear(bytes){
    for(const calidad of [80,65,50,37]){
      const out=jpeg.encode(r,calidad).data;
      if(out.length>0&&out.length<=500000){
+       if(new TextDecoder('latin1').decode(out).includes('Exif'))throw Error('No se pudo eliminar EXIF del JPEG.');
        const verificado=decodificar(out);
        if(verificado.width!==r.width||verificado.height!==r.height)throw Error('La imagen saneada no es íntegra.');
        return new Uint8Array(out);
@@ -72,7 +73,7 @@ Deno.serve(async(req)=>{
        conExif.set(raw.subarray(2),2+app1.length);
        const output=sanear(conExif);
        const salidaTexto=new TextDecoder('latin1').decode(output);
-       if(salidaTexto.includes('Exif'))return respuesta({diagnostico:'Exif presente',indice:salidaTexto.indexOf('Exif'),tamano:output.length,bytes:Array.from(output.slice(Math.max(0,salidaTexto.indexOf('Exif')-8),salidaTexto.indexOf('Exif')+20))},422);
+       if(salidaTexto.includes('Exif'))throw Error('La información Exif no se eliminó.');
        return respuesta({saneador:'operativo',entrada:conExif.length,salida:output.length,
         exif_eliminado:true,formato:'image/jpeg'});
      }catch(error){
