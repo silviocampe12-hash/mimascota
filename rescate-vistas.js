@@ -178,20 +178,52 @@ export function crearVistasRescate(){
  }
  function moderacion(root){
   const p=h('section',{class:'rescate-stack'},h('h1',{},'Moderación de rescates'),
-    h('div',{class:'rescate-lista'},nota('Cargando denuncias…')));
+    h('div',{class:'rescate-lista'},nota('Cargando denuncias y casos ocultos…')));
   const lista=p.querySelector('.rescate-lista');
   if(!esAdmin()){lista.replaceChildren(nota('Solo Administración puede revisar denuncias.'));return p;}
   async function cargar(){
-   try{const datos=await extra('denuncias_moderacion');if(!vivo(root))return;
-    lista.replaceChildren(...(datos.length?datos.map(x=>tarjeta(
-     h('h3',{},x.especie+' · '+x.localidad_publica),
-     nota('Motivo: '+x.motivo+' · '+tiempo(x.creado_en)),x.detalle?nota(x.detalle):null,
-     fila(enlace('Ver caso',casoLink(x.caso_id)),
-      btn('Ocultar caso',async()=>{const motivo=prompt('Motivo que quedará en auditoría:');
-        if(!motivo)return;try{await api.moderarOcultarRescate(x.caso_id,motivo);
-        await extra('resolver_denuncia',{denuncia_id:x.id,decision:'revisada'});cargar();}catch(e){alert(e.message);}}),
-      btn('Revisada',async()=>{await extra('resolver_denuncia',{denuncia_id:x.id,decision:'revisada'});cargar();}),
-      btn('Descartar denuncia',async()=>{await extra('resolver_denuncia',{denuncia_id:x.id,decision:'descartada'});cargar();})))):[nota('Sin denuncias pendientes.')]));
+   try{
+    const [denuncias,ocultos]=await Promise.all([
+      extra('denuncias_moderacion'),extra('casos_ocultos')
+    ]);
+    if(!vivo(root))return;
+    lista.replaceChildren(
+      h('h2',{},'Denuncias pendientes'),
+      ...(denuncias.length?denuncias.map(x=>tarjeta(
+       h('h3',{},x.especie+' · '+x.localidad_publica),
+       nota('Motivo: '+x.motivo+' · '+tiempo(x.creado_en)),
+       x.detalle?nota(x.detalle):null,
+       fila(enlace('Ver caso',casoLink(x.caso_id)),
+        btn('Ocultar caso',async()=>{
+          const motivo=prompt('Motivo de ocultación (quedará auditado):');
+          if(!motivo)return;
+          try{
+            await api.moderarOcultarRescate(x.caso_id,motivo);
+            await extra('resolver_denuncia',{denuncia_id:x.id,decision:'revisada'});
+            cargar();
+          }catch(e){alert(e.message);}
+        }),
+        btn('Revisada',async()=>{
+          try{await extra('resolver_denuncia',{denuncia_id:x.id,decision:'revisada'});cargar();}
+          catch(e){alert(e.message);}
+        }),
+        btn('Descartar denuncia',async()=>{
+          try{await extra('resolver_denuncia',{denuncia_id:x.id,decision:'descartada'});cargar();}
+          catch(e){alert(e.message);}
+        }))
+      )):[nota('Sin denuncias pendientes.')]),
+      h('h2',{},'Casos ocultos'),
+      ...(ocultos.length?ocultos.map(x=>tarjeta(
+       h('h3',{},x.especie+' · '+x.localidad_publica),
+       nota('Ocultado / modificado: '+tiempo(x.actualizado_en)),
+       btn('Restaurar caso',async()=>{
+        const motivo=prompt('Motivo de restauración (queda auditado):');
+        if(!motivo)return;
+        try{await extra('restaurar_caso',{caso_id:x.id,motivo});cargar();}
+        catch(e){alert(e.message);}
+       })
+      )):[nota('No hay casos ocultos.')])
+    );
    }catch(e){if(vivo(root))lista.replaceChildren(err(e));}
   }
   Promise.resolve().then(cargar);return p;
