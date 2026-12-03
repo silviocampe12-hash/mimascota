@@ -229,7 +229,8 @@ export function panelVeterinarioGuiado(inicial){
   if(guardarEnCurso)return;
   error='';try{
    validarPaso(paso,d);
-   if(enviar)for(const index of [0,1,2,3,5,6,8])validarPaso(index,d);
+   if(enviar)for(const index of [0,1,2,3,4,5,6,8])validarPaso(index,d);
+   if(!enviar&&estadoActual==='verificado'){paso++;render();return;}
    guardarEnCurso=true;render();
    if(enviar&&(fotoArchivo||quitarFoto)){
     const {user}=await resultado(sb.auth.getUser());
@@ -245,8 +246,8 @@ export function panelVeterinarioGuiado(inicial){
     }
    }
    const response=await rpc(enviar?'enviar':'guardar',{formulario:d});
-   if(enviar&&response.estado!=='pendiente')throw Error('No se recibió confirmación del envío.');
-   if(enviar){estadoActual='pendiente';visible=false;fotoLimpiar();fotoArchivo=null;}
+   if(enviar&&!['pendiente','verificado'].includes(response.estado))throw Error('No se recibió confirmación del envío.');
+   if(enviar){estadoActual=response.estado;visible=false;fotoLimpiar();fotoArchivo=null;}
    else if(paso<8)paso++;
    render();
   }catch(e){error=e.message||'No se pudieron guardar los datos. Intentá nuevamente.';render();}
@@ -259,7 +260,7 @@ export function panelVeterinarioGuiado(inicial){
     h('h2',{},'¡Gracias por sumarte a Mimos, '+d.personal.nombre+'!'),
     aviso(verificada?'Matrícula verificada. La activación de herramientas específicas se gestionará por separado.':'Inscripción completada. Matrícula pendiente de verificación. Las herramientas profesionales aún no están habilitadas.'),
     !verificada?boton('Verificar mi matrícula',()=>{const m='La presentación de documentación se habilitará desde la sección de verificación del perfil.';root.append(aviso(m));},true):null,
-    !verificada?boton('Corregir mis datos',()=>{visible=true;paso=0;render();}):null,
+    boton(verificada?'Editar mis datos profesionales':'Corregir mis datos',()=>{visible=true;paso=0;render();}),
     boton('Completar mi perfil más adelante',()=>{location.hash='mascota';})));return;
   }
   root.replaceChildren(h('div',{class:'vet-guiado-tarjeta'},
