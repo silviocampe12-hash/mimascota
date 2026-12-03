@@ -1,0 +1,126 @@
+// Rescates MIMOS: alta guiada y revisión antes de publicar.
+import {h} from './seguridad.js?v=15';
+import {cuentaActual} from './sesion.js?v=60';
+import {crearCaso,subirFotoRescate} from './rescate-api.js?v=1';
+const situaciones=[['peligro','Está herido o en peligro'],['perdido_abandonado','Parece perdido o abandonado'],['a_salvo_necesita_ayuda','Está a salvo, pero necesita ayuda'],['no_se','No lo sé']];
+const custodias=[['en_el_lugar','Sigue en el lugar'],['conmigo','Está conmigo'],['con_tercero','Está con otra persona'],['desconocida','No sé dónde está']];
+const especies=['Perro','Gato','Ave','Conejo','Tortuga','Serpiente','Animal silvestre','No identificado','Otro'];
+const necesidades=['Atención veterinaria','Traslado','Resguardo temporal','Agua y alimento','Ayuda para buscar','Encontrar a su familia','Otra ayuda'];
+const base=()=>({tipo:'rescate',situacion:'no_se',custodia:'desconocida',localidad:'',zona:'',ubicacion_privada:'',especie:'Perro',otro:'',metodo:'foto',tamano:'',color:'',pelaje:'',sexo:'',edad:'',senas:'',necesidad:'Atención veterinaria',otraAyuda:'',apodo:'',consentimiento:false});
+const texto=x=>String(x??'').trim();
+const etiqueta=(t,x,on,opts={})=>h('label',{class:'rescate-campo'},h('span',{},t),opts.area?
+ h('textarea',{rows:opts.rows||3,maxlength:opts.max||800,placeholder:opts.placeholder||'',oninput:e=>on(e.target.value)},x||''):
+ opts.opciones?h('select',{onchange:e=>on(e.target.value)},opts.opciones.map(([v,n])=>h('option',{value:v,selected:x===v},n))):
+ h('input',{value:x||'',type:opts.type||'text',maxlength:opts.max||180,placeholder:opts.placeholder||'',oninput:e=>on(e.target.value)}));
+const conjunto=(options,value,on)=>h('div',{class:'rescate-opciones'},...options.map(([v,label])=>h('button',{type:'button',class:'rescate-opcion','aria-pressed':String(value===v),onclick:()=>on(v)},label)));
+const boton=(label,fn,primary=false)=>h('button',{type:'button',class:'rescate-boton'+(primary?' rescate-principal':''),onclick:fn},label);
+const nota=x=>h('p',{class:'rescate-ayuda'},x);
+const key=()=> 'mimos_rescates_borrador_'+(cuentaActual()?.id||'sin-cuenta');
+const rescatar=()=>{try{const a=JSON.parse(sessionStorage.getItem(key())||'null');if(a&&Date.now()-a.time<86400000)return {...base(),...a.data,consentimiento:false};}catch{}return base();};
+const conservar=data=>{try{sessionStorage.setItem(key(),JSON.stringify({time:Date.now(),data:{...data,consentimiento:false}}))}catch{}};
+export function crearFormularioRescate(onVolver,onGuardado){
+ let paso=0,d=rescatar(),archivos=[],ocupado=false,error='',actual=null;
+ const root=h('section',{class:'rescate-formulario'});
+ const fotos=[];
+ const liberar=()=>{for(const url of fotos)URL.revokeObjectURL(url);fotos.length=0;};
+ const set=(k,v)=>{d[k]=v;conservar(d);};
+ const seguir=()=>{if(!d.localidad||d.localidad.trim().length<2)throw Error('Indicá la localidad o elegí ubicación desconocida.');
+  if(!texto(d.especie==='Otro'?d.otro:d.especie))throw Error('Identificá el animal como puedas.');
+  if(!texto(d.necesidad==='Otra ayuda'?d.otraAyuda:d.necesidad))throw Error('Indicá qué ayuda necesita.');
+ };
+ function archivo(){
+  const div=h('div',{class:'rescate-fotos'});
+  const pintar=()=>{liberar();div.replaceChildren(
+   h('label',{class:'rescate-archivo'},'Añadir fotos desde galería o cámara',
+    h('input',{type:'file',multiple:true,accept:'image/jpeg,image/png,image/webp,image/avif',onchange:e=>{
+      for(const f of e.target.files||[]){
+       if(archivos.length>=5)break;
+       if(f.size>12*1024*1024||!['image/jpeg','image/png','image/webp','image/avif'].includes(f.type)){
+         error='Elegí JPG, PNG, WebP o AVIF de hasta 12 MB.';continue;
+       }
+       archivos.push(f);
+      }
+      pintar();
+    }})),nota('Hasta cinco fotos. Ninguna es obligatoria. No te pongas en peligro por conseguirlas.'));
+   archivos.forEach((f,i)=>{
+    const url=URL.createObjectURL(f);fotos.push(url);
+    div.append(h('div',{class:'rescate-foto-item'},h('img',{src:url,alt:'Vista previa de foto '+(i+1)}),
+     h('span',{},f.name),boton('Quitar',()=>{archivos.splice(i,1);pintar();})));
+   });
+   if(error)div.append(h('p',{role:'alert',class:'rescate-error'},error));
+  };pintar();return div;
+ }
+ function validar(){
+  if(paso===1&&!texto(d.localidad))throw Error('Indicá la localidad o elegí que la desconocés.');
+  if(paso===2&&!texto(d.especie==='Otro'?d.otro:d.especie))throw Error('Indicá qué animal observaste.');
+  if(paso===3&&!texto(d.necesidad==='Otra ayuda'?d.otraAyuda:d.necesidad))throw Error('Elegí la ayuda principal.');
+  if(paso===4){seguir();if(!d.consentimiento)throw Error('Revisá y autorizá la información pública.');}
+ }
+ function dibujar(){
+  const titulos=['¿Qué está pasando?','¿Dónde está?','Conozcamos al animal','¿Qué necesita?','Revisá el aviso'];
+  const cambio=(k,v,r=false)=>{set(k,v);if(r)dibujar();};
+  let body;
+  if(paso===0)body=h('div',{class:'rescate-stack'},
+   nota('Podés avisar aunque no tengas al animal bajo tu cuidado.'),
+   h('h3',{},'Tipo de caso'),conjunto([['rescate','Necesita ayuda'],['perdido','Animal perdido'],['encontrado','Animal encontrado']],d.tipo,v=>cambio('tipo',v,true)),
+   h('h3',{},'¿Qué observaste?'),conjunto(situaciones,d.situacion,v=>cambio('situacion',v,true)),
+   h('h3',{},'¿Dónde está ahora?'),conjunto(custodias,d.custodia,v=>cambio('custodia',v,true)));
+  else if(paso===1)body=h('div',{class:'rescate-stack'},
+   nota('No necesitás activar el GPS. La referencia exacta se mantiene privada.'),
+   h('label',{class:'rescate-checkbox'},h('input',{type:'checkbox',checked:d.localidad==='Ubicación desconocida',
+      onchange:e=>{set('localidad',e.target.checked?'Ubicación desconocida':'');dibujar();}}),'No conozco la localidad'),
+   d.localidad==='Ubicación desconocida'?null:etiqueta('Localidad o ciudad',d.localidad,v=>cambio('localidad',v),{max:120,placeholder:'Ej.: Marcos Juárez'}),
+   etiqueta('Zona aproximada (opcional)',d.zona,v=>cambio('zona',v),{max:160}),
+   etiqueta('Referencia exacta para coordinación privada (opcional)',d.ubicacion_privada,v=>cambio('ubicacion_privada',v),{area:true,max:800}),
+   nota('No se publicarán domicilios ni coordenadas precisas.'));
+  else if(paso===2)body=h('div',{class:'rescate-stack'},
+   etiqueta('¿Qué animal es?',d.especie,v=>cambio('especie',v,true),{opciones:especies.map(x=>[x,x])}),
+   d.especie==='Otro'?etiqueta('¿Qué animal?',d.otro,v=>cambio('otro',v),{max:90}):null,
+   h('h3',{},'Elegí la opción más rápida'),conjunto([['foto','Fotografías'],['manual','Describir al animal']],d.metodo,v=>cambio('metodo',v,true)),
+   d.metodo==='foto'?archivo():h('div',{class:'rescate-grid'},
+    ...[['tamano','Tamaño'],['color','Color'],['pelaje','Pelaje'],['sexo','Sexo aparente'],['edad','Edad aproximada']].map(([k,t])=>
+       etiqueta(t+' (opcional)',d[k],v=>cambio(k,v),{max:100})),
+    etiqueta('Señas particulares (opcional)',d.senas,v=>cambio('senas',v),{area:true,max:700})));
+  else if(paso===3)body=h('div',{class:'rescate-stack'},
+   etiqueta('Ayuda principal',d.necesidad,v=>cambio('necesidad',v,true),{opciones:necesidades.map(x=>[x,x])}),
+   d.necesidad==='Otra ayuda'?etiqueta('Describí qué se necesita',d.otraAyuda,v=>cambio('otraAyuda',v),{max:160}):null,
+   etiqueta('Nombre o apodo público (opcional)',d.apodo,v=>cambio('apodo',v),{max:80}),
+   nota('El contacto es por mensajes privados MIMOS. Tu número y correo no se muestran.'),
+   d.situacion==='peligro'?h('p',{class:'rescate-advertencia'},'Si hay peligro inmediato, pedí ayuda presencial profesional o de autoridades. MIMOS no despacha emergencias.'):null);
+  else body=h('div',{class:'rescate-stack'},
+   h('article',{class:'rescate-tarjeta'},h('h2',{},d.especie==='Otro'?d.otro:d.especie),
+    h('p',{},d.localidad+' · '+d.necesidad),nota('Situación: '+situaciones.find(x=>x[0]===d.situacion)?.[1]),
+    nota('Custodia: '+custodias.find(x=>x[0]===d.custodia)?.[1]),
+    nota(d.metodo==='foto'?archivos.length+' fotos seleccionadas; permanecerán privadas hasta revisión':
+       Object.values({tamano:d.tamano,color:d.color,pelaje:d.pelaje,sexo:d.sexo,edad:d.edad,senas:d.senas}).filter(Boolean).join(' · ')||'Sin descripción adicional')),
+   h('label',{class:'rescate-checkbox'},h('input',{type:'checkbox',checked:d.consentimiento,
+     onchange:e=>set('consentimiento',e.target.checked)}),'Confirmo que informo de buena fe y autorizo publicar solo la información visible.'),
+   nota('Revisá que no hayas escrito nombres, domicilios o datos de terceros en los campos públicos.'));
+  const acciones=h('div',{class:'rescate-acciones'},
+   boton(paso===0?'Cancelar':'Anterior',()=>{error='';if(paso){paso--;dibujar();}else onVolver();}),
+   boton(paso===4?(ocupado?'Guardando…':'Publicar aviso'):'Continuar',async()=>{
+    if(ocupado)return;
+    try{validar();error='';if(paso<4){paso++;dibujar();return;}
+     ocupado=true;dibujar();
+     const animal=d.especie==='Otro'?d.otro:d.especie;
+     const need=d.necesidad==='Otra ayuda'?d.otraAyuda:d.necesidad;
+     const desc=d.metodo==='manual'?{tamano:d.tamano,color:d.color,pelaje:d.pelaje,sexo:d.sexo,edad:d.edad,senas:d.senas}:{};
+     const caso=await crearCaso({tipo:d.tipo,situacion:d.situacion,custodia:d.custodia,
+      especie:animal,necesidad:need,descripcion:desc,localidad:d.localidad,
+      zona:d.zona,ubicacion_privada:d.ubicacion_privada,apodo:d.apodo,confirmar_publicacion:true});
+     const errores=[];
+     for(const file of archivos){
+      try{await subirFotoRescate(caso.id,file,{autoriza_publicacion:false})}
+      catch(e){errores.push(e.message);}
+     }
+     sessionStorage.removeItem(key());liberar();archivos=[];
+     onGuardado(caso,errores);
+    }catch(e){error=e.message;ocupado=false;dibujar();}
+   },true));
+  root.replaceChildren(h('p',{class:'rescate-paso'},'Paso '+(paso+1)+' de 5'),
+   h('progress',{value:paso+1,max:5,'aria-label':'Progreso del aviso'}),
+   h('h1',{},titulos[paso]),body,error?h('p',{role:'alert',class:'rescate-error'},error):null,acciones);
+ }
+ dibujar();
+ return {elemento:root,limpiar:liberar};
+}
