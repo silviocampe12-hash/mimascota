@@ -24,7 +24,7 @@ create or replace function public.mimo_vet_registro_v1(accion text, datos jsonb 
 returns jsonb language plpgsql security definer set search_path='' as $mimos$
 declare
   u uuid := auth.uid();
-  correo text;
+  correo_actual text;
   p uuid;
   i mimo_v12_privado.invitaciones%rowtype;
   v mimo_v12_privado.vet_registros%rowtype;
@@ -41,9 +41,9 @@ declare
   n integer;
 begin
   if u is null then raise exception 'Iniciá sesión para continuar.'; end if;
-  select lower(email) into correo from auth.users
+  select lower(email) into correo_actual from auth.users
     where id=u and email_confirmed_at is not null and deleted_at is null and is_anonymous is not true;
-  if correo is null then raise exception 'Primero confirmá el correo de tu cuenta Mimos.'; end if;
+  if correo_actual is null then raise exception 'Primero confirmá el correo de tu cuenta Mimos.'; end if;
   select exists(select 1 from public.permisos where usuario_id=u and rol in ('administrador','superadministrador')) into adm;
   if accion='aceptar' then
     t:=datos->>'token';
@@ -55,7 +55,7 @@ begin
     if not found then raise exception 'El perfil invitado no está disponible.'; end if;
     update mimo_v12_privado.invitaciones invit set usado_en=now(),usado_por=u
       where invit.huella=sha256(convert_to(t,'UTF8')) and invit.finalidad='veterinario'
-        and invit.correo=correo and invit.usado_en is null and invit.revocado_en is null and invit.vence_en>now()
+        and invit.correo=correo_actual and invit.usado_en is null and invit.revocado_en is null and invit.vence_en>now()
       returning * into i;
     if not found then raise exception 'La invitación venció, ya se utilizó o pertenece a otro correo.'; end if;
     if exists(select 1 from mimo_v12_privado.vet_registros where titular=u or perfil_id=p) then
@@ -67,7 +67,7 @@ begin
   if accion='mi' then
     return (select jsonb_build_object('id',a.perfil_id,'estado',a.estado,'datos',a.datos,
       'verificado_en',a.verificado_en,'observacion',a.observacion,'enviado_en',a.enviado_en,
-      'correo',correo) from mimo_v12_privado.vet_registros a
+      'correo',correo_actual) from mimo_v12_privado.vet_registros a
       where a.titular=u and exists(select 1 from mimo_v12_privado.responsables r
         where r.perfil_id=a.perfil_id and r.usuario_id=u)
       and exists(select 1 from public.perfiles_especiales f where f.id=a.perfil_id and f.tipo='veterinario' and f.estado<>'Archivado'));
@@ -133,7 +133,7 @@ begin
     update public.perfiles_especiales f set autorizado=false,estado='Borrador',actualizado_en=now()
       where f.id=v.perfil_id and f.tipo='veterinario';
     return jsonb_build_object('id',v.perfil_id,'estado',case when accion='enviar' then 'pendiente' else 'borrador' end,
-      'datos',payload-'acepta','correo',correo);
+      'datos',payload-'acepta','correo',correo_actual);
   end if;
   if accion='publico' then
     return coalesce((select jsonb_agg(jsonb_build_object(
