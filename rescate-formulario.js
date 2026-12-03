@@ -1,6 +1,6 @@
 // Rescates MIMOS: alta guiada y revisión antes de publicar.
 import {h} from './seguridad.js?v=15';
-import {cuentaActual} from './sesion.js?v=60';
+import {cuentaActual} from './sesion.js?v=61';
 import {crearCaso,subirFotoRescate} from './rescate-api.js?v=1';
 const situaciones=[['peligro','Está herido o en peligro'],['perdido_abandonado','Parece perdido o abandonado'],['a_salvo_necesita_ayuda','Está a salvo, pero necesita ayuda'],['no_se','No lo sé']];
 const custodias=[['en_el_lugar','Sigue en el lugar'],['conmigo','Está conmigo'],['con_tercero','Está con otra persona'],['desconocida','No sé dónde está']];
