@@ -11,8 +11,8 @@ import { crearComunidad } from './comunidad.js?v=55'
 
 import { centroCiudad } from './ubicacion.js?v=32'
 import { crearPersona, mascotasReales, perfilVisible } from './usuario.js?v=24'
-import { accesoRuta, crearAdmin } from './admin.js?v=55'
-import { esAdmin, verificar, salir } from './sesion.js?v=59'
+import { accesoRuta, crearAdmin } from './admin.js?v=60'
+import { esAdmin, verificar, salir } from './sesion.js?v=60'
 import { crearEspeciales } from './perfiles-especiales.js?v=59'
 
 import { misTurnosVista } from './turnos.js?v=53'
