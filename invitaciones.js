@@ -1,4 +1,4 @@
-import {vetRpc,huellaInvitacion,panelAdminVeterinario,panelVeterinario} from './veterinarios.js?v=53';
+import {vetRpc,panelAdminVeterinario,panelVeterinario} from './veterinarios.js?v=54';
 import { sb, resultado, REDIRECT_URL } from './supabase.js?v=11';
 import { h } from './seguridad.js?v=15';
 import {panelGestion,misGrupos,rpcPerfiles} from './perfiles-v17.js?v=47';
@@ -44,7 +44,7 @@ async function panelAdmin(){
 async function misPerfiles(idVet=null){const perfiles=(await rpc('mis_perfiles')).filter(p=>p.id!==idVet);return section('Mis perfiles institucionales',nota('Podés proponer cambios de tu ficha. El equipo de Mimo debe aprobarlos. Esto no acredita identidad profesional.'),...(perfiles.length?perfiles.map(p=>h('article',{},h('h3',{},p.nombre),nota(p.estado),form('Enviar cambios a revisión',async d=>{await rpc('proponer',{perfil_id:p.id,...d});mensaje('Propuesta enviada. La ficha pública no cambió todavía.');},area('zona','Zona de actividad',p.zona,300),area('especies','Especies',p.especies,300),area('descripcion','Presentación',p.descripcion,1200)),panelGestion(p))):[nota('Todavía no administrás ninguna ficha. Solicitá una invitación al equipo de Mimo.') ]));}
 async function cargar(){mensaje('Conectando…');try{if(!sb)throw Error('No se pudo conectar con Supabase.');await verificar();salir.hidden=!usuario;if(!usuario){acceso();mensaje('');return;}
  if(tokenVet){
-  try{await vetRpc('aceptar',{huella:await huellaInvitacion(tokenVet)});tokenVet='';history.replaceState(null,'',location.pathname+location.search);}
+  try{await vetRpc('aceptar',{token:tokenVet});tokenVet='';history.replaceState(null,'',location.pathname+location.search);}
   catch(e){root.replaceChildren(section('Invitación veterinaria',nota(e.message),nota('Cuenta actual: '+usuario.email),button('Cambiar de cuenta',async()=>{await resultado(sb.auth.signOut({scope:'local'}));await cargar();},true),button('Volver',()=>{tokenVet='';return cargar();},true)));mensaje('');return;}
  }
  if(tokenVoluntario){root.replaceChildren(section('Aceptar invitación de voluntariado',h('p',{},'Cuenta actual: '+usuario.email),nota('La invitación solo se puede aceptar desde el correo confirmado al que fue enviada. No otorga permisos de administrador.'),button('Aceptar y vincularme al grupo',async()=>{await rpcPerfiles('aceptar_voluntario',{token:tokenVoluntario});tokenVoluntario='';await cargar();mensaje('Vinculación confirmada.');}),button('Cambiar de cuenta',async()=>{await resultado(sb.auth.signOut({scope:'local'}));await cargar();},true)));mensaje('');return;}
