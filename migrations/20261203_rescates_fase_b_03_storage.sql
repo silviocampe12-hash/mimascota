@@ -14,7 +14,7 @@ returns boolean language sql security definer set search_path='' stable as $acce
      and (
        (accion='escribir' and m.autor_id=auth.uid() and m.estado='reservado')
        or
-       (accion='borrar' and m.autor_id=auth.uid() and m.estado in ('reservado','privado'))
+       (accion='borrar' and m.autor_id=auth.uid() and m.estado in ('reservado','privado','oculto'))
        or
        (accion='leer' and (
          m.autor_id=auth.uid()
