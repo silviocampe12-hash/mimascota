@@ -22,7 +22,7 @@ const casoLink=id=>'#rescate/caso/'+id;
 const mapLink='#rescate/mapa';
 export function crearVistasRescate(){
  let activo=null,limpieza=()=>{},mapaLimpieza=()=>{},timer=null;
- const ir=hash=>{if(location.hash!==hash)location.hash=hash;else activo&&mostrar()}; 
+ const ir=hash=>{if(location.hash!==hash)location.hash=hash;else window.dispatchEvent(new Event('hashchange'));}; 
  function salirVista(){limpieza();limpieza=()=>{};mapaLimpieza();mapaLimpieza=()=>{};if(timer){clearInterval(timer);timer=null;}}
  const barra=()=>h('nav',{class:'rescate-barra','aria-label':'Búsquedas comunitarias'},enlace('Búsquedas','#perdidos'),
    enlace('Rescates','#ayuda'),enlace('Mapa de avistamientos',mapLink),enlace('Siguiendo','#rescate/seguimientos'),
@@ -52,7 +52,6 @@ export function crearVistasRescate(){
   return root;
  }
  const vivo=root=>root===activo&&root.isConnected;
- function mostrar(){if(!activo)return;const next=vista();activo.replaceChildren(...next.childNodes);}
  function listado(root,origen){
   const perdidos=origen==='perdidos';
   const panel=h('section',{class:'rescate-stack'},h('header',{class:'rescate-cabecera'},
