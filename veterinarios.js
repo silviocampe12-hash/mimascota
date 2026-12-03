@@ -3,7 +3,8 @@ import {sb,resultado,REDIRECT_URL} from './supabase.js?v=11';
 import {PAISES} from './ubicacion.js?v=32';
 import {descargarFicha} from './veterinarios-pdf.js?v=46';
 import {panelTurnos} from './turnos.js?v=53';
-export const vetRpc=(accion,datos={})=>resultado(sb.rpc('mimo_vet_v1',{accion,datos}));
+import {panelVeterinarioGuiado} from './veterinarios-registro.js?v=1';
+export const vetRpc=(accion,datos={})=>resultado(sb.rpc(['mi','aceptar','guardar','enviar','publico','revisar_estado'].includes(accion)?'mimo_vet_registro_v1':'mimo_vet_v1',{accion,datos}));
 export const guardRpc=(accion,datos={})=>resultado(sb.rpc('mimo_vet_guardias_v1',{accion,datos}));
 export const huellaInvitacion=async token=>{
  if(!/^[0-9a-f]{64}$/.test(token))throw Error('Invitación inválida');
@@ -48,7 +49,8 @@ const titulos=['Datos personales','Datos profesionales veterinarios','Clínica (
 const bool=v=>v?'si':'no';
 const dato=(t,v)=>v?h('p',{},h('strong',{},t+': '),String(v)):null;
 function resumen(d){const p=d.profesional||{},a=d.personal||{};return h('div',{},dato('Titular',[a.nombre,a.apellido].filter(Boolean).join(' ')),dato('Nombre profesional',p.nombre),dato('Matrícula',p.matricula),dato('Entidad',p.entidad),dato('Jurisdicción',p.jurisdiccion),dato('Localidad',p.localidad),dato('Servicios',p.servicios),dato('Perfil público',bool(d.solicita)),dato('Clínica',d.tiene_clinica?d.clinica.nombre||'Borrador':'No'),dato('Estética',d.tiene_estetica?d.estetica.servicios||'Borrador':'No'),nota('La matrícula se considera declarada hasta la revisión administrativa. No se requiere comprar publicidad.'));}
-export function panelVeterinario(inicial){
+export function panelVeterinario(inicial){return panelVeterinarioGuiado(inicial);}
+function panelVeterinarioAnterior(inicial){
  const root=h('section',{class:'vet-pila'}),msg=estado();let d={...inicial},paso=0,editando=false;
  function show(){
   if(!editando){
@@ -103,6 +105,23 @@ export async function directorioVeterinario(){return vetRpc('publico');}
 function publicImage(s,alt){return fotoValida(s)?h('img',{class:'vet-publica-foto',src:s,alt,loading:'lazy'}):null;}
 function agendaDesplegable(id,tipo){const body=h('div',{}),details=h('details',{},h('summary',{},'Consultar turnos'),body);details.addEventListener('toggle',()=>{if(details.open&&!body.childElementCount)body.append(panelTurnos(id,tipo));});return details;}
 export function tarjetaVeterinariaPublica(x,tipo){
+  if(x.registroNuevo){
+    if(tipo!=='profesional')return null;
+    const contacts=x.contactos||{},inst=Array.isArray(x.consultorios)?x.consultorios:[];
+    const src=x.foto_path?sb.storage.from('mimo-veterinarios-publico-v1').getPublicUrl(x.foto_path).data.publicUrl:'';
+    const etiquetas={perros:'Perros',gatos:'Gatos',aves:'Aves',exoticos:'Animales exóticos',equinos:'Equinos',granja:'Animales de granja',otros:'Otros animales'};
+    return card(h('h3',{},x.nombre||'Profesional veterinario'),
+      nota(x.estado==='verificado'?'Matrícula verificada':'Matrícula pendiente de verificación · Profesional no verificado'),
+      src?h('img',{class:'vet-publica-foto',src,alt:'Fotografía profesional de '+x.nombre,loading:'lazy'}):h('span',{'aria-hidden':'true'},'✚'),
+      dato('Matrícula declarada',[x.matricula?.numero,x.matricula?.jurisdiccion].filter(Boolean).join(' · ')),
+      dato('Animales atendidos',(x.animales||[]).map(k=>etiquetas[k]||k).join(', ')),
+      dato('Servicios',(x.servicios||[]).join(', ')),
+      dato('Modalidades',(x.modalidades||[]).join(', ')),
+      ...inst.map(c=>h('div',{class:'vet-review'},h('h4',{},c.nombre),dato('Lugar',[c.calle,c.ciudad,c.provincia].filter(Boolean).join(', ')),
+        dato('WhatsApp',c.contactos?.whatsapp),dato('Teléfono',c.contactos?.telefono))),
+      dato('WhatsApp',contacts.whatsapp),dato('Teléfono',contacts.telefono),dato('Correo profesional',contacts.correoPublico),
+      dato('Presentación',x.presentacion));
+  }
  const d=tipo==='profesional'?x.profesional:tipo==='clinica'?x.clinica?.datos:x.estetica?.datos;if(!d)return null;
  const nombre=tipo==='profesional'?d.nombre:tipo==='clinica'?d.nombre:'Estética · '+(x.estetica?.establecimiento||x.clinica?.datos?.nombre||'Establecimiento veterinario');
  const omit=new Set(['foto','logo','trabajo1','trabajo2','nombre','lat','lng']);const campos=Object.entries(d).filter(([k,v])=>v&&!omit.has(k));const etiquetas={matricula:'Matrícula',jurisdiccion:'Jurisdicción',entidad:'Entidad emisora',pais:'País',provincia:'Provincia',localidad:'Localidad',especies:'Especies',atencion:'Atención',cobertura:'Cobertura',telefono:'Teléfono',whatsapp:'WhatsApp',servicios:'Servicios',modalidad:'Modalidad',especialidades:'Especialidades',titulos:'Títulos y capacitaciones',experiencia:'Años de experiencia',descripcion:'Descripción',horarios:'Horarios',redes:'Redes sociales',web:'Sitio web',direccion:'Dirección',urgencias:'Urgencias',tamanos:'Tamaños',contacto:'Contacto de estética',responsable:'Responsable de estética',tarifas:'Tarifas orientativas'};
