@@ -3,7 +3,7 @@ import {sb,resultado,REDIRECT_URL} from './supabase.js?v=11';
 import {PAISES} from './ubicacion.js?v=32';
 import {descargarFicha} from './veterinarios-pdf.js?v=46';
 import {panelTurnos} from './turnos.js?v=53';
-import {panelVeterinarioGuiado} from './veterinarios-registro.js?v=2';
+import {panelVeterinarioGuiado,avatarVeterinarioCodigo} from './veterinarios-registro.js?v=3';
 export const vetRpc=(accion,datos={})=>resultado(sb.rpc(['mi','aceptar','guardar','enviar','publico','revisar_estado'].includes(accion)?'mimo_vet_registro_v1':'mimo_vet_v1',{accion,datos}));
 export const guardRpc=(accion,datos={})=>resultado(sb.rpc('mimo_vet_guardias_v1',{accion,datos}));
 export const huellaInvitacion=async token=>{
@@ -112,7 +112,7 @@ export function tarjetaVeterinariaPublica(x,tipo){
     const etiquetas={perros:'Perros',gatos:'Gatos',aves:'Aves',exoticos:'Animales exóticos',equinos:'Equinos',granja:'Animales de granja',otros:'Otros animales'};
     return card(h('h3',{},x.nombre||'Profesional veterinario'),
       nota(x.estado==='verificado'?'Matrícula verificada':'Matrícula pendiente de verificación · Profesional no verificado'),
-      src?h('img',{class:'vet-publica-foto',src,alt:'Fotografía profesional de '+x.nombre,loading:'lazy'}):h('span',{'aria-hidden':'true'},'✚'),
+      src?h('img',{class:'vet-publica-foto',src,alt:'Fotografía profesional de '+x.nombre,loading:'lazy'}):h('span',{class:'vet-guiado-icono','aria-hidden':'true'},avatarVeterinarioCodigo()),
       dato('Matrícula declarada',[x.matricula?.numero,x.matricula?.jurisdiccion].filter(Boolean).join(' · ')),
       dato('Animales atendidos',(x.animales||[]).map(k=>etiquetas[k]||k).join(', ')),
       dato('Servicios',(x.servicios||[]).join(', ')),
