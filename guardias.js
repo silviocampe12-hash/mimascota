@@ -1,4 +1,4 @@
-import {guardiasPublicasVista} from './veterinarios.js?v=57';
+import {guardiasPublicasVista} from './veterinarios.js?v=58';
 import { almacen } from './almacenamiento.js?v=15';
 // Mimo: guardias veterinarias. Prototipo local, sin verificación profesional.
 import { h } from './seguridad.js?v=15';
