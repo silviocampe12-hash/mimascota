@@ -5,7 +5,8 @@ import { h, limpiar, numero, leer, guardar } from './seguridad.js?v=15'
 import { VETS, PRODUCTOS } from './datos.js'
 import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=55'
 import { crearVistaGuardias } from './guardias.js?v=58'
-import { crearAyuda } from './ayuda.js?v=53'
+import { crearAyuda } from './ayuda.js?v=54'
+import { crearVistasRescate } from './rescate-vistas.js?v=1'
 import { crearBiblioteca } from './biblioteca.js?v=15'
 import { crearComunidad } from './comunidad.js?v=55'
 
@@ -29,6 +30,7 @@ const pesos = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS
 const perfiles = crearVistaMascotas(render)
 const vistaGuardias = crearVistaGuardias(render)
 const ayuda = crearAyuda(render)
+const rescates = crearVistasRescate()
 const biblioteca = crearBiblioteca(render)
 const comunidad = crearComunidad(render)
 const persona = crearPersona(render)
@@ -79,9 +81,12 @@ const vistas = {
     h('p', { class: 'pronto' }, 'Estamos armando la tienda. Por ahora podés mirar qué va a tener.'),
     h('div', { class: 'grilla' }, estado.productos.slice(0, 6).map((p) => h('article', { class: 'tarjeta' }, h('h3', {}, p.nombre), h('p', {}, pesos.format(p.precio)), h('button', { class: 'btn', disabled: true }, 'Disponible pronto'))))),
 
-  perdidos: ayuda.perdidos,
+  perdidos: () => rescates.vista('perdidos'),
+  'perdidos-local': ayuda.perdidos,
   fauna: ayuda.fauna,
-  ayuda: ayuda.rescates,
+  ayuda: () => rescates.vista('ayuda'),
+  'ayuda-local': ayuda.rescates,
+  rescate: () => rescates.vista('rescate'),
   persona: persona.vista,
   biblioteca,
 
@@ -124,6 +129,7 @@ function render() {
   limpiarMedios()
   limpiarMediosSociales()
   ayuda.limpiar()
+  rescates.limpiar()
   comunidad.limpiar()
   persona.limpiar()
   const fragmento=location.hash.slice(1),[solicitada,detalle]=fragmento.split('/');
