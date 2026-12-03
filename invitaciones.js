@@ -1,4 +1,4 @@
-import {vetRpc,panelAdminVeterinario,panelVeterinario} from './veterinarios.js?v=57';
+import {vetRpc,panelVeterinario} from './veterinarios.js?v=57';
 import { sb, resultado, REDIRECT_URL } from './supabase.js?v=11';
 import { h } from './seguridad.js?v=15';
 import {panelGestion,misGrupos,rpcPerfiles} from './perfiles-v17.js?v=47';
@@ -62,7 +62,7 @@ async function cargar(){mensaje('Conectando…');try{if(!sb)throw Error('No se p
       }
     }catch(e){console.warn('No se pudo precompletar el nombre del perfil personal:',e.message);}
   }
- const partes=admin?await panelAdmin():[];const mis=await misPerfiles(vet?.id);const grupos=await misGrupos(cargar).catch(e=>section('Mis grupos',nota('No se pudo consultar: '+e.message)));root.replaceChildren(...[h('h1',{},admin?'Administración de invitaciones':'Administrá tu perfil institucional'),nota(usuario.email),admin?panelAdminVeterinario():null,vet?panelVeterinario(vet):null,...partes,mis,grupos].filter(Boolean));mensaje('');
+ const partes=admin?await panelAdmin():[];const mis=await misPerfiles(vet?.id);const grupos=await misGrupos(cargar).catch(e=>section('Mis grupos',nota('No se pudo consultar: '+e.message)));root.replaceChildren(...[h('h1',{},admin?'Administración de invitaciones':'Administrá tu perfil institucional'),nota(usuario.email),vet?panelVeterinario(vet):null,...partes,mis,grupos].filter(Boolean));mensaje('');
  }catch(e){root.replaceChildren(h('p',{},'No se pudo cargar esta sección.'),button('Reintentar',cargar,true));mensaje(e.message,true);}}
 salir.addEventListener('click',async()=>{try{await resultado(sb.auth.signOut({scope:'local'}));await cargar();}catch(e){mensaje(e.message,true);}});
 cargar();
