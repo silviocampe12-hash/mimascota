@@ -78,7 +78,19 @@ export async function subirFotoRescate(caso_id,archivo,{avistamiento_id=null,aut
   try{
     await resultado(fotoBucket().upload(reserva.ruta,blob,{contentType:'image/jpeg',upsert:false}));
     subida=true;
-    return await rpc('confirmar_foto',{caso_id,id:reserva.id});
+    const confirmacion=await rpc('confirmar_foto',{caso_id,id:reserva.id});
+    // Solo un servidor con service_role puede acreditar que el JPEG no contiene EXIF.
+    // Si falla el saneado, el archivo permanece privado y nunca se declara público.
+    let saneada=false;
+    let aviso='';
+    try{
+      const validada=await resultado(sb.functions.invoke('rescate-fotos',{
+        body:{caso_id,medio_id:reserva.id}
+      }));
+      saneada=validada?.saneada===true;
+      if(!saneada)aviso='La fotografía está privada, pendiente de revisión técnica.';
+    }catch(e){aviso='La fotografía está privada. No se pudo completar el saneado: '+e.message;}
+    return {...confirmacion,saneada,aviso};
   }catch(error){
     // La reserva y el objeto no deben quedar marcados como publicados.
     try{
