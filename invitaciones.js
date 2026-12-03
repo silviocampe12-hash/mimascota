@@ -88,7 +88,7 @@ async function cargar(){mensaje('Conectando…');try{if(!sb)throw Error('No se p
    if(!vet){
      root.replaceChildren(section('Crear perfil profesional',
        nota('No pudimos cargar el formulario veterinario.'),
-       button('Reintentar',cargar,true)));
+       button('Reintentar',()=>{registroAdminTemporal=true;return cargar();},true)));
      mensaje('No se encontró el borrador profesional.',true);
      return;
    }
