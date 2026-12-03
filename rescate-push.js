@@ -13,13 +13,15 @@ export const estadoPushRescate=()=>({
 });
 export async function configurarPushRescate(){
  if(!estadoPushRescate().compatible)throw Error('Este navegador no permite notificaciones push.');
- const datos=await rpc('clave');
- if(!datos?.habilitado||!datos?.clave)throw Error('El envío push todavía no está habilitado en MIMOS; podés recibir alertas internas.');
+ // El permiso debe pedirse durante el gesto del usuario; una consulta previa
+ // a Supabase puede perder la activación que exigen Android y Safari.
  if(Notification.permission==='denied')throw Error('Bloqueaste las notificaciones. Podés seguir la búsqueda con avisos internos.');
  if(Notification.permission!=='granted'){
    const permiso=await Notification.requestPermission();
    if(permiso!=='granted')throw Error('No autorizaste notificaciones. Los avisos internos permanecen disponibles.');
  }
+ const datos=await rpc('clave');
+ if(!datos?.habilitado||!datos?.clave)throw Error('El envío push todavía no está habilitado en MIMOS; podés recibir alertas internas.');
  const reg=await navigator.serviceWorker.register('./rescate-sw.js',{scope:'./'});
  await navigator.serviceWorker.ready;
  let subscription=await reg.pushManager.getSubscription();
