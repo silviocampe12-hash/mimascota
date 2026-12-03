@@ -113,11 +113,11 @@ begin
       if length(coalesce(payload->'contactos'->>'correoPublico',''))>254 or
         (coalesce(payload->'contactos'->>'correoPublico','')<>'' and payload->'contactos'->>'correoPublico' !~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$') then
         raise exception 'Revisá el correo profesional público.'; end if;
-      if exists(select 1 from jsonb_array_elements_text(payload->'modalidades') v where v not in ('consultorio','domicilio','distancia','guardias')) then
+      if exists(select 1 from jsonb_array_elements_text(payload->'modalidades') as elem(valor) where elem.valor not in ('consultorio','domicilio','distancia','guardias')) then
         raise exception 'Hay una modalidad desconocida.'; end if;
-      if exists(select 1 from jsonb_array_elements_text(payload->'animales') v where v not in ('perros','gatos','aves','exoticos','equinos','granja','otros')) then
+      if exists(select 1 from jsonb_array_elements_text(payload->'animales') as elem(valor) where elem.valor not in ('perros','gatos','aves','exoticos','equinos','granja','otros')) then
         raise exception 'Hay una categoría de animales desconocida.'; end if;
-      if exists(select 1 from jsonb_array_elements_text(payload->'servicios') v where v not in ('clinica','vacunacion','diagnostico','odontologia','cirugia','rehabilitacion','nutricion','otros')) then
+      if exists(select 1 from jsonb_array_elements_text(payload->'servicios') as elem(valor) where elem.valor not in ('clinica','vacunacion','diagnostico','odontologia','cirugia','rehabilitacion','nutricion','otros')) then
         raise exception 'Hay una categoría de servicios desconocida.'; end if;
       if coalesce((payload->>'acepta')::boolean,false) is not true then raise exception 'Necesitamos tu aceptación expresa de las condiciones.'; end if;
       if jsonb_array_length(coalesce(payload->'modalidades','[]'::jsonb))<1 then raise exception 'Elegí al menos una modalidad de atención.'; end if;
