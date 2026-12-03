@@ -12,7 +12,7 @@ begin
     then raise exception 'La cuenta no puede revisar esta foto.';end if;
  if accion='consultar' then
    return jsonb_build_object('ruta',m.ruta,'caso_id',m.caso_id,'id',m.id,
-     'publicacion_autorizada',m.autoriza_publicacion);
+     'publicacion_autorizada',m.autoriza_publicacion,'saneada',m.saneada_en is not null);
  end if;
  if accion='confirmar' then
    if not exists(select 1 from storage.objects o where o.bucket_id='mimo-rescates-v1'
