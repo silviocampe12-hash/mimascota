@@ -4,14 +4,14 @@ returns boolean language sql security definer set search_path='' stable as $acce
  select auth.uid() is not null and exists (
    select 1 from mimo_rescates_privado.medios m
    join mimo_rescates_privado.casos c on c.id=m.caso_id
-   where m.ruta=ruta
-     and ruta = m.autor_id::text||'/'||m.caso_id::text||'/'||m.id::text||'.jpg'
+   where m.ruta=$1
+     and $1 = m.autor_id::text||'/'||m.caso_id::text||'/'||m.id::text||'.jpg'
      and (
-       (accion='escribir' and m.autor_id=auth.uid() and m.estado='reservado')
+       ($2='escribir' and m.autor_id=auth.uid() and m.estado='reservado')
        or
-       (accion='borrar' and m.autor_id=auth.uid() and m.estado in ('reservado','privado','oculto'))
+       ($2='borrar' and m.autor_id=auth.uid() and m.estado in ('reservado','privado','oculto'))
        or
-       (accion='leer' and (
+       ($2='leer' and (
          m.autor_id=auth.uid()
          or c.creador_id=auth.uid()
          or exists(select 1 from public.permisos a
