@@ -146,10 +146,8 @@ export function crearRegistroMascota({guardar,cancelar,abrirPerfil}){
  }
  function fotoVista(){
   if(fotoURL)return h('img',{class:'registro-foto',src:fotoURL,alt:'Foto elegida de tu mascota'});
-  const svg=h('svg',{viewBox:'0 0 64 64','aria-hidden':'true',fill:'none'});
-  for(const [x,y] of [[17,20],[29,12],[42,14],[50,25]])svg.append(h('ellipse',{cx:x,cy:y,rx:5,ry:7,fill:'currentColor'}));
-  svg.append(h('path',{d:'M15 44c-1-9 8-16 17-17 9 1 17 8 17 17 0 12-12 12-17 9-6 3-17 3-17-9Z',fill:'currentColor'}));
-  return h('div',{class:'registro-foto-vacia',role:'img','aria-label':'Sin foto todavía'},svg);
+  return h('div',{class:'registro-foto-vacia',role:'img','aria-label':'Sin foto todavía'},
+    h('span',{'aria-hidden':'true'},huella('perro')));
  }
  function inicio(){
   const nombre=h('input',{id:'registro-nombre',type:'text',maxlength:40,required:true,autocomplete:'off',value:estado.nombre,placeholder:'Por ejemplo, Luna'});
