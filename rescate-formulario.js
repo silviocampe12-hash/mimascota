@@ -1,12 +1,13 @@
 // Rescates MIMOS: alta guiada y revisión antes de publicar.
 import {h} from './seguridad.js?v=15';
 import {cuentaActual} from './sesion.js?v=62';
+import {mascotasReales} from './usuario.js?v=24';
 import {crearCaso,subirFotoRescate} from './rescate-api.js?v=2';
 const situaciones=[['peligro','Está herido o en peligro'],['perdido_abandonado','Parece perdido o abandonado'],['a_salvo_necesita_ayuda','Está a salvo, pero necesita ayuda'],['no_se','No lo sé']];
 const custodias=[['en_el_lugar','Sigue en el lugar'],['conmigo','Está conmigo'],['con_tercero','Está con otra persona'],['desconocida','No sé dónde está']];
 const especies=['Perro','Gato','Ave','Conejo','Tortuga','Serpiente','Animal silvestre','No identificado','Otro'];
 const necesidades=['Atención veterinaria','Traslado','Resguardo temporal','Agua y alimento','Ayuda para buscar','Encontrar a su familia','Otra ayuda'];
-const base=()=>({tipo:'rescate',situacion:'no_se',custodia:'desconocida',localidad:'',zona:'',ubicacion_privada:'',especie:'Perro',otro:'',metodo:'foto',tamano:'',color:'',pelaje:'',sexo:'',edad:'',senas:'',necesidad:'Atención veterinaria',otraAyuda:'',apodo:'',consentimiento:false,autorizaFotos:false});
+const base=()=>({tipo:'rescate',situacion:'no_se',custodia:'desconocida',localidad:'',zona:'',ubicacion_privada:'',especie:'Perro',otro:'',metodo:'foto',tamano:'',color:'',pelaje:'',sexo:'',edad:'',senas:'',necesidad:'Atención veterinaria',otraAyuda:'',apodo:'',mascotaId:'',consentimiento:false,autorizaFotos:false});
 const texto=x=>String(x??'').trim();
 const etiqueta=(t,x,on,opts={})=>h('label',{class:'rescate-campo'},h('span',{},t),opts.area?
  h('textarea',{rows:opts.rows||3,maxlength:opts.max||800,placeholder:opts.placeholder||'',oninput:e=>on(e.target.value)},x||''):
@@ -59,6 +60,7 @@ export function crearFormularioRescate(onVolver,onGuardado){
  function dibujar(){
   const titulos=['¿Qué está pasando?','¿Dónde está?','Conozcamos al animal','¿Qué necesita?','Revisá el aviso'];
   const cambio=(k,v,r=false)=>{set(k,v);if(r)dibujar();};
+  const misMascotas=mascotasReales();
   let body;
   if(paso===0)body=h('div',{class:'rescate-stack'},
    nota('Podés avisar aunque no tengas al animal bajo tu cuidado.'),
@@ -74,6 +76,8 @@ export function crearFormularioRescate(onVolver,onGuardado){
    etiqueta('Referencia exacta para coordinación privada (opcional)',d.ubicacion_privada,v=>cambio('ubicacion_privada',v),{area:true,max:800}),
    nota('No se publicarán domicilios ni coordenadas precisas.'));
   else if(paso===2)body=h('div',{class:'rescate-stack'},
+   misMascotas.length?etiqueta('¿Es una mascota de tu cuenta MIMOS? (opcional)',d.mascotaId,
+      v=>cambio('mascotaId',v),{opciones:[['','No vincular mascota'],...misMascotas.map(x=>[x.id,(x.nombre||'Mascota')+' · '+(x.especie||'Animal')])]}):null,
    etiqueta('¿Qué animal es?',d.especie,v=>cambio('especie',v,true),{opciones:especies.map(x=>[x,x])}),
    d.especie==='Otro'?etiqueta('¿Qué animal?',d.otro,v=>cambio('otro',v),{max:90}):null,
    h('h3',{},'Elegí la opción más rápida'),conjunto([['foto','Fotografías'],['manual','Describir al animal']],d.metodo,v=>cambio('metodo',v,true)),
@@ -111,7 +115,7 @@ export function crearFormularioRescate(onVolver,onGuardado){
      const desc=d.metodo==='manual'?{tamano:d.tamano,color:d.color,pelaje:d.pelaje,sexo:d.sexo,edad:d.edad,senas:d.senas}:{};
      const caso=await crearCaso({tipo:d.tipo,situacion:d.situacion,custodia:d.custodia,
       especie:animal,necesidad:need,descripcion:desc,localidad:d.localidad,
-      zona:d.zona,ubicacion_privada:d.ubicacion_privada,apodo:d.apodo,confirmar_publicacion:true});
+      zona:d.zona,ubicacion_privada:d.ubicacion_privada,apodo:d.apodo,mascota_id:d.mascotaId||null,confirmar_publicacion:true});
      const errores=[];
      for(const file of archivos){
       try{await subirFotoRescate(caso.id,file,{autoriza_publicacion:d.autorizaFotos===true})}
