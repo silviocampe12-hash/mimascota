@@ -160,7 +160,7 @@ begin
       'domicilio',jsonb_build_object('localidades',a.datos->'domicilio'->>'localidades','zonas',a.datos->'domicilio'->>'zonas',
         'horarios',a.datos->'domicilio'->'horarios'),
       'distancia',a.datos->'distancia'
-    ) order by a.enviado_en desc),'[]'::jsonb)
+    ) order by a.enviado_en desc)
     from mimo_v12_privado.vet_registros a
     join public.perfiles_especiales f on f.id=a.perfil_id
     where a.enviado_en is not null and a.estado in ('pendiente','verificado','observado')
