@@ -6,7 +6,7 @@ const situaciones=[['peligro','Está herido o en peligro'],['perdido_abandonado'
 const custodias=[['en_el_lugar','Sigue en el lugar'],['conmigo','Está conmigo'],['con_tercero','Está con otra persona'],['desconocida','No sé dónde está']];
 const especies=['Perro','Gato','Ave','Conejo','Tortuga','Serpiente','Animal silvestre','No identificado','Otro'];
 const necesidades=['Atención veterinaria','Traslado','Resguardo temporal','Agua y alimento','Ayuda para buscar','Encontrar a su familia','Otra ayuda'];
-const base=()=>({tipo:'rescate',situacion:'no_se',custodia:'desconocida',localidad:'',zona:'',ubicacion_privada:'',especie:'Perro',otro:'',metodo:'foto',tamano:'',color:'',pelaje:'',sexo:'',edad:'',senas:'',necesidad:'Atención veterinaria',otraAyuda:'',apodo:'',consentimiento:false});
+const base=()=>({tipo:'rescate',situacion:'no_se',custodia:'desconocida',localidad:'',zona:'',ubicacion_privada:'',especie:'Perro',otro:'',metodo:'foto',tamano:'',color:'',pelaje:'',sexo:'',edad:'',senas:'',necesidad:'Atención veterinaria',otraAyuda:'',apodo:'',consentimiento:false,autorizaFotos:false});
 const texto=x=>String(x??'').trim();
 const etiqueta=(t,x,on,opts={})=>h('label',{class:'rescate-campo'},h('span',{},t),opts.area?
  h('textarea',{rows:opts.rows||3,maxlength:opts.max||800,placeholder:opts.placeholder||'',oninput:e=>on(e.target.value)},x||''):
@@ -77,7 +77,11 @@ export function crearFormularioRescate(onVolver,onGuardado){
    etiqueta('¿Qué animal es?',d.especie,v=>cambio('especie',v,true),{opciones:especies.map(x=>[x,x])}),
    d.especie==='Otro'?etiqueta('¿Qué animal?',d.otro,v=>cambio('otro',v),{max:90}):null,
    h('h3',{},'Elegí la opción más rápida'),conjunto([['foto','Fotografías'],['manual','Describir al animal']],d.metodo,v=>cambio('metodo',v,true)),
-   d.metodo==='foto'?archivo():h('div',{class:'rescate-grid'},
+   d.metodo==='foto'?h('div',{class:'rescate-stack'},archivo(),
+     h('label',{class:'rescate-checkbox'},
+       h('input',{type:'checkbox',checked:d.autorizaFotos,onchange:e=>set('autorizaFotos',e.target.checked)}),
+       'Autorizo que mis fotografías puedan publicarse una vez saneadas y revisadas por el responsable.'),
+     nota('Aunque autorices, ninguna foto se publica automáticamente.')):h('div',{class:'rescate-grid'},
     ...[['tamano','Tamaño'],['color','Color'],['pelaje','Pelaje'],['sexo','Sexo aparente'],['edad','Edad aproximada']].map(([k,t])=>
        etiqueta(t+' (opcional)',d[k],v=>cambio(k,v),{max:100})),
     etiqueta('Señas particulares (opcional)',d.senas,v=>cambio('senas',v),{area:true,max:700})));
@@ -91,7 +95,7 @@ export function crearFormularioRescate(onVolver,onGuardado){
    h('article',{class:'rescate-tarjeta'},h('h2',{},d.especie==='Otro'?d.otro:d.especie),
     h('p',{},d.localidad+' · '+d.necesidad),nota('Situación: '+situaciones.find(x=>x[0]===d.situacion)?.[1]),
     nota('Custodia: '+custodias.find(x=>x[0]===d.custodia)?.[1]),
-    nota(d.metodo==='foto'?archivos.length+' fotos seleccionadas; permanecerán privadas hasta revisión':
+    nota(d.metodo==='foto'?archivos.length+' fotos seleccionadas; '+(d.autorizaFotos?'autorizadas para revisión y eventual publicación':'sin autorización para publicación'):
        Object.values({tamano:d.tamano,color:d.color,pelaje:d.pelaje,sexo:d.sexo,edad:d.edad,senas:d.senas}).filter(Boolean).join(' · ')||'Sin descripción adicional')),
    h('label',{class:'rescate-checkbox'},h('input',{type:'checkbox',checked:d.consentimiento,
      onchange:e=>set('consentimiento',e.target.checked)}),'Confirmo que informo de buena fe y autorizo publicar solo la información visible.'),
@@ -110,7 +114,7 @@ export function crearFormularioRescate(onVolver,onGuardado){
       zona:d.zona,ubicacion_privada:d.ubicacion_privada,apodo:d.apodo,confirmar_publicacion:true});
      const errores=[];
      for(const file of archivos){
-      try{await subirFotoRescate(caso.id,file,{autoriza_publicacion:false})}
+      try{await subirFotoRescate(caso.id,file,{autoriza_publicacion:d.autorizaFotos===true})}
       catch(e){errores.push(e.message);}
      }
      sessionStorage.removeItem(key());liberar();archivos=[];
