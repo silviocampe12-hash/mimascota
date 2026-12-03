@@ -71,7 +71,7 @@ export function panelVeterinarioGuiado(inicial){
  d.consultorios=Array.isArray(d.consultorios)?d.consultorios:[];d.modalidades=Array.isArray(d.modalidades)?d.modalidades:[];
  d.animales=Array.isArray(d.animales)?d.animales:[];d.servicios=Array.isArray(d.servicios)?d.servicios:[];
  d.acepta=false;
- let paso=0,visible=(inicial?.estado!=='pendiente'&&inicial?.estado!=='verificado')?true:false;
+ let paso=0,estadoActual=inicial.estado||'borrador',visible=!['pendiente','verificado'].includes(estadoActual);
  let guardarEnCurso=false,error='',fotoArchivo=null,fotoUrl=null;
  const perfilId=inicial.id,correo=inicial.correo||'';
  const photoSrc=()=>fotoUrl||(d.foto_path?sb.storage.from('mimo-veterinarios-publico-v1').getPublicUrl(d.foto_path).data.publicUrl:'');
@@ -216,7 +216,7 @@ export function panelVeterinarioGuiado(inicial){
     d.foto_path=filename;
    }
    const response=await rpc(enviar?'enviar':'guardar',{formulario:d});
-   if(enviar){visible=false;fotoLimpiar();fotoArchivo=null;}
+   if(enviar){estadoActual='pendiente';visible=false;fotoLimpiar();fotoArchivo=null;}
    else if(paso<8)paso++;
    if(enviar&&response.estado!=='pendiente')throw Error('No se recibió confirmación del envío.');
    render();
@@ -225,11 +225,12 @@ export function panelVeterinarioGuiado(inicial){
  }
  function render(){
   if(!visible){
-   const estado=inicial.estado==='verificado'?'verificado':'pendiente';
+   const verificada=estadoActual==='verificado';
    root.replaceChildren(h('div',{class:'vet-guiado-exito'},h('span',{class:'vet-guiado-icono','aria-hidden':'true'},'✓'),
     h('h2',{},'¡Gracias por sumarte a Mimos, '+d.personal.nombre+'!'),
-    aviso('Inscripción completada. Matrícula pendiente de verificación. Las herramientas profesionales aún no están habilitadas.'),
-    boton('Verificar mi matrícula',()=>{root.append(aviso('La presentación de documentación se habilitará desde la sección de verificación del perfil.'));},true),
+    aviso(verificada?'Matrícula verificada. La activación de herramientas específicas se gestionará por separado.':'Inscripción completada. Matrícula pendiente de verificación. Las herramientas profesionales aún no están habilitadas.'),
+    !verificada?boton('Verificar mi matrícula',()=>{const m='La presentación de documentación se habilitará desde la sección de verificación del perfil.';root.append(aviso(m));},true):null,
+    !verificada?boton('Corregir mis datos',()=>{visible=true;paso=0;render();}):null,
     boton('Completar mi perfil más adelante',()=>{location.hash='mascota';})));return;
   }
   root.replaceChildren(h('div',{class:'vet-guiado-tarjeta'},
