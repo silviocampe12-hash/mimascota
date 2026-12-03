@@ -49,7 +49,19 @@ async function cargar(){mensaje('Conectando…');try{if(!sb)throw Error('No se p
  }
  if(tokenVoluntario){root.replaceChildren(section('Aceptar invitación de voluntariado',h('p',{},'Cuenta actual: '+usuario.email),nota('La invitación solo se puede aceptar desde el correo confirmado al que fue enviada. No otorga permisos de administrador.'),button('Aceptar y vincularme al grupo',async()=>{await rpcPerfiles('aceptar_voluntario',{token:tokenVoluntario});tokenVoluntario='';await cargar();mensaje('Vinculación confirmada.');}),button('Cambiar de cuenta',async()=>{await resultado(sb.auth.signOut({scope:'local'}));await cargar();},true)));mensaje('');return;}
  if(token){root.replaceChildren(section('Aceptar invitación',h('p',{},'Cuenta actual: '+usuario.email),nota('Solo podés aceptar una invitación enviada a tu correo confirmado.'),button('Aceptar y vincular perfil',async()=>{await rpc('aceptar',{token});token='';await cargar();mensaje('Perfil vinculado correctamente.');}),button('Cambiar de cuenta',async()=>{await resultado(sb.auth.signOut({scope:'local'}));await cargar();},true)));mensaje('');return;}
- let vet=null;try{vet=await vetRpc('mi');}catch(e){if(!/mimo_vet_v1|schema cache/i.test(e.message))mensaje(e.message,true);}
+ let vet=null;try{vet=await vetRpc('mi');}catch(e){if(!/mimo_vet_registro_v1|schema cache/i.test(e.message))mensaje(e.message,true);}
+  // Reutilizar el nombre de la cuenta Mimos solo en un borrador todavía vacío.
+  if(vet&&!vet.datos?.personal?.nombre){
+    try{
+      const personal=await resultado(sb.from('mimo_cuenta_datos').select('contenido')
+        .eq('propietario',usuario.id).eq('clave','mimo_persona_v1').maybeSingle());
+      const p=personal?.contenido;
+      if(p&&typeof p==='object'&&p.creado){
+        vet.datos={...(vet.datos||{}),personal:{...(vet.datos?.personal||{}),
+          nombre:String(p.nombre||'').slice(0,100),apellido:String(p.apellido||'').slice(0,100)}};
+      }
+    }catch(e){console.warn('No se pudo precompletar el nombre del perfil personal:',e.message);}
+  }
  const partes=admin?await panelAdmin():[];const mis=await misPerfiles(vet?.id);const grupos=await misGrupos(cargar).catch(e=>section('Mis grupos',nota('No se pudo consultar: '+e.message)));root.replaceChildren(...[h('h1',{},admin?'Administración de invitaciones':'Administrá tu perfil institucional'),nota(usuario.email),admin?panelAdminVeterinario():null,vet?panelVeterinario(vet):null,...partes,mis,grupos].filter(Boolean));mensaje('');
  }catch(e){root.replaceChildren(h('p',{},'No se pudo cargar esta sección.'),button('Reintentar',cargar,true));mensaje(e.message,true);}}
 salir.addEventListener('click',async()=>{try{await resultado(sb.auth.signOut({scope:'local'}));await cargar();}catch(e){mensaje(e.message,true);}});
