@@ -10,6 +10,18 @@ const DIAS=[['lunes','Lunes'],['martes','Martes'],['miercoles','Miércoles'],['j
 const titul=['¡Empecemos por conocerte! 🐾','Contanos sobre tu profesión 🩺','¿Cómo atendés a tus pacientes?','Organicemos tus horarios','¿Cómo pueden comunicarse con vos? 💬','¿Qué animales atendés? 🐶🐱','¿Qué tipo de atención ofrecés?','¡Queremos conocerte un poquito más!','Así se verá tu perfil'];
 const explicaciones=['Tu nombre y apellido, como te gustaría presentarte.','La matrícula que declarás se comprobará más adelante.','Elegí todas las modalidades que ofrecés.','Estos horarios son orientativos: no representan turnos disponibles.','Vos decidís qué contactos se mostrarán públicamente.','Podés elegir varias categorías.','Los servicios no equivalen a especialidades acreditadas.','La foto y la presentación son opcionales.','Revisá lo que van a ver otras personas antes de enviar.'];
 const texto=(v,max=120)=>String(v??'').trim().slice(0,max);
+export function avatarVeterinarioCodigo(){
+ const ns='http://www.w3.org/2000/svg',el=document.createElementNS(ns,'svg');
+ el.setAttribute('viewBox','0 0 64 64');el.setAttribute('aria-hidden','true');
+ el.setAttribute('fill','none');el.setAttribute('stroke','currentColor');el.setAttribute('stroke-width','3.5');
+ el.setAttribute('stroke-linecap','round');el.setAttribute('stroke-linejoin','round');
+ const trazo=document.createElementNS(ns,'path');
+ trazo.setAttribute('d','M16 14v12a12 12 0 0 0 24 0V14M16 14h-4m28 0h4M28 38v4a13 13 0 0 0 26 0V27');
+ const circulo=document.createElementNS(ns,'circle');
+ circulo.setAttribute('cx','54');circulo.setAttribute('cy','22');circulo.setAttribute('r','5');
+ el.append(trazo,circulo);
+ return el;
+}
 export const horarioVacio=()=>({modo:'franjas',dias:[]});
 export const consultorioVacio=()=>({id:crypto.randomUUID?.()??String(Date.now()+Math.random()),nombre:'',calle:'',ciudad:'',provincia:'',usarGenerales:true,contactos:{whatsapp:'',telefono:'',publicarWhatsapp:false,publicarTelefono:false},horarios:horarioVacio()});
 export const formularioVacio=()=>({personal:{nombre:'',apellido:''},matricula:{numero:'',jurisdiccion:''},modalidades:[],
@@ -72,7 +84,7 @@ export function panelVeterinarioGuiado(inicial){
  d.animales=Array.isArray(d.animales)?d.animales:[];d.servicios=Array.isArray(d.servicios)?d.servicios:[];
  d.acepta=false;
  let paso=0,estadoActual=inicial.estado||'borrador',visible=!['pendiente','verificado'].includes(estadoActual);
- let guardarEnCurso=false,error='',fotoArchivo=null,fotoUrl=null;
+ let guardarEnCurso=false,error='',fotoArchivo=null,fotoUrl=null,quitarFoto=false;
  const perfilId=inicial.id,correo=inicial.correo||'';
  const photoSrc=()=>fotoUrl||(d.foto_path?sb.storage.from('mimo-veterinarios-publico-v1').getPublicUrl(d.foto_path).data.publicUrl:'');
  function fotoLimpiar(){if(fotoUrl){URL.revokeObjectURL(fotoUrl);fotoUrl=null;}}
@@ -172,13 +184,13 @@ export function panelVeterinarioGuiado(inicial){
    archivo.addEventListener('change',()=>{
     const x=archivo.files?.[0];if(!x)return;
     if(!['image/jpeg','image/png','image/webp','image/avif'].includes(x.type)||x.size>12*1024*1024){error='Elegí JPG, PNG, WebP o AVIF de hasta 12 MB.';render();return;}
-    fotoLimpiar();fotoArchivo=x;fotoUrl=URL.createObjectURL(x);render();
+    fotoLimpiar();fotoArchivo=x;quitarFoto=false;fotoUrl=URL.createObjectURL(x);render();
    });
    return h('div',{class:'vet-guiado-pila'},
-    h('div',{class:'vet-guiado-avatar'},previa?h('img',{src:previa,alt:'Vista previa de la foto profesional'}):h('span',{'aria-hidden':'true'},'✚')),
+    h('div',{class:'vet-guiado-avatar'},previa?h('img',{src:previa,alt:'Vista previa de la foto profesional'}):h('span',{'aria-hidden':'true'},avatarVeterinarioCodigo())),
     aviso('Foto opcional. Si la publicás, podrá verla cualquier visitante de Mimos.'),
     archivo,
-    previa?boton('Quitar foto',()=>{fotoArchivo=null;fotoLimpiar();d.foto_path='';render();}):null,
+    previa?boton('Quitar foto',()=>{fotoArchivo=null;fotoLimpiar();quitarFoto=!!d.foto_path;d.foto_path='';render();}):null,
     field('Contanos unas palabras sobre tu trabajo',d.presentacion,v=>d.presentacion=v,{area:true,max:1200,rows:5,placeholder:'¡Hola! Acompaño a las familias en el cuidado de sus mascotas…'}));
   }
   return vistaPrevia();
@@ -191,7 +203,7 @@ export function panelVeterinarioGuiado(inicial){
   const p=d.personal,c=d.contactos;
   return h('div',{class:'vet-guiado-pila'},
    h('article',{class:'vet-guiado-preview'},h('div',{class:'vet-guiado-identity'},
-     photoSrc()?h('img',{src:photoSrc(),alt:'Fotografía del profesional'}):h('span',{class:'vet-guiado-icono','aria-hidden':'true'},'✚'),
+     photoSrc()?h('img',{src:photoSrc(),alt:'Fotografía del profesional'}):h('span',{class:'vet-guiado-icono','aria-hidden':'true'},avatarVeterinarioCodigo()),
      h('div',{},h('h3',{},texto(p.nombre)+' '+texto(p.apellido)),h('p',{},'Profesional veterinario · Matrícula pendiente de verificación'))),
     dato('Matrícula declarada',d.matricula.numero+' · '+d.matricula.jurisdiccion),
     dato('Modalidades',d.modalidades.map(x=>MODALIDADES.find(y=>y[0]===x)?.[2]).join(', ')),
@@ -213,13 +225,18 @@ export function panelVeterinarioGuiado(inicial){
    validarPaso(paso,d);
    if(enviar)for(const index of [0,1,2,3,5,6,8])validarPaso(index,d);
    guardarEnCurso=true;render();
-   if(enviar&&fotoArchivo){
+   if(enviar&&(fotoArchivo||quitarFoto)){
     const {user}=await resultado(sb.auth.getUser());
     if(!user)throw Error('Iniciá sesión antes de subir tu fotografía.');
     const filename=user.id+'/'+perfilId+'.jpg';
-    const blob=await fotoOptimizada(fotoArchivo);
-    await resultado(sb.storage.from('mimo-veterinarios-publico-v1').upload(filename,blob,{contentType:'image/jpeg',upsert:true}));
-    d.foto_path=filename;
+    if(fotoArchivo){
+      const blob=await fotoOptimizada(fotoArchivo);
+      await resultado(sb.storage.from('mimo-veterinarios-publico-v1').upload(filename,blob,{contentType:'image/jpeg',upsert:true}));
+      d.foto_path=filename;
+    }else if(quitarFoto){
+      await resultado(sb.storage.from('mimo-veterinarios-publico-v1').remove([filename]));
+      quitarFoto=false;
+    }
    }
    const response=await rpc(enviar?'enviar':'guardar',{formulario:d});
    if(enviar){estadoActual='pendiente';visible=false;fotoLimpiar();fotoArchivo=null;}
