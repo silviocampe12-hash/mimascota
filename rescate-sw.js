@@ -6,7 +6,7 @@ self.addEventListener('push',event=>{
  const id=typeof datos.caso_id==='string'&&/^[0-9a-f-]{36}$/i.test(datos.caso_id)?datos.caso_id:null;
  const url=id?'./#rescate/caso/'+encodeURIComponent(id):'./#rescate/notificaciones';
  const opts={body:'Nueva información en una búsqueda que seguís. Revisá su estado antes de actuar.',
-  icon:'./icons/favicon.svg',badge:'./icons/favicon.svg',
+  icon:'./img/logo.png',badge:'./img/logo.png',
   tag:'mimos-rescate-'+(id||'general'),renotify:false,
   data:{url},requireInteraction:false};
  event.waitUntil(self.registration.showNotification('MIMOS · Búsqueda comunitaria',opts));
