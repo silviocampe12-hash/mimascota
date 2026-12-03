@@ -3,8 +3,8 @@ import {h} from './seguridad.js?v=15';
 import {esAdmin} from './sesion.js?v=63';
 import {sb,resultado} from './supabase.js?v=11';
 import * as api from './rescate-api.js?v=2';
-import {crearFormularioRescate} from './rescate-formulario.js?v=5';
-import {fichaRescate,formularioAvistamiento} from './rescate-ficha.js?v=4';
+import {crearFormularioRescate} from './rescate-formulario.js?v=6';
+import {fichaRescate,formularioAvistamiento} from './rescate-ficha.js?v=5';
 import {mapaAvistamientos,ordenarCronologia} from './rescate-mapa.js?v=1';
 import {configurarPushRescate,estadoPushRescate} from './rescate-push.js?v=2';
 const extra=(accion,datos={})=>resultado(sb.rpc('mimo_rescates_extra_v1',{accion,datos}));
@@ -72,6 +72,7 @@ export function crearVistasRescate(){
    lista.replaceChildren(...(items.length?items.map(x=>tarjeta(
      fila(h('strong',{},x.especie),h('span',{class:'rescate-estado'},estados[x.estado]||x.estado)),
      nota(x.localidad_publica+' · '+(x.tipo==='perdido'?'Perdido':x.tipo==='encontrado'?'Encontrado':'Rescate')),
+     x.zona_publica?nota((x.tipo==='perdido'?'Último lugar conocido: ':x.tipo==='encontrado'?'Lugar del hallazgo: ':'Zona: ')+x.zona_publica):null,
      h('p',{},x.necesidad),nota('Publicado '+tiempo(x.publicado_en)),enlace('Ver ficha y ayudar',casoLink(x.id))))
      :[nota('No hay casos con estos filtros.')]),
      !acabado?btn(cargando?'Cargando…':'Cargar más',()=>cargar()):null);

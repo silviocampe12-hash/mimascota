@@ -6,7 +6,7 @@ import { VETS, PRODUCTOS } from './datos.js'
 import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=55'
 import { crearVistaGuardias } from './guardias.js?v=58'
 import { crearAyuda } from './ayuda.js?v=54'
-import { crearVistasRescate } from './rescate-vistas.js?v=5'
+import { crearVistasRescate } from './rescate-vistas.js?v=6'
 import { crearBiblioteca } from './biblioteca.js?v=15'
 import { crearComunidad } from './comunidad.js?v=55'
 

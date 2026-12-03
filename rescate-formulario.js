@@ -7,7 +7,7 @@ const situaciones=[['peligro','Está herido o en peligro'],['perdido_abandonado'
 const custodias=[['en_el_lugar','Sigue en el lugar'],['conmigo','Está conmigo'],['con_tercero','Está con otra persona'],['desconocida','No sé dónde está']];
 const especies=['Perro','Gato','Ave','Conejo','Tortuga','Serpiente','Animal silvestre','No identificado','Otro'];
 const necesidades=['Atención veterinaria','Traslado','Resguardo temporal','Agua y alimento','Ayuda para buscar','Encontrar a su familia','Otra ayuda'];
-const base=()=>({tipo:'rescate',situacion:'',custodia:'',localidad:'',zona:'',ubicacion_privada:'',especie:'',otro:'',metodo:'foto',tamano:'',color:'',pelaje:'',sexo:'',edad:'',senas:'',necesidad:'',otraAyuda:'',apodo:'',mascotaId:'',consentimiento:false,autorizaFotos:false});
+const base=()=>({tipo:'rescate',situacion:'',custodia:'',localidad:'',zona:'',zonaDesconocida:false,ubicacion_privada:'',especie:'',otro:'',metodo:'foto',tamano:'',color:'',pelaje:'',sexo:'',edad:'',senas:'',necesidad:'',otraAyuda:'',apodo:'',mascotaId:'',consentimiento:false,autorizaFotos:false});
 const texto=x=>String(x??'').trim();
 const etiqueta=(t,x,on,opts={})=>h('label',{class:'rescate-campo'},h('span',{},t),opts.area?
  h('textarea',{rows:opts.rows||3,maxlength:opts.max||800,placeholder:opts.placeholder||'',oninput:e=>on(e.target.value)},x||''):
@@ -66,7 +66,11 @@ export function crearFormularioRescate(onVolver,onGuardado){
  }
  function validar(){
   if(paso===0&&(!d.situacion||!d.custodia))throw Error('Seleccioná qué sucede y dónde está ahora el animal.');
-  if(paso===1&&!texto(d.localidad))throw Error('Indicá la localidad o elegí que la desconocés.');
+  if(paso===1){
+   if(!texto(d.localidad))throw Error('Indicá la localidad o elegí que la desconocés.');
+   if(d.tipo==='perdido'&&!texto(d.zona)&&!d.zonaDesconocida)
+    throw Error('Indicá la zona donde se perdió o fue visto por última vez, o marcá que no la conocés.');
+  }
   if(paso===2&&!texto(d.especie==='Otro'?d.otro:d.especie))throw Error('Indicá qué animal observaste.');
   if(paso===3&&!texto(d.necesidad==='Otra ayuda'?d.otraAyuda:d.necesidad))throw Error('Elegí la ayuda principal.');
   if(paso===4){seguir();if(!d.consentimiento)throw Error('Revisá y autorizá la información pública.');}
@@ -88,7 +92,12 @@ export function crearFormularioRescate(onVolver,onGuardado){
    h('label',{class:'rescate-checkbox'},h('input',{type:'checkbox',checked:d.localidad==='Ubicación desconocida',
       onchange:e=>{set('localidad',e.target.checked?'Ubicación desconocida':'');dibujar();}}),'No conozco la localidad'),
    d.localidad==='Ubicación desconocida'?null:etiqueta('Localidad o ciudad',d.localidad,v=>cambio('localidad',v),{max:120,placeholder:'Ej.: Marcos Juárez'}),
-   etiqueta('Zona aproximada (opcional)',d.zona,v=>cambio('zona',v),{max:160}),
+   etiqueta(d.tipo==='perdido'?'¿Dónde se perdió o fue visto por última vez?':d.tipo==='encontrado'?'¿Dónde lo encontraste?':'Zona donde está o fue visto el animal',d.zona,
+     v=>{cambio('zona',v);if(texto(v))set('zonaDesconocida',false);},
+     {max:160,placeholder:'Barrio, plaza, parque o cruce de calles (sin domicilios privados)'}),
+   d.tipo==='perdido'?h('label',{class:'rescate-checkbox'},
+     h('input',{type:'checkbox',checked:d.zonaDesconocida===true,onchange:e=>{set('zonaDesconocida',e.target.checked);dibujar();}}),
+     'No sé dónde se perdió o fue visto por última vez'):null,
    etiqueta('Referencia exacta para coordinación privada (opcional)',d.ubicacion_privada,v=>cambio('ubicacion_privada',v),{area:true,max:800}),
    nota('No se publicarán domicilios ni coordenadas precisas.'));
   else if(paso===2)body=h('div',{class:'rescate-stack'},
@@ -116,7 +125,8 @@ export function crearFormularioRescate(onVolver,onGuardado){
     h('p',{},d.localidad+' · '+d.necesidad),nota('Situación: '+situaciones.find(x=>x[0]===d.situacion)?.[1]),
     nota('Custodia: '+custodias.find(x=>x[0]===d.custodia)?.[1]),
     nota('Contacto: mensajes privados de MIMOS · Teléfono y correo no se publican'),
-    d.zona?nota('Zona aproximada: '+d.zona):null,
+    d.tipo==='perdido'?nota('Último lugar conocido: '+(d.zona||'Desconocido')):
+     d.zona?nota((d.tipo==='encontrado'?'Lugar del hallazgo: ':'Zona aproximada: ')+d.zona):null,
     d.apodo?nota('Nombre público elegido: '+d.apodo):null,
     d.metodo==='foto'?fotosRevision():nota(Object.values({tamano:d.tamano,color:d.color,pelaje:d.pelaje,sexo:d.sexo,edad:d.edad,senas:d.senas}).filter(Boolean).join(' · ')||'Sin descripción adicional'),
     d.metodo==='foto'&&archivos.length?nota(d.autorizaFotos?'Se autorizó revisión y eventual publicación de las fotografías.':'Las fotografías quedarán privadas; no se autorizó su publicación.'):null),

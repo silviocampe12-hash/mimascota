@@ -195,7 +195,10 @@ export function fichaRescate(id,ir){
     nota('Última actualización: '+tiempo(c.publicado_en)),c.cierre_tipo?nota('Desenlace: '+(cierre[c.cierre_tipo]||c.cierre_tipo)):null),
    tarjeta(h('h2',{},'Información del animal'),
      nota('Situación: '+c.situacion+' · Custodia: '+c.custodia),
-     ...descripcion.map(([k,v])=>h('p',{},k+': '+v)),nota('Zona pública: '+(c.zona||'Solo localidad')),
+     ...descripcion.map(([k,v])=>h('p',{},k+': '+v)),
+     nota(c.tipo==='perdido'?'Dónde se perdió o fue visto por última vez: '+(c.zona||'Lugar desconocido; solo se conoce la localidad'):
+       c.tipo==='encontrado'?'Dónde fue encontrado: '+(c.zona||'Solo localidad'):
+       'Zona pública: '+(c.zona||'Solo localidad')),
      c.es_autor&&c.mascota_propia?h('a',{class:'rescate-enlace',href:'#mascota/'+encodeURIComponent(c.mascota_propia)},'Ver perfil de mi mascota vinculada'):null),
    fotosGaleria(fotos,c),
    fila(!c.es_autor?boton(c.sigo?'Dejar de seguir':'Seguir búsqueda',async()=>{
