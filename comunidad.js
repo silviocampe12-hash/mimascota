@@ -1,4 +1,4 @@
-import { esAdmin } from './sesion.js?v=53';
+import { esAdmin } from './sesion.js?v=55';
 import { datosMascotaPublica,rpcPerfiles } from './perfiles-v17.js?v=47';
 import {audienciaPredeterminada,opcionesAudiencia,audienciaValida} from './audiencia-publicaciones.js?v=52';
 import { almacen,cuentaAlmacen } from './almacenamiento.js?v=15';
