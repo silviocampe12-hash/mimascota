@@ -49,7 +49,6 @@ function sanear(bytes){
 }
 const respuesta=(obj,status=200)=>new Response(JSON.stringify(obj),
  {status,headers:{'content-type':'application/json','cache-control':'no-store'}});
-const SAMPLE='/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAACAAIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCaiiivnz60/9k=';
 Deno.serve(async(req)=>{
  if(req.method!=='POST')return new Response('Method Not Allowed',{status:405});
  if(!db)return respuesta({error:'Servicio no configurado'},503);
@@ -60,7 +59,9 @@ Deno.serve(async(req)=>{
      const secret=await rpc('mimo_rescates_push_worker_v1',{accion:'secreto',datos:{}});
      if(!compara(req.headers.get('x-mimos-cron'),secret?.cron_token))return respuesta({error:'Acceso denegado'},401);
      try{
-       const raw=Uint8Array.from(atob(SAMPLE),c=>c.charCodeAt(0));
+       const pixels=new Uint8Array(12*12*4);
+       for(let i=0;i<pixels.length;i+=4){pixels[i]=180;pixels[i+1]=98;pixels[i+2]=40;pixels[i+3]=255;}
+       const raw=new Uint8Array(jpeg.encode({data:pixels,width:12,height:12},74).data);
        const output=sanear(raw);
        return respuesta({saneador:'operativo',entrada:raw.length,salida:output.length,formato:'image/jpeg'});
      }catch(error){
