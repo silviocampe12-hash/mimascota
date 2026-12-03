@@ -72,7 +72,7 @@ Deno.serve(async(req)=>{
        conExif.set(raw.subarray(2),2+app1.length);
        const output=sanear(conExif);
        const salidaTexto=new TextDecoder('latin1').decode(output);
-       if(salidaTexto.includes('Exif'))throw Error('La información Exif no se eliminó.');
+       if(salidaTexto.includes('Exif'))return respuesta({diagnostico:'Exif presente',indice:salidaTexto.indexOf('Exif'),tamano:output.length,bytes:Array.from(output.slice(Math.max(0,salidaTexto.indexOf('Exif')-8),salidaTexto.indexOf('Exif')+20))},422);
        return respuesta({saneador:'operativo',entrada:conExif.length,salida:output.length,
         exif_eliminado:true,formato:'image/jpeg'});
      }catch(error){
