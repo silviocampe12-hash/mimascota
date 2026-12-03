@@ -3,17 +3,17 @@ import {aparienciaVista,configuracionVista} from './apariencia.js?v=38';
 // Mimo · router, estado y vistas
 import { h, limpiar, numero, leer, guardar } from './seguridad.js?v=15'
 import { VETS, PRODUCTOS } from './datos.js'
-import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=54'
+import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=55'
 import { crearVistaGuardias } from './guardias.js?v=53'
 import { crearAyuda } from './ayuda.js?v=53'
 import { crearBiblioteca } from './biblioteca.js?v=15'
-import { crearComunidad } from './comunidad.js?v=53'
+import { crearComunidad } from './comunidad.js?v=55'
 
 import { centroCiudad } from './ubicacion.js?v=32'
 import { crearPersona, mascotasReales, perfilVisible } from './usuario.js?v=24'
-import { accesoRuta, crearAdmin } from './admin.js?v=53'
-import { esAdmin, verificar, salir } from './sesion.js?v=53'
-import { crearEspeciales } from './perfiles-especiales.js?v=53'
+import { accesoRuta, crearAdmin } from './admin.js?v=55'
+import { esAdmin, verificar, salir } from './sesion.js?v=55'
+import { crearEspeciales } from './perfiles-especiales.js?v=55'
 
 import { misTurnosVista } from './turnos.js?v=53'
 
