@@ -1,6 +1,7 @@
 import { editorMascotaPublica } from './perfiles-v17.js?v=47';
 import { h } from './seguridad.js?v=15';
-import { avatar, COLORES, crearMascota,cargarMascotas,guardarMascotas,obtenerMascotaSeleccionadaId,guardarMascotaSeleccionadaId,nuevoId,fechaLocal,eliminarMascota } from './mascotas.js?v=15';
+import { avatar, COLORES, crearMascota,cargarMascotas,guardarMascotas,obtenerMascotaSeleccionadaId,guardarMascotaSeleccionadaId,nuevoId,fechaLocal,eliminarMascota } from './mascotas.js?v=54';
+import { crearRegistroMascota } from './registro-mascota.js?v=54';
 import { validarArchivo,guardarArchivoNube as guardarArchivo,leerArchivoNube as leerArchivo,borrarArchivoNube as borrarArchivo } from './multimedia.js?v=15';
 import { retratoPublicoPropio,abrirEncuadrador,portadaMascotaPropia } from './foto-mascota.js?v=47';
 import { cuentaAlmacen } from './almacenamiento.js?v=15';
@@ -30,7 +31,7 @@ function formulario(campos,datos,guardar,texto='Guardar') {
     finally { submit.disabled=false; }
   }},campos.map(c=>campo(c,datos)),H('button',{class:'btn',type:'submit'},texto));
 }
-const perfilCampos = [C('nombre','Nombre','text',null,true),C('especie','Especie','text',null,true),C('raza','Raza'),C('sexo','Sexo','text',['','Hembra','Macho','Otro / desconocido']),C('nacimiento','Fecha de nacimiento','date'),C('edadAproximada','Edad aproximada (años)','number'),C('peso','Peso (kg)','number'),C('tamano','Tamaño'),C('color','Color y características'),C('castrado','Esterilizado / castrado','text',['','Sí','No','No corresponde']),C('sobreMi','Sobre mí','textarea')];
+const perfilCampos = [C('nombre','Nombre','text',null,true),C('especie','Especie','text',null,true),C('raza','Raza'),C('sexo','Sexo','text',['','Hembra','Macho','Otro / desconocido']),C('nacimiento','Fecha de nacimiento','date'),C('edadAproximada','Edad aproximada','number'),C('edadAproximadaUnidad','Unidad de edad aproximada','text',['semanas','meses','años']),C('peso','Peso (kg)','number'),C('tamano','Tamaño'),C('color','Color y características'),C('castrado','Esterilizado / castrado','text',['','Sí','No','No corresponde']),C('sobreMi','Sobre mí','textarea')];
 const fecha = (n='fecha',t='Fecha') => C(n,t,'date',null,true);
 const texto = (n,t=n,req=false) => C(n,t,'text',null,req);
 const notas = C('observaciones','Observaciones','textarea');
@@ -70,12 +71,24 @@ function retrato(m,mini=false) {
   return H('div',{class:`avatar${mini?' mini':''}`,role:'img','aria-label':m.especie},'\u{1F43E}');
 }
 function edad(m) {
-  if(!m.nacimiento) return m.edadAproximada===''?'Edad sin registrar':`${m.edadAproximada} años aprox.`;
-  const hoy=fechaLocal(), n=m.nacimiento;
-  return `${Math.max(0,Number(hoy.slice(0,4))-Number(n.slice(0,4))-(hoy.slice(5)<n.slice(5)?1:0))} años`;
+  if(!m.nacimiento){
+    if(m.edadAproximada===''||m.edadAproximada==null)return 'Edad sin registrar';
+    const unidad=['semanas','meses','años'].includes(m.edadAproximadaUnidad)?m.edadAproximadaUnidad:'años';
+    const singular={semanas:'semana',meses:'mes','años':'año'}[unidad];
+    return `${m.edadAproximada} ${Number(m.edadAproximada)===1?singular:unidad} aprox.`;
+  }
+  const hoy=fechaLocal(),n=m.nacimiento;
+  const y=Number(n.slice(0,4)),mo=Number(n.slice(5,7)),d=Number(n.slice(8,10));
+  const hoyD=new Date(),dias=Math.max(0,Math.floor((Date.UTC(hoyD.getFullYear(),hoyD.getMonth(),hoyD.getDate())-Date.UTC(y,mo-1,d))/86400000));
+  if(dias<14)return `${dias} ${dias===1?'día':'días'}`;
+  if(dias<60){const semanas=Math.floor(dias/7);return `${semanas} ${semanas===1?'semana':'semanas'}`;}
+  const meses=(Number(hoy.slice(0,4))-y)*12+Number(hoy.slice(5,7))-mo-(Number(hoy.slice(8,10))<d?1:0);
+  if(meses<12)return `${Math.max(1,meses)} ${meses===1?'mes':'meses'}`;
+  const anios=Math.floor(meses/12);
+  return `${anios} ${anios===1?'año':'años'}`;
 }
 export function crearVistaMascotas(render) {
-  let mascotas=[], fallo=null, seleccion=null, tab='Fotos', categoria='vacunas', editId=null, nuevo=false, editarPerfil=false, eliminar=false;
+  let mascotas=[], fallo=null, seleccion=null, tab='Fotos', categoria='vacunas', editId=null, nuevo=false, editarPerfil=false, eliminar=false, registroAlta=null;
   try { mascotas=cargarMascotas(); seleccion=obtenerMascotaSeleccionadaId(); const q=new URLSearchParams(location.search);if(mascotas.some(m=>m.id===q.get('mascota'))){seleccion=q.get('mascota');guardarMascotaSeleccionadaId(seleccion);tab=q.get('seccion')==='Agenda'?'Agenda':'Fotos';const url=new URL(location.href);url.searchParams.delete('mascota');url.searchParams.delete('seccion');history.replaceState(null,'',url);} } catch(e) { fallo=e; }
   const actual=()=>mascotas.find(m=>m.id===seleccion);
   async function persistir(next) { await guardarMascotas(next); mascotas=next; window.dispatchEvent(new Event('mimo-agenda-cambio'));window.dispatchEvent(new Event('mimo-mascotas-cambio')); }
@@ -125,6 +138,7 @@ export function crearVistaMascotas(render) {
   }
   function prepararRuta(accion,id){
     if(accion==='agregar'){nuevo=true;eliminar=false;return;}
+    registroAlta?.limpiar();registroAlta=null;
     if(accion==='eliminar'){eliminar=true;nuevo=false;return;}
     nuevo=false;eliminar=false;
     if(id&&mascotas.some(m=>m.id===id)){guardarMascotaSeleccionadaId(id);seleccion=id;tab='Fotos';editId=null;editarPerfil=false;}
@@ -139,7 +153,40 @@ export function crearVistaMascotas(render) {
     if(fallo) return card(H('h1',{},'Mis mascotas'),H('p',{},'No se pudo abrir el almacenamiento. No se sobrescribieron tus datos.'),vacio(fallo.message));
     const m=actual();
     if(eliminar)return H('section',{class:'mimo-pila'},H('h1',{},'Eliminar mascota'),vacio('Elegí el perfil que querés eliminar. Se solicitará confirmación.'),...mascotas.map(p=>card(H('h2',{},p.nombre),vacio(p.especie),boton('Eliminar a '+p.nombre,()=>quitarMascota(p),'chip'))),!mascotas.length?vacio('No hay mascotas registradas.'):null,H('a',{class:'chip',href:'#mascota'},'Cancelar'));
-    if(nuevo) return H('section',{class:'mimo-pila'},H('h1',{},'Agregar mascota'),card(formulario(perfilCampos,{especie:'perro'},async d=>{if(!d.nombre.trim()||!d.especie.trim())throw Error('Completá nombre y especie.');if(d.nacimiento&&d.nacimiento>fechaLocal())throw Error('La fecha de nacimiento no puede ser futura.');const pet=crearMascota(d);await persistir([...mascotas,pet]);guardarMascotaSeleccionadaId(pet.id);seleccion=pet.id;nuevo=false;eliminar=false;tab='Fotos';location.hash='mascota/'+encodeURIComponent(pet.id);})),H('a',{class:'chip',href:'#mascota'},'Cancelar'));
+    if(nuevo){
+      if(!registroAlta)registroAlta=crearRegistroMascota({
+        guardar:async(datos,foto)=>{
+          const pet=crearMascota(datos);
+          let nuevaFotoId=null;
+          if(foto){
+            if(!['image/jpeg','image/png','image/webp','image/gif','image/avif'].includes(foto.type)||foto.size>12*1024*1024)
+              throw Error('Elegí una fotografía válida de hasta 12 MB.');
+            validarArchivo(foto,true);
+            nuevaFotoId=nuevoId();
+            await guardarArchivo(nuevaFotoId,foto);
+            pet.fotoPrincipalId=nuevaFotoId;
+          }
+          try{await persistir([...mascotas,pet]);}
+          catch(e){
+            if(nuevaFotoId)await borrarArchivo(nuevaFotoId).catch(()=>{});
+            throw e;
+          }
+          return pet;
+        },
+        cancelar:()=>{
+          registroAlta?.limpiar();registroAlta=null;nuevo=false;eliminar=false;
+          if(location.hash==='#mascota'||location.hash==='')render();
+          else location.hash='mascota';
+        },
+        abrirPerfil:pet=>{
+          registroAlta?.limpiar();registroAlta=null;nuevo=false;eliminar=false;
+          guardarMascotaSeleccionadaId(pet.id);seleccion=pet.id;tab='Fotos';
+          if(location.hash==='#mascota/'+encodeURIComponent(pet.id))render();
+          else location.hash='mascota/'+encodeURIComponent(pet.id);
+        }
+      });
+      return registroAlta.elemento;
+    }
     if(!m) return H('section',{class:'mimo-pila'},H('h1',{},'Mis mascotas'),vacio('Tus mascotas se guardan de forma privada en Supabase.'),H('div',{class:'grilla'},mascotas.map(p=>card(retratoPublicoPropio(p,retrato(p)),H('h2',{},p.nombre),H('p',{},`${p.especie} · ${edad(p)}${p.demo?' · Ejemplo':''}`),boton('Abrir perfil',()=>elegir(p.id))))),boton('Agregar mascota',()=>{nuevo=true;render();}));
     const sociales=['Fotos','Reels','Publicaciones'], privadas={Datos:ficha,Salud:salud,Agenda:agenda,Actividad:actividad,'Galería privada':galeria};
     const cambiarTab=t=>{tab=t;editId=null;editarPerfil=false;render();};
