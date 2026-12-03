@@ -1,4 +1,4 @@
--- Reemplazo compatible de la RPC desplegada, sin cambios de datos.
+-- RPC compatible corregida, proyección pública segura.
 create or replace function public.mimo_vet_registro_v1(accion text, datos jsonb default '{}'::jsonb)
 returns jsonb language plpgsql security definer set search_path='' as $mimos$
 declare
@@ -127,7 +127,9 @@ begin
         'telefono',case when a.datos->'contactos'->>'publicarTelefono'='true' then a.datos->'contactos'->>'telefono' else '' end,
         'correoPublico',coalesce(a.datos->'contactos'->>'correoPublico','')),
       'consultorios',coalesce((
-        select jsonb_agg(c.value - 'contactos' || jsonb_build_object('contactos',
+        select jsonb_agg(jsonb_build_object('nombre',c.value->>'nombre','calle',c.value->>'calle',
+          'ciudad',c.value->>'ciudad','provincia',c.value->>'provincia',
+          'horarios',c.value->'horarios','contactos',
           case when c.value->>'usarGenerales'='true' then jsonb_build_object(
             'whatsapp',case when a.datos->'contactos'->>'publicarWhatsapp'='true' then a.datos->'contactos'->>'whatsapp' else '' end,
             'telefono',case when a.datos->'contactos'->>'publicarTelefono'='true' then a.datos->'contactos'->>'telefono' else '' end)
@@ -138,7 +140,8 @@ begin
       ),'[]'::jsonb),
       'domicilio',jsonb_build_object('localidades',a.datos->'domicilio'->>'localidades','zonas',a.datos->'domicilio'->>'zonas',
         'horarios',a.datos->'domicilio'->'horarios'),
-      'distancia',a.datos->'distancia'
+      'distancia',jsonb_build_object('medios',a.datos->'distancia'->'medios',
+        'otro',a.datos->'distancia'->>'otro','horarios',a.datos->'distancia'->'horarios')
     ) order by a.enviado_en desc)
     from mimo_v12_privado.vet_registros a
     join public.perfiles_especiales f on f.id=a.perfil_id
