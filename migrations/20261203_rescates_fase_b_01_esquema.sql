@@ -83,6 +83,7 @@ create table if not exists mimo_rescates_privado.medios(
  avistamiento_id uuid references mimo_rescates_privado.avistamientos(id) on delete cascade,
  autor_id uuid not null references auth.users(id),
  ruta text not null unique,
+ autoriza_publicacion boolean not null default false,
  estado text not null default 'reservado' check(estado in ('reservado','privado','publico','oculto')),
  mime text not null default 'image/jpeg' check(mime='image/jpeg'),
  creado_en timestamptz not null default now(),
@@ -137,6 +138,7 @@ create table if not exists mimo_rescates_privado.denuncias(
  creado_en timestamptz not null default now(),
  unique(caso_id,denunciante_id,avistamiento_id)
 );
+create unique index if not exists rescates_denuncias_caso_unico on mimo_rescates_privado.denuncias(caso_id,denunciante_id) where avistamiento_id is null;
 create index if not exists rescates_denuncias_pendientes on mimo_rescates_privado.denuncias(creado_en desc) where estado='pendiente';
 
 create table if not exists mimo_rescates_privado.auditoria(
