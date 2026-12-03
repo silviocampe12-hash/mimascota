@@ -4,9 +4,10 @@ import { h } from './seguridad.js?v=15';
 import {panelGestion,misGrupos,rpcPerfiles} from './perfiles-v17.js?v=47';
 const root=document.getElementById('contenido'),aviso=document.getElementById('aviso'),salir=document.getElementById('salir');
 const fragmento=new URLSearchParams(location.hash.slice(1));
-let tokenVet=fragmento.get('veterinario')||'', token=fragmento.get('invitacion')||'', tokenVoluntario=fragmento.get('voluntario')||'', registroAdminTemporal=fragmento.has('registro-profesional-admin'), usuario=null, admin=false;
+const soloFormularioProfesional=fragmento.has('registro-profesional-admin');
+let tokenVet=fragmento.get('veterinario')||'', token=fragmento.get('invitacion')||'', tokenVoluntario=fragmento.get('voluntario')||'', registroAdminTemporal=soloFormularioProfesional, usuario=null, admin=false;
 // Quitar el secreto del historial. No se guarda en localStorage ni se envía a otros servidores.
-if(token||tokenVoluntario||tokenVet||registroAdminTemporal) history.replaceState(null,'',location.pathname+location.search);
+if(token||tokenVoluntario||tokenVet) history.replaceState(null,'',location.pathname+location.search);
 const nota=t=>h('p',{class:'suave'},t);
 const mensaje=(t,error=false)=>{aviso.textContent=t;aviso.className=error?'error':'';};
 const rpc=(accion,datos={})=>resultado(sb.rpc('mimo_v12',{accion,datos}));
@@ -76,6 +77,25 @@ async function cargar(){mensaje('Conectando…');try{if(!sb)throw Error('No se p
       }
     }catch(e){console.warn('No se pudo precompletar el nombre del perfil personal:',e.message);}
   }
+ // Ruta exclusiva: este botón abre solo el formulario profesional.
+ // No construimos los paneles de invitaciones, otros perfiles ni grupos.
+ if(soloFormularioProfesional){
+   if(!admin){
+     root.replaceChildren(section('Acceso restringido',nota('Este formulario temporal es exclusivo de Administración.')));
+     mensaje('Esta opción es exclusiva de Administración.',true);
+     return;
+   }
+   if(!vet){
+     root.replaceChildren(section('Crear perfil profesional',
+       nota('No pudimos cargar el formulario veterinario.'),
+       button('Reintentar',cargar,true)));
+     mensaje('No se encontró el borrador profesional.',true);
+     return;
+   }
+   root.replaceChildren(panelVeterinario(vet));
+   mensaje('');
+   return;
+ }
  const partes=admin?await panelAdmin():[];const mis=await misPerfiles(vet?.id);const grupos=await misGrupos(cargar).catch(e=>section('Mis grupos',nota('No se pudo consultar: '+e.message)));root.replaceChildren(...[h('h1',{},admin?'Administración de invitaciones':'Administrá tu perfil institucional'),nota(usuario.email),vet?panelVeterinario(vet):null,...partes,mis,grupos].filter(Boolean));mensaje('');
  }catch(e){root.replaceChildren(h('p',{},'No se pudo cargar esta sección.'),button('Reintentar',cargar,true));mensaje(e.message,true);}}
 salir.addEventListener('click',async()=>{try{await resultado(sb.auth.signOut({scope:'local'}));await cargar();}catch(e){mensaje(e.message,true);}});
