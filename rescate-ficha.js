@@ -224,6 +224,7 @@ export function formularioAvistamiento(casoId,ir){
   if(!root.isConnected)return;
   const now=new Date(),local=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16);
   let busy=false,previewURL=null;
+  root.limpiarPrevia=()=>{if(previewURL){URL.revokeObjectURL(previewURL);previewURL=null;}};
   const preview=h('div',{class:'rescate-fotos'});
   root.replaceChildren(h('h1',{},'Nuevo avistamiento'),
    nota('El reporte quedará Sin verificar, tenga o no foto. Guardamos hora observada e informada por separado.'),
