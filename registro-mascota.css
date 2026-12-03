@@ -230,3 +230,18 @@
 }
 :root[data-tema=oscuro] .registro-mascota :is(input,select){color-scheme:dark}
 :root[data-tema=oscuro] .registro-mascota .registro-error{background:#45212b;color:#ffd0d4;border-color:#cf7184}
+
+/* El diseño general oculta los H1 para otras pantallas: esta presentación guiada
+   sí necesita un título visible y enfocable en cada paso. */
+body.mimo-menu-activo #vista .registro-mascota h1{
+  position:static!important;
+  width:auto!important;
+  height:auto!important;
+  min-width:0!important;
+  padding:0!important;
+  margin:0!important;
+  overflow:visible!important;
+  clip-path:none!important;
+  white-space:normal!important;
+  border:0!important;
+}
