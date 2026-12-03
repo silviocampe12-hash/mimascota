@@ -163,7 +163,7 @@ begin
  end if;
 
  if accion='actualizar_caso' then
-   if c.creador_id<>u and not ad and not(co.usuario_id=u and 'editar'=any(co.alcances))
+   if c.creador_id<>u and not ad and not coalesce((co.usuario_id=u and 'editar'=any(co.alcances)),false)
      then raise exception 'No tenés permiso para editar este caso.'; end if;
    if length(btrim(coalesce(datos->>'necesidad',c.necesidad)))<2
       or length(coalesce(datos->>'necesidad',c.necesidad))>160
@@ -187,7 +187,7 @@ begin
 
  if accion='agregar_novedad' then
    if c.estado='cerrado' then raise exception 'Reabrí el caso antes de agregar novedades.'; end if;
-   if c.creador_id<>u and not ad and not(co.usuario_id=u and 'novedades'=any(co.alcances))
+   if c.creador_id<>u and not ad and not coalesce((co.usuario_id=u and 'novedades'=any(co.alcances)),false)
      then raise exception 'No tenés permiso para publicar novedades.'; end if;
    nota:=btrim(coalesce(datos->>'texto',''));
    if length(nota) not between 2 and 2000 then raise exception 'La novedad debe tener entre 2 y 2000 caracteres.'; end if;
@@ -345,7 +345,7 @@ begin
    ) t),'[]'::jsonb);
  end if;
  if accion='revisar_avistamiento' then
-   if c.creador_id<>u and not ad and not(co.usuario_id=u and 'revisar'=any(co.alcances))
+   if c.creador_id<>u and not ad and not coalesce((co.usuario_id=u and 'revisar'=any(co.alcances)),false)
      then raise exception 'No tenés permiso para revisar avistamientos.'; end if;
    sid:=(datos->>'avistamiento_id')::uuid;
    tipo:=datos->>'revision';
@@ -363,7 +363,7 @@ begin
  end if;
 
  if accion='cambiar_estado' then
-   if c.creador_id<>u and not ad and not(co.usuario_id=u and 'estado'=any(co.alcances))
+   if c.creador_id<>u and not ad and not coalesce((co.usuario_id=u and 'estado'=any(co.alcances)),false)
      then raise exception 'No tenés permiso para cambiar el estado.'; end if;
    nuevo_estado:=datos->>'estado';
    if nuevo_estado not in ('necesita_ayuda','ayuda_en_camino','a_salvo')
@@ -377,7 +377,7 @@ begin
    return jsonb_build_object('estado',nuevo_estado);
  end if;
  if accion='cerrar' then
-   if c.creador_id<>u and not ad and not(co.usuario_id=u and 'cerrar'=any(co.alcances))
+   if c.creador_id<>u and not ad and not coalesce((co.usuario_id=u and 'cerrar'=any(co.alcances)),false)
      then raise exception 'No tenés permiso para cerrar el caso.'; end if;
    cierre:=datos->>'desenlace';
    if cierre not in ('familia_recuperada','resguardado','derivado','final_no_feliz') then
@@ -425,7 +425,7 @@ begin
  if accion='reservar_foto' then
    sid:=nullif(datos->>'avistamiento_id','')::uuid;
    if sid is null then
-      if c.creador_id<>u and not ad and not(co.usuario_id=u and 'novedades'=any(co.alcances))
+      if c.creador_id<>u and not ad and not coalesce((co.usuario_id=u and 'novedades'=any(co.alcances)),false)
         then raise exception 'No tenés permiso para agregar fotos al caso.'; end if;
    else
       if not exists(select 1 from mimo_rescates_privado.avistamientos x
@@ -434,7 +434,7 @@ begin
           raise exception 'No podés agregar fotos a ese avistamiento.'; end if;
    end if;
    if (select count(*) from mimo_rescates_privado.medios m where m.caso_id=cid and m.avistamiento_id is not distinct from sid and m.estado<>'oculto')
-      >=case when sid is null then 5 else 3 end
+      >= (case when sid is null then 5 else 3 end)
      then raise exception 'Alcanzaste el máximo de fotos previsto para este registro.'; end if;
    oid:=gen_random_uuid();
    clave:=u::text||'/'||cid::text||'/'||oid::text||'.jpg';
