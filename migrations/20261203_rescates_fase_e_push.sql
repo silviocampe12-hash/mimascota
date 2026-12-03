@@ -128,7 +128,7 @@ create trigger rescates_push_al_novedad after insert on mimo_rescates_privado.no
 create or replace function public.mimo_rescates_push_worker_v1(accion text,datos jsonb default '{}'::jsonb)
 returns jsonb language plpgsql security definer set search_path='' as $worker$
 declare
- jid uuid;status text;
+ jid uuid;status text;lote jsonb;
 begin
  if accion='secreto' then
   return jsonb_build_object(
@@ -137,8 +137,7 @@ begin
    'cron_token',(select decrypted_secret from vault.decrypted_secrets where name='mimos_rescates_cron_token' limit 1));
  end if;
  if accion='lote' then
-  return coalesce((select jsonb_agg(to_jsonb(t)) from (
-   with candidates as (
+  with candidates as (
     select e.id from mimo_rescates_privado.push_entregas e
     join mimo_rescates_privado.push_dispositivos d on d.id=e.dispositivo_id and d.activo
     join mimo_rescates_privado.seguidores g on g.caso_id=e.caso_id and g.usuario_id=e.usuario_id
@@ -152,9 +151,12 @@ begin
      from candidates x where e.id=x.id
      returning e.id,e.caso_id,e.tipo,e.dispositivo_id
    )
-   select q.id,q.caso_id,q.tipo,d.endpoint,d.p256dh,d.auth_key
-   from claimed q join mimo_rescates_privado.push_dispositivos d on d.id=q.dispositivo_id
-  )t),'[]'::jsonb);
+   select coalesce(jsonb_agg(jsonb_build_object(
+     'id',q.id,'caso_id',q.caso_id,'tipo',q.tipo,
+     'endpoint',d.endpoint,'p256dh',d.p256dh,'auth_key',d.auth_key)),'[]'::jsonb)
+     into lote from claimed q
+     join mimo_rescates_privado.push_dispositivos d on d.id=q.dispositivo_id;
+   return lote;
  end if;
  if accion='resultado' then
   jid:=(datos->>'id')::uuid;status:=datos->>'estado';
