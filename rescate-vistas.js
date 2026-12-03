@@ -42,7 +42,7 @@ export function crearVistasRescate(){
     componente=f.elemento;limpieza=f.limpiar;
   }else if(padre==='rescate'&&accion==='caso'&&id){
     const f=fichaRescate(id,ir);componente=f.elemento;limpieza=f.limpiar;
-  }else if(padre==='rescate'&&accion==='avistar'&&id)componente=formularioAvistamiento(id,ir);
+  }else if(padre==='rescate'&&accion==='avistar'&&id){componente=formularioAvistamiento(id,ir);limpieza=()=>componente?.limpiarPrevia?.();}
   else if(padre==='rescate'&&accion==='mapa')componente=mapa(root);
   else if(padre==='rescate'&&accion==='seguimientos')componente=seguimientos(root);
   else if(padre==='rescate'&&accion==='notificaciones')componente=notificaciones(root);
