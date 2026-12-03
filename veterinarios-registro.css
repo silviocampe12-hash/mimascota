@@ -73,3 +73,15 @@
  .vet-guiado-navegacion>.vet-guiado-primario{flex-basis:100%;order:-1}
 }
 @media(prefers-reduced-motion:reduce){.vet-guiado *, .vet-guiado *::before,.vet-guiado *::after{animation:none!important;transition:none!important}}
+
+/* Avatar temporal hecho con SVG de código (estetoscopio), sin ilustración definitiva. */
+.vet-guiado .vet-guiado-icono,.vet-guiado .vet-guiado-avatar>span,
+.especial-pagina .vet-guiado-icono{
+ display:inline-grid;place-items:center;width:100px;height:100px;
+ border-radius:1rem;background:color-mix(in srgb,var(--mimo-surface) 80%,var(--mimo-primary));
+ color:var(--mimo-primary);
+}
+.vet-guiado .vet-guiado-icono svg,.vet-guiado .vet-guiado-avatar svg,
+.especial-pagina .vet-guiado-icono svg{
+ width:58px;height:58px;max-width:80%;max-height:80%;
+}
