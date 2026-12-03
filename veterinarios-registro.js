@@ -48,6 +48,12 @@ export function validarPaso(p,d){
     for(const x of h.dias)if((x.modo||'franjas')==='franjas')for(const franja of x.franjas)if(!franja.desde||!franja.hasta||franja.desde>=franja.hasta)throw Error('Corregí una franja de horarios en '+nombre+'.');
   }
  }
+ if(p===4){
+  const correo=texto(d.contactos.correoPublico,254);
+  if(correo&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo))throw Error('Revisá el correo profesional público.');
+  for(const telefono of [d.contactos.whatsapp,d.contactos.telefono])
+    if(telefono&&(!/^[+\d\s()\-]{6,35}$/.test(telefono)))throw Error('Revisá el formato del teléfono o WhatsApp.');
+ }
  if(p===5&&(!d.animales.length||(d.animales.includes('otros')&&!d.otrosAnimales.trim())))throw Error('Elegí los animales que atendés y especificá «Otros» si corresponde.');
  if(p===6&&(!d.servicios.length||(d.servicios.includes('otros')&&!d.otrosServicios.trim())))throw Error('Elegí tus servicios y especificá «Otros» si corresponde.');
  if(p===8&&!d.acepta)throw Error('Antes de enviar necesitás aceptar expresamente las condiciones.');
