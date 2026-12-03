@@ -239,9 +239,9 @@ export function panelVeterinarioGuiado(inicial){
     }
    }
    const response=await rpc(enviar?'enviar':'guardar',{formulario:d});
+   if(enviar&&response.estado!=='pendiente')throw Error('No se recibió confirmación del envío.');
    if(enviar){estadoActual='pendiente';visible=false;fotoLimpiar();fotoArchivo=null;}
    else if(paso<8)paso++;
-   if(enviar&&response.estado!=='pendiente')throw Error('No se recibió confirmación del envío.');
    render();
   }catch(e){error=e.message||'No se pudieron guardar los datos. Intentá nuevamente.';render();}
   finally{guardarEnCurso=false;render();}
@@ -259,6 +259,7 @@ export function panelVeterinarioGuiado(inicial){
   root.replaceChildren(h('div',{class:'vet-guiado-tarjeta'},
    h('div',{class:'vet-guiado-progreso'},h('span',{},'Tu inscripción · '+(paso+1)+' de 9'),h('progress',{value:paso+1,max:9,'aria-label':'Progreso del formulario'})),
    h('header',{},h('h2',{tabindex:-1},titul[paso]),aviso(explicaciones[paso])),
+   ['observado','rechazado'].includes(estadoActual)?h('p',{class:'vet-guiado-error',role:'status'},'Tu matrícula requiere correcciones. '+(inicial.observacion||'Revisá y enviá nuevamente la información.')):null,
    error?h('p',{class:'vet-guiado-error',role:'alert'},error):null,
    cuerpo(),h('div',{class:'vet-guiado-navegacion'},
     paso>0?boton('Anterior',()=>{if(!guardarEnCurso){error='';paso--;render();}}):null,
