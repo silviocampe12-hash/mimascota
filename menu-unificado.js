@@ -7,6 +7,8 @@
   const home = location.pathname.endsWith('/') || location.pathname.endsWith('/index.html');
   const route = (hash) => home ? '#' + hash : './#' + hash;
   const icon = {
+    home: '<path d="m3 11 9-8 9 8v10H3z"/><path d="M9 21v-7h6v7"/>',
+    walk: '<path d="M3 20h18M5 18c1-4 2-6 4-6s3 2 4 2 3-2 6-3"/><circle cx="7" cy="7" r="2"/><path d="m8 10 3 2 3 4"/>',
     profile: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
     community: '<path d="M3 11a7 7 0 0 1 14 0v1a3 3 0 0 1-3 3H9l-4 3v-4a7 7 0 0 1-2-3Z"/><path d="M17 7a6 6 0 0 1 3 10l1 4-4-3h-3"/>',
     explore: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>',
@@ -59,10 +61,17 @@
         <button type="button" class="mimo-hamburguesa" data-menu="perfil" aria-controls="menu-perfil" aria-expanded="false" aria-label="Abrir menú principal">${svg('menu')}</button>
         <section class="mimo-panel" data-panel="perfil" id="menu-perfil" hidden>
           <h2>Menú</h2><button type="button" class="mimo-close" aria-label="Cerrar menú">×</button>
+          <a href="${route('inicio')}">Inicio</a>
           <a href="${route('persona')}">Mi perfil</a>
+          <a href="${route('publicar/nueva')}">Crear publicación</a>
           <a href="./social-v13.html?vista=buscar">Buscar personas y mascotas</a>
           <a href="./social-v13.html?vista=mensajes">Mensajes</a>
           <a href="${route('turnos')}">Mis turnos</a>
+          <h3 class="mimo-menu-grupo">Ayuda y comunidad</h3>
+          <a href="${route('ayuda')}">Adopción y ayuda</a>
+          <a href="${route('rescatistas')}">Rescatistas y protectoras</a>
+          <a href="./invitaciones.html">Perfiles institucionales</a>
+          <h3 class="mimo-menu-grupo">Tu cuenta</h3>
           <a href="${route('configuracion')}">Configuración</a>
           <a href="${route('admin')}" id="nav-admin" hidden>Administración</a>
           ${home?'<button type="button" id="cerrar-sesion">Cerrar sesión</button>':'<button type="button" data-salir>Cerrar sesión</button>'}
@@ -78,12 +87,6 @@
       <a href="${route('tienda')}">Tienda</a>
       <a href="${route('profesionales')}">Directorio veterinario</a>
     </section>
-    <section class="mimo-panel" data-panel="ayudar" id="menu-ayudar" hidden>
-      <h2>Ayudar</h2><button type="button" class="mimo-close" aria-label="Cerrar menú">×</button>
-      <a href="${route('ayuda')}">Adopción y ayuda</a>
-      <a href="${route('rescatistas')}">Rescatistas y protectoras</a>
-      <a href="./invitaciones.html">Perfiles institucionales</a>
-    </section>
     <section class="mimo-panel" data-panel="urgencias" id="menu-urgencias" hidden>
       <h2>Alertas y urgencias</h2><button type="button" class="mimo-close" aria-label="Cerrar menú">×</button>
       <a href="${route('urgencias')}">Guardia veterinaria</a>
@@ -98,13 +101,13 @@
       <div class="mimo-menu-mascotas-lista" id="mimo-menu-mascotas-lista" aria-live="polite"></div>
     </section>
     <div class="mimo-bottom">
-      <a data-nav="publicar" href="${route('publicar/nueva')}" aria-label="Crear publicación">${svg('sos')}<span>Publicar</span></a>
-      <a class="mimo-bottom-destino" data-nav="comunidad" href="${route('social')}" aria-label="Ir a Comunidad">${svg('community')}<span>Comunidad</span></a>
+      <a data-nav="inicio" href="${route('inicio')}" aria-label="Ir a Inicio">${svg('home')}<span>Inicio</span></a>
       <button type="button" data-menu="mascotas" aria-controls="menu-mascotas" aria-expanded="false" aria-label="Mis mascotas">${svg('paw')}<span>Mascotas</span></button>
-      <button type="button" data-menu="explorar" aria-controls="menu-explorar" aria-expanded="false">${svg('explore')}<span>Explorar</span></button>
-      <button type="button" data-menu="ayudar" aria-controls="menu-ayudar" aria-expanded="false">${svg('help')}<span>Ayudar</span></button>
+      <a data-nav="paseos" href="${route('paseos')}" aria-label="Ir a Paseos">${svg('walk')}<span>Paseos</span></a>
+      <a data-nav="comunidad" href="${route('social')}" aria-label="Ir a Comunidad">${svg('community')}<span>Comunidad</span></a>
+      <button type="button" data-menu="explorar" aria-controls="menu-explorar" aria-expanded="false" aria-label="Explorar">${svg('explore')}<span>Explorar</span></button>
       <button type="button" class="mimo-urgencias" data-menu="urgencias" aria-controls="menu-urgencias" aria-expanded="false" aria-label="Alertas y urgencias">
-        <span class="mimo-sos-text" aria-hidden="true">S.O.S</span><span class="mimo-sos-label">Alertas</span>
+        <span class="mimo-sos-marca" aria-hidden="true">SOS</span><span class="mimo-sos-label">Alertas</span>
       </button>
     </div>`;
 
@@ -138,7 +141,7 @@
   const panels = [...nav.querySelectorAll('[data-panel]')];
   const triggers = [...nav.querySelectorAll('[data-menu]')];
   const overlay=nav.querySelector('.mimo-menu-overlay');
-  const iconos=new Map([["Mi perfil","profile"],["Buscar personas y mascotas","search"],["Mensajes","messages"],["Configuración","settings"],["Agregar mascota","sos"],["Eliminar mascota","trash"],["Mis mascotas","paw"],["Mis turnos","calendar"],["Configuración y perfil","settings"],["Administración","shield"],["Cerrar sesión","logout"],["Mapa","map"],["Eventos","calendar"],["Biblioteca","book"],["Catálogo","bag"],["Tienda","store"],["Directorio veterinario","vet"],["Adopción y ayuda","help"],["Rescatistas y protectoras","people"],["Perfiles institucionales","shield"],["Guardia veterinaria","vet"],["Mascota perdida o encontrada","paw"],["Alerta por fauna silvestre","bird"]]);
+  const iconos=new Map([["Inicio","home"],["Crear publicación","sos"],["Mi perfil","profile"],["Buscar personas y mascotas","search"],["Mensajes","messages"],["Configuración","settings"],["Agregar mascota","sos"],["Eliminar mascota","trash"],["Mis mascotas","paw"],["Mis turnos","calendar"],["Configuración y perfil","settings"],["Administración","shield"],["Cerrar sesión","logout"],["Mapa","map"],["Eventos","calendar"],["Biblioteca","book"],["Catálogo","bag"],["Tienda","store"],["Directorio veterinario","vet"],["Adopción y ayuda","help"],["Rescatistas y protectoras","people"],["Perfiles institucionales","shield"],["Guardia veterinaria","vet"],["Mascota perdida o encontrada","paw"],["Alerta por fauna silvestre","bird"]]);
   // Conservar los mismos enlaces, permisos e identificadores existentes.
   for(const panel of panels){
     const titulo=panel.querySelector('h2');
@@ -201,12 +204,15 @@
     const hash = location.hash.slice(1).split('/')[0];
     const isHome = !page || page==='index.html';
     const category = isHome
-      ? hash==='publicar'?'publicar': ['mascota','agregar-mascota','eliminar-mascota',''].includes(hash)?'mascotas': hash==='social' ? 'comunidad' : ['urgencias','perdidos','fauna'].includes(hash) ? 'urgencias' :
-        ['ayuda','rescatistas'].includes(hash)?'ayudar':
-        ['mapa','catalogo','tienda','biblioteca','profesionales'].includes(hash)?'explorar':'perfil'
+      ? (!hash||hash==='inicio')?'inicio':
+        ['mascota','agregar-mascota','eliminar-mascota'].includes(hash)?'mascotas':
+        hash==='paseos'?'paseos':
+        ['social','publicar'].includes(hash)?'comunidad':
+        ['urgencias','perdidos','fauna','rescate'].includes(hash)?'urgencias':
+        ['mapa','catalogo','tienda','biblioteca','profesionales'].includes(hash)?'explorar':''
       :page==='social-v13.html'
-        ? view==='eventos'?'explorar':view==='mascota'?'mascotas':['mensajes','privacidad','buscar'].includes(view)?'perfil':'comunidad'
-        :page==='invitaciones.html'?'ayudar':'';
+        ? view==='eventos'?'explorar':view==='mascota'?'mascotas':view==='mensajes'?'comunidad':''
+        :'';
     for (const a of nav.querySelectorAll('[data-nav]')) {
       if (a.dataset.nav===category) a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
