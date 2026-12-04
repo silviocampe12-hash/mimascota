@@ -1,7 +1,7 @@
 // Avisos personales, calculados a partir de la agenda privada de cada mascota.
 import {h} from './seguridad.js?v=15';
 import {sb,resultado} from './supabase.js?v=11';
-import {leerPreferenciasAvisos} from './preferencias-avisos.js?v=1';
+import {leerPreferenciasAvisos,horarioSilencioso} from './preferencias-avisos.js?v=2';
 const zona='America/Argentina/Cordoba',min=60000;
 const diaFmt=new Intl.DateTimeFormat('sv-SE',{timeZone:zona,year:'numeric',month:'2-digit',day:'2-digit'});
 const horaFmt=new Intl.DateTimeFormat('es-AR',{timeZone:zona,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -50,6 +50,7 @@ export function iniciarAvisosMascotas(){
    const u=session?.user?.id;if(!u){box.hidden=true;box.replaceChildren();mostrado='';return;}cuenta=u;
    const f=await resultado(sb.from('mimo_cuenta_datos').select('contenido').eq('propietario',u).eq('clave','mimo_mascotas').maybeSingle());if(v!==revision)return;
    const prefs=leerPreferenciasAvisos(u);
+   if(horarioSilencioso(prefs)){box.hidden=true;box.replaceChildren();mostrado='';return;}
    const avisos=calcularAvisos(f?.contenido).filter(a=>a.tipo==='Salud'?prefs.salud:a.tipo==='Paseo'?prefs.paseos:prefs.agenda);
    const keys=avisos.map(a=>a.clave);
    const leidos=new Set();
