@@ -58,9 +58,6 @@
         </div>
       </div>
     </div><div class="mimo-actions">
-      <a class="mimo-publicar-visible" data-nav="publicar" href="${route('publicar/nueva')}" aria-label="Crear publicación">
-        <span class="mimo-publicar-signo" aria-hidden="true">＋</span><span>Publicar</span>
-      </a>
       <div class="mimo-perfil-anchor">
         <button type="button" class="mimo-hamburguesa" data-menu="perfil" aria-controls="menu-perfil" aria-expanded="false" aria-label="Abrir menú principal">${svg('menu')}</button>
         <section class="mimo-panel" data-panel="perfil" id="menu-perfil" hidden>
@@ -104,6 +101,7 @@
       <div class="mimo-menu-mascotas-lista" id="mimo-menu-mascotas-lista" aria-live="polite"></div>
     </section>
     <div class="mimo-bottom">
+      <a class="mimo-publicar-inferior" data-nav="publicar" href="${route('publicar/nueva')}" aria-label="Crear publicación"><span class="mimo-publicar-signo" aria-hidden="true">＋</span><span>Publicar</span></a>
       <a data-nav="inicio" href="${route('inicio')}" aria-label="Ir a Inicio">${svg('home')}<span>Inicio</span></a>
       <button type="button" data-menu="mascotas" aria-controls="menu-mascotas" aria-expanded="false" aria-label="Mis mascotas">${svg('paw')}<span>Mascotas</span></button>
       <a data-nav="paseos" href="${route('paseos')}" aria-label="Ir a Paseos">${svg('walk')}<span>Paseos</span></a>
