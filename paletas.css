@@ -501,6 +501,37 @@ nav.mimo-nav .mimo-brand.mimo-logo{width:clamp(76px,20vw,100px);height:auto;max-
 #root .muted,#contenido .suave{color:var(--mimo-muted)}
 
 /* Mantener contraste consistente del botón + en todos los temas. */
-.mimo-nav .mimo-actions .mimo-publicar-signo{background:var(--mimo-primary);color:var(--mimo-surface)}
-:root[data-tema="oscuro"] .mimo-nav .mimo-actions .mimo-publicar-signo{color:var(--mimo-bg)}
+
+
 .mimo-miniatura-mascota{border-color:var(--mimo-border);background:var(--mimo-soft)}
+
+/* Menú v32: siete accesos de igual importancia; + Publicar va primero. */
+nav.mimo-nav .mimo-bottom{
+ grid-template-columns:repeat(7,minmax(0,1fr));
+ gap:.08rem;
+ padding-inline:.2rem;
+}
+nav.mimo-nav .mimo-bottom>a:not(.mimo-urgencias),nav.mimo-nav .mimo-bottom>button{
+ min-width:0;min-height:3.65rem;
+ padding:.25rem 0;
+ font-size:clamp(.56rem,2.15vw,.76rem);
+ gap:.15rem;
+ overflow-wrap:anywhere;
+}
+nav.mimo-nav .mimo-bottom .mimo-publicar-inferior{color:var(--mimo-primary)}
+nav.mimo-nav .mimo-bottom .mimo-publicar-signo{
+ display:grid;place-items:center;border-radius:50%;
+ width:2rem;height:2rem;font:600 1.75rem/1 system-ui,sans-serif;
+ background:var(--mimo-primary);color:var(--mimo-surface);
+}
+:root[data-tema="oscuro"] nav.mimo-nav .mimo-bottom .mimo-publicar-signo{
+ background:var(--mimo-primary);color:var(--mimo-bg)
+}
+@media(max-width:390px){
+ nav.mimo-nav .mimo-bottom{grid-template-columns:repeat(7,minmax(0,1fr));gap:0;padding-inline:.1rem}
+ nav.mimo-nav .mimo-bottom>a:not(.mimo-urgencias),nav.mimo-nav .mimo-bottom>button{
+  font-size:.56rem;padding-inline:0;line-height:1.15;
+ }
+ nav.mimo-nav .mimo-bottom svg{width:22px;height:22px}
+ nav.mimo-nav .mimo-bottom .mimo-publicar-signo{width:1.8rem;height:1.8rem;font-size:1.55rem}
+}
