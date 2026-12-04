@@ -36,3 +36,7 @@
  .inicio-resumen-card small{font-size:.75rem}
  .inicio-pendiente{flex-wrap:wrap}
 }
+
+.inicio-mascota>.mimo-miniatura-mascota{width:3.25rem;height:3.25rem}
+.inicio-atajo-icono:has(.mimo-miniatura-mascota){padding:0;overflow:visible;background:transparent}
+.inicio-atajo-icono .mimo-miniatura-mascota{width:2.7rem;height:2.7rem}
