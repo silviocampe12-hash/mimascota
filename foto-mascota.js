@@ -2,8 +2,57 @@ import {sb,resultado} from './supabase.js?v=11';
 // La misma foto pública encuadrada se utiliza en Mis mascotas y en la ficha pública.
 import {h} from './seguridad.js?v=15';
 import {rpcPerfiles} from './perfiles-v17.js?v=47';
+import {avatar} from './mascotas.js?v=54';
+import {leerArchivo} from './multimedia.js?v=15';
 const valido=s=>typeof s==='string'&&s.length<=180000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(s);
 const SIZE=320;
+
+// Compartimos las solicitudes de la foto recortada para que cada lista no
+// vuelva a descargar lo mismo varias veces. Solo se consultan mascotas propias.
+const fotoPerfilCache = new Map();
+function fotoPerfil(m){
+ if(m.demo)return Promise.resolve(null);
+ if(!fotoPerfilCache.has(m.id)){
+  fotoPerfilCache.set(m.id,rpcPerfiles('mi_mascota',{mascota:m.id})
+   .then(d=>valido(d?.foto)?d.foto:null).catch(()=>null));
+ }
+ return fotoPerfilCache.get(m.id);
+}
+function avatarDeRespaldo(m){
+ const especie=String(m.especie||'').toLowerCase();
+ if(['perro','gato'].includes(especie))return avatar({...m,tipo:especie},true);
+ return h('span',{class:'mimo-miniatura-generica','aria-hidden':'true'},'🐾');
+}
+
+// Esta misma miniatura se usa en Inicio, Paseos, Mis mascotas y el submenú.
+// Si la foto recortada no existe, intenta la fotografía privada asociada
+// al registro. Los enlaces privados nunca se insertan como enlaces públicos.
+export function miniaturaMascota(m){
+ const box=h('span',{class:'mimo-miniatura-mascota',role:'img','aria-label':'Foto o avatar de '+m.nombre},
+   avatarDeRespaldo(m));
+ const mostrarFoto=src=>{
+  if(!box.isConnected)return;
+  box.replaceChildren(h('img',{src,alt:'',loading:'lazy',decoding:'async'}));
+ };
+ async function cargar(){
+  const foto=await fotoPerfil(m);
+  if(!box.isConnected)return;
+  if(foto){mostrarFoto(foto);return;}
+  if(!m.fotoPrincipalId||m.demo)return;
+  try{
+   const blob=await leerArchivo(m.fotoPrincipalId);
+   if(!box.isConnected||!blob||!['image/jpeg','image/png','image/webp','image/gif','image/avif'].includes(blob.type))return;
+   const url=URL.createObjectURL(blob);
+   const img=h('img',{src:url,alt:'',loading:'lazy',decoding:'async'});
+   img.addEventListener('load',()=>URL.revokeObjectURL(url),{once:true});
+   img.addEventListener('error',()=>{URL.revokeObjectURL(url);if(box.isConnected)box.replaceChildren(avatarDeRespaldo(m));},{once:true});
+   if(!box.isConnected){URL.revokeObjectURL(url);return;}
+   box.replaceChildren(img);
+  }catch{ /* Si la foto ya no está disponible, queda el avatar */ }
+ }
+ if(!m.demo)cargar();
+ return box;
+}
 export function encuadre(w,h,zoom=1,x=0,y=0){
  if(!(w>0&&h>0))throw Error('Foto inválida');
  const escala=SIZE/Math.min(w,h)*Math.max(1,Math.min(3,zoom));
@@ -12,7 +61,7 @@ export function encuadre(w,h,zoom=1,x=0,y=0){
 }
 export function retratoPublicoPropio(m,fallback){
  const box=h('div',{class:'mascota-foto-circulo'},fallback);
- if(!m.demo)rpcPerfiles('mi_mascota',{mascota:m.id}).then(d=>{if(box.isConnected&&valido(d.foto))box.replaceChildren(h('img',{src:d.foto,alt:'Foto de '+m.nombre}));}).catch(()=>{});
+ if(!m.demo)fotoPerfil(m).then(foto=>{if(box.isConnected&&foto)box.replaceChildren(h('img',{src:foto,alt:'Foto de '+m.nombre}));});
  return box;
 }
 export function abrirEncuadrador(m,alGuardar){
@@ -46,7 +95,10 @@ export function abrirEncuadrador(m,alGuardar){
   if(!imagen||cargando||guardando)return;
   guardando=true;habilitar(false);cerrar.disabled=true;archivo.disabled=true;estado.textContent='Guardando…';
   try{pintar();let foto='';for(const q of [.92,.8,.65,.45,.3]){foto=canvas.toDataURL('image/jpeg',q);if(valido(foto))break;}if(!valido(foto))throw Error('No se pudo comprimir la imagen.');
-   await rpcPerfiles('foto_mascota',{mascota:m.id,foto});guardando=false;dialog.close();alGuardar();
+   await rpcPerfiles('foto_mascota',{mascota:m.id,foto});
+   fotoPerfilCache.delete(m.id);
+   window.dispatchEvent(new Event('mimo-mascotas-cambio'));
+   guardando=false;dialog.close();alGuardar();
   }catch(e){estado.textContent=e.message;guardando=false;habilitar(true);cerrar.disabled=false;archivo.disabled=false;}
  });
  dialog.addEventListener('cancel',e=>{if(guardando)e.preventDefault();});
