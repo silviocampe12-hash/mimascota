@@ -223,5 +223,5 @@ test('La versión de desarrollo se muestra en Configuración', () => {
  assert.match(leer('version.js'),/MIMOS_VERSION = 'v29\.2-dev'/);
  assert.match(leer('configuracion.js'),/MIMOS_VERSION/);
  assert.match(leer('configuracion.js'),/version\.js\?v=4/);
- assert.match(leer('index.html'),/app\.js\?v=72/);
+ assert.match(leer('index.html'),/app\.js\?v=73/);
 });
