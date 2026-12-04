@@ -3,13 +3,13 @@ import {aparienciaVista,configuracionVista} from './apariencia.js?v=38';
 // Mimo · router, estado y vistas
 import { h, limpiar, numero, leer, guardar } from './seguridad.js?v=15'
 import { VETS, PRODUCTOS } from './datos.js'
-import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=56'
+import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=57'
 import { crearVistaGuardias } from './guardias.js?v=58'
 import { crearAyuda } from './ayuda.js?v=54'
-import { crearVistasRescate } from './rescate-vistas.js?v=6'
+import { crearVistasRescate } from './rescate-vistas.js?v=7'
 import { crearBiblioteca } from './biblioteca.js?v=15'
 import { crearComunidad } from './comunidad.js?v=55'
-import { vistaInicio, vistaPaseos } from './inicio.js?v=1'
+import { vistaInicio, vistaPaseos } from './inicio.js?v=2'
 
 import { centroCiudad } from './ubicacion.js?v=32'
 import { crearPersona, mascotasReales, perfilVisible } from './usuario.js?v=24'
