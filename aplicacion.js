@@ -9,6 +9,7 @@ import { crearAyuda } from './ayuda.js?v=54'
 import { crearVistasRescate } from './rescate-vistas.js?v=6'
 import { crearBiblioteca } from './biblioteca.js?v=15'
 import { crearComunidad } from './comunidad.js?v=55'
+import { vistaInicio, vistaPaseos } from './inicio.js?v=1'
 
 import { centroCiudad } from './ubicacion.js?v=32'
 import { crearPersona, mascotasReales, perfilVisible } from './usuario.js?v=24'
@@ -45,6 +46,8 @@ const chips = (lista, actual, alElegir) => h('div', { class: 'fila' }, lista.map
 
 /* ───────── Vistas ───────── */
 const vistas = {
+  inicio: vistaInicio,
+  paseos: vistaPaseos,
   social: comunidad.vista,
   publicar: comunidad.publicar,
   configuracion: configuracionVista,
@@ -133,7 +136,7 @@ function render() {
   comunidad.limpiar()
   persona.limpiar()
   const fragmento=location.hash.slice(1),[solicitada,detalle]=fragmento.split('/');
-  let ruta = ['agregar-mascota','eliminar-mascota'].includes(solicitada)?'mascota':Object.hasOwn(vistas,solicitada)?solicitada:'mascota';
+  let ruta = ['agregar-mascota','eliminar-mascota'].includes(solicitada)?'mascota':Object.hasOwn(vistas,solicitada)?solicitada:'inicio';
   if(fragmento!==ultimaRuta){if(ruta==='mascota'){let id=null;try{id=detalle?decodeURIComponent(detalle):null;}catch{}perfiles.prepararRuta(solicitada==='agregar-mascota'?'agregar':solicitada==='eliminar-mascota'?'eliminar':'perfil',id);}if(ruta!=='publicar'||detalle!=='editar')comunidad.nuevaPublicacion();ultimaRuta=fragmento;}
   // El rol proviene de Supabase; RLS protege las operaciones del directorio.
   const administrador = esAdmin()
