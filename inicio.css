@@ -1,0 +1,38 @@
+/* Inicio y Paseos reutilizan la paleta y las tarjetas del resto de MIMOS. */
+.inicio-pagina{display:grid;gap:1.15rem;max-width:62rem;margin:auto;color:var(--mimo-text)}
+.inicio-cabecera{display:grid;gap:.35rem;padding:.6rem .25rem}
+.inicio-kicker{font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--mimo-primary)}
+.inicio-cabecera h1{margin:0;font-size:clamp(1.7rem,5vw,2.3rem);line-height:1.15}
+.inicio-descripcion{margin:0;color:var(--mimo-muted)}
+.inicio-bloque,.inicio-bienvenida{background:var(--mimo-surface);border:1px solid var(--mimo-border);border-radius:1.1rem;padding:clamp(.95rem,2.5vw,1.35rem);display:grid;gap:.9rem;min-width:0}
+.inicio-bloque h2,.inicio-bienvenida h2{font-size:1.15rem;line-height:1.25;margin:0}
+.inicio-bienvenida{text-align:center;justify-items:center;max-width:42rem;margin:0 auto;width:100%;gap:1rem}
+.inicio-bienvenida-dibujo{font-size:clamp(3rem,9vw,5rem)}
+.inicio-bienvenida p{margin:0;color:var(--mimo-muted)}
+.inicio-enlaces{display:grid;gap:.75rem}
+.inicio-mascotas,.inicio-atajos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.inicio-atajo,.inicio-mascota,.inicio-pendiente{display:flex;gap:.8rem;align-items:center;padding:.85rem;border:1px solid var(--mimo-border);border-radius:.85rem;background:var(--mimo-surface);color:var(--mimo-text);text-decoration:none;min-height:70px;min-width:0}
+.inicio-atajo:hover,.inicio-mascota:hover,.inicio-pendiente:hover{border-color:var(--mimo-primary);background:var(--mimo-soft)}
+.inicio-atajo:focus-visible,.inicio-mascota:focus-visible,.inicio-pendiente:focus-visible{outline:3px solid var(--mimo-primary);outline-offset:2px}
+.inicio-atajo-icono,.inicio-mascota-icono{display:grid;place-items:center;width:2.65rem;height:2.65rem;background:var(--mimo-soft);border-radius:.75rem;font-size:1.45rem;flex:none}
+.inicio-mascota-icono{width:3rem;height:3rem;font-size:1.65rem}
+.inicio-atajo-cuerpo,.inicio-mascota-datos,.inicio-pendiente-info{display:grid;gap:.18rem;min-width:0;overflow-wrap:anywhere;flex:1}
+.inicio-atajo-cuerpo strong,.inicio-mascota-datos strong,.inicio-pendiente-info strong{font-size:.95rem}
+.inicio-atajo-cuerpo small,.inicio-mascota-datos small,.inicio-pendiente-info small{color:var(--mimo-muted);font-size:.79rem}
+.inicio-atajo-flecha,.inicio-pendiente>a{color:var(--mimo-primary)}
+.inicio-resumen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.inicio-resumen-card{background:var(--mimo-soft);border:1px solid var(--mimo-border);border-radius:.9rem;display:grid;gap:.35rem;padding:1rem;min-width:0}
+.inicio-resumen-card .inicio-resumen-icono{font-size:1.45rem}
+.inicio-resumen-valor{font-size:clamp(1.25rem,3vw,1.7rem);font-weight:800;line-height:1.2}
+.inicio-resumen-card small{color:var(--mimo-muted)}
+.inicio-titulo-fila{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.inicio-titulo-fila>a{color:var(--mimo-primary);font-weight:700}
+.inicio-pendiente-fecha{font-size:.85rem;font-weight:750;color:var(--mimo-primary);white-space:nowrap}
+.inicio-nota{font-size:.83rem;color:var(--mimo-muted);margin:0}
+@media(max-width:620px){
+ .inicio-mascotas,.inicio-atajos{grid-template-columns:minmax(0,1fr)}
+ .inicio-atajo,.inicio-mascota{min-height:62px}
+ .inicio-resumen-card{padding:.8rem}
+ .inicio-resumen-card small{font-size:.75rem}
+ .inicio-pendiente{flex-wrap:wrap}
+}
