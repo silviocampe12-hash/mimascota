@@ -2,7 +2,7 @@
 // Los archivos privados y los datos de otras cuentas nunca se consultan para generar la vista.
 import {h} from './seguridad.js?v=15';
 import {sb,resultado,REDIRECT_URL} from './supabase.js?v=11';
-import {cuentaActual} from './sesion.js?v=71';
+import {cuentaActual} from './sesion.js?v=72';
 import {audienciaPredeterminada,guardarAudienciaPredeterminada,opcionesAudiencia} from './audiencia-publicaciones.js?v=52';
 import {cargarPreferenciasComunidad} from './preferencias-comunidad.js?v=53';
 import {leerPreferenciasAvisos,guardarPreferenciasAvisos} from './preferencias-avisos.js?v=2';
