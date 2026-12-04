@@ -4,6 +4,18 @@ Este archivo es el registro interno de cambios de la aplicación. La versión ac
 
 Los números añadidos a URLs de módulos (`?v=...`) sirven para renovar la caché, **no** son números de versión de MIMOS.
 
+## [v29.1-dev] — 2026-12-04
+
+**Estado:** desarrollo en `feature/perfiles-mascotas`. No publicada en `main`.
+
+### Modificado
+- Un inicio de sesión nuevo, incluido un registro con sesión activa, abre `#inicio` antes de cargar las vistas de la aplicación.
+- Al cerrar o abandonar normalmente la página principal, se prepara `#inicio` para la próxima apertura; la navegación dentro de la sesión se mantiene. No se cambia la pantalla al mandar la aplicación a segundo plano.
+- Los enlaces profundos abiertos con una sesión ya iniciada se mantienen; el restablecimiento al cerrar depende del evento `pagehide`, que algunos cierres forzados en móviles pueden omitir.
+
+### Verificación pendiente
+- Comprobar en navegador y Android los cierres normales, el reinicio desde icono, las rutas compartidas y el comportamiento del historial.
+
 ## [v29.0-dev] — 2026-12-04
 
 **Estado:** desarrollo en `feature/perfiles-mascotas`. No publicada en `main`.
