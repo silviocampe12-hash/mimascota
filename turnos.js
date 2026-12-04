@@ -1,4 +1,5 @@
 // Turneros de Mimos: agenda y avisos, sin acceso directo a las tablas privadas.
+import {leerPreferenciasAvisos} from './preferencias-avisos.js?v=1';
 import { h } from './seguridad.js?v=15';
 import { sb, resultado } from './supabase.js?v=11';
 const zona='America/Argentina/Cordoba';
@@ -157,7 +158,7 @@ export function iniciarAvisosTurnos(){
   if(ocupado||document.hidden||!sb||visible)return;ocupado=true;const g=revision;
   try{
    const s=await resultado(sb.auth.getSession());if(g!==revision)return;
-   const id=s?.session?.user?.id;if(!id){ocultar();return;}if(cuenta!==id){vistos.clear();cuenta=id;}
+   const id=s?.session?.user?.id;if(!id){ocultar();return;}if(!leerPreferenciasAvisos(id).turnos){ocultar();return;}if(cuenta!==id){vistos.clear();cuenta=id;}
    const ns=await extra('avisos');if(g!==revision)return;
    const claveDe=a=>String(a.id)+':'+a.clase;
    const a=ns.find(n=>!n.leido_en&&!vistos.has(claveDe(n)));if(!a)return;
@@ -170,6 +171,7 @@ export function iniciarAvisosTurnos(){
  sb.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||session?.user?.id!==cuenta){revision++;ocultar();vistos.clear();cuenta=session?.user?.id||null;}if(event!=='SIGNED_OUT')setTimeout(actualizar,0);});
  const timer=setInterval(actualizar,30000);
  window.addEventListener('mimo-turnos-cambio',actualizar);
+ window.addEventListener('mimo-preferencias-avisos',()=>{revision++;ocultar();setTimeout(actualizar,0);});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)actualizar();});
  window.addEventListener('pagehide',()=>{clearInterval(timer);clearTimeout(ocultarTimer);});
  actualizar();
