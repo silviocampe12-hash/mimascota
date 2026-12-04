@@ -59,6 +59,10 @@ Cambios acotados a la tarea, revisión de permisos del servidor antes de modific
 
 No se identificó un archivo LICENSE en la raíz. La licencia y titularidad del código, marca y recursos deberán definirse expresamente; que el código sea consultable no equivale a una autorización general de reutilización.
 
+### Inicio y navegación (04/12/2026)
+
+La rama de desarrollo incluye una nueva pantalla **Inicio** con información registrada (paseos de los últimos 7 días, agenda y salud), accesos rápidos y una entrada **Paseos** que reutiliza Actividad del perfil. No existe módulo de Logros, por lo que no se muestran metas o insignias ficticias. El menú inferior usa seis columnas: Inicio, Mascotas, Paseos, Comunidad, Explorar y SOS. Publicar, Mensajes y Ayuda se encuentran también desde el menú superior. Los tres documentos HTML comparten los estilos de navegación y paleta. **No desplegar a main ni anunciar como producción sin pruebas móviles y de autenticación.**
+
 ### Actualización visual v29
 
 Navegación simplificada, editor de publicaciones plegable, audiencia predeterminada local por cuenta, pestañas sociales con contadores y selector temporal de nueve paletas en Perfil. No modifica el esquema de datos. Los documentos de seguridad v28 conservan su alcance histórico.
