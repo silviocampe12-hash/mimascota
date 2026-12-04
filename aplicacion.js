@@ -8,7 +8,7 @@ import { crearVistaGuardias } from './guardias.js?v=58'
 import { crearAyuda } from './ayuda.js?v=54'
 import { crearVistasRescate } from './rescate-vistas.js?v=7'
 import { crearBiblioteca } from './biblioteca.js?v=15'
-import { crearComunidad } from './comunidad.js?v=55'
+import { crearComunidad } from './comunidad.js?v=56'
 import { vistaInicio, vistaPaseos } from './inicio.js?v=2'
 
 import { centroCiudad } from './ubicacion.js?v=32'
