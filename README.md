@@ -2,11 +2,18 @@
 
 Plataforma independiente para el cuidado responsable de mascotas, el bienestar animal y la colaboración entre personas, profesionales veterinarios y organizaciones de rescate.
 
-**Estado:** prototipo funcional / piloto en desarrollo. **Versión de referencia:** v28 · 28/11/2026. No es todavía un servicio de emergencias, un directorio profesional verificado ni una plataforma lista para un lanzamiento masivo.
+**Estado:** prototipo funcional / piloto en desarrollo. **Versión de desarrollo actual:** v29.0-dev · 04/12/2026 (`feature/perfiles-mascotas`). **Última revisión de seguridad documentada:** v28 · 28/11/2026. No es todavía un servicio de emergencias, un directorio profesional verificado ni una plataforma lista para un lanzamiento masivo.
 
 - [Abrir Mimos (entorno de pruebas)](https://silviocampe12-hash.github.io/mimascota/)
 - Rama de desarrollo: `feature/perfiles-mascotas`. No desarrollar directamente sobre `main`.
 - Código de referencia auditado: `55eebe9327ae2e90abf50f814adf8c0157a33b1f`.
+
+## Control de versiones
+
+La versión general de MIMOS se define en `version.js` y aparece en **Configuración → Acerca de MIMOS**. Al completar un conjunto de cambios, se actualizan `version.js` y este README con una breve descripción. El sufijo `-dev` señala cambios de desarrollo, no publicados en `main`. Los números `?v=...` de los archivos JS/CSS son solo para invalidar la caché del navegador y **no son versiones de la aplicación**.
+
+- **v29.0-dev · 04/12/2026:** Inicio y Paseos visibles, + Publicar primero en la barra inferior, miniaturas de mascotas con foto preferente, mapa de avistamientos identificado, menú superior reorganizado en tres grupos y estilos unificados. Pruebas de código realizadas; prueba visual y de sesión real pendiente.
+- **v28 · 28/11/2026:** revisión de seguridad y documentación histórica de referencia.
 
 ## Qué ofrece hoy
 
