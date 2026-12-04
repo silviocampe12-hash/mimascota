@@ -48,7 +48,7 @@ test('Los tres documentos comparten una navegación de seis accesos', () => {
   for(const p of ['/mimascota/','/mimascota/social-v13.html','/mimascota/invitaciones.html']){
     const html=navHtml(p), pie=html.match(/<div class="mimo-bottom">([\s\S]*?)<\/div>/)?.[1];
     assert.ok(pie, 'barra ausente en '+p);
-    assert.equal([...pie.matchAll(/<(?:a|button)\b/g)].length,6);
+    assert.equal([...pie.matchAll(/<(?:a|button)\b/g)].length,7);
     const panels=[...html.matchAll(/data-panel="([^"]+)"/g)].map(m=>m[1]);
     const triggers=[...html.matchAll(/data-menu="([^"]+)"/g)].map(m=>m[1]);
     assert.ok(triggers.every(x=>panels.includes(x)), 'panel sin destino en '+p);
@@ -56,25 +56,29 @@ test('Los tres documentos comparten una navegación de seis accesos', () => {
     assert.match(pie,/data-nav="paseos"/);
     assert.match(pie,/mimo-urgencias/);
   }
-  assert.match(leer('menu-v14.css'),/grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+  assert.match(leer('menu-v14.css'),/grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
 });
 test('HTML carga el mismo menú y la misma paleta', () => {
   for(const p of ['index.html','social-v13.html','invitaciones.html']){
     const c=leer(p);
-    assert.match(c,/menu-unificado\.js\?v=51/);
-    assert.match(c,/menu-v14\.css\?v=31/);
-    assert.match(c,/paletas\.css\?v=55/);
+    assert.match(c,/menu-unificado\.js\?v=52/);
+    assert.match(c,/menu-v14\.css\?v=32/);
+    assert.match(c,/paletas\.css\?v=56/);
   }
 });
 
-test('El botón + Publicar se ve fuera del desplegable y no ocupa otra columna', () => {
+test('El botón + Publicar es el primer acceso inferior y no está en la cabecera', () => {
  for(const p of ['/mimascota/','/mimascota/social-v13.html','/mimascota/invitaciones.html']){
   const html=navHtml(p),pie=html.match(/<div class="mimo-bottom">([\s\S]*?)<\/div>/)?.[1];
-  assert.match(html,/class="mimo-publicar-visible"/);
-  assert.match(html,/href="(?:\.\/)?#publicar\/nueva"/);
-  assert.ok(html.indexOf('mimo-publicar-visible') < html.indexOf('mimo-perfil-anchor'));
-  assert.equal([...pie.matchAll(/<(?:a|button)\b/g)].length,6);
+  assert.ok(pie);
+  assert.match(pie,/class="mimo-publicar-inferior"/);
+  assert.ok(pie.trim().startsWith('<a class="mimo-publicar-inferior"'));
+  assert.match(pie,/href="(?:\.\/)?#publicar\/nueva"/);
+  assert.equal([...pie.matchAll(/<(?:a|button)\b/g)].length,7);
+  const cabecera=html.split('<div class="mimo-bottom">')[0];
+  assert.doesNotMatch(cabecera,/mimo-publicar-inferior|mimo-publicar-visible/);
  }
+ assert.match(leer('paletas.css'),/grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
 });
 test('El mapa de avistamientos tiene un ícono distinto del mapa general', () => {
  const js=leer('menu-unificado.js');
