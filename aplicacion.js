@@ -3,7 +3,7 @@ import {aparienciaVista,configuracionVista} from './apariencia.js?v=38';
 // Mimo · router, estado y vistas
 import { h, limpiar, numero, leer, guardar } from './seguridad.js?v=15'
 import { VETS, PRODUCTOS } from './datos.js'
-import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=55'
+import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=56'
 import { crearVistaGuardias } from './guardias.js?v=58'
 import { crearAyuda } from './ayuda.js?v=54'
 import { crearVistasRescate } from './rescate-vistas.js?v=6'
