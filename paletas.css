@@ -484,3 +484,18 @@ nav.mimo-nav .mimo-brand.mimo-logo{width:clamp(76px,20vw,100px);height:auto;max-
 .mimo-post-celda>.mimo-post-opciones[open]{z-index:15}
 .mimo-post-celda:first-child .mimo-post-opciones-lista,.mimo-post-celda:nth-child(3n+1) .mimo-post-opciones-lista{right:auto;left:0}
 .mascota-post-cab>.mimo-post-opciones{margin-left:auto}
+
+/* Identidad compartida: Inicio, fichas, Comunidad, Eventos y formularios institucionales. */
+.mimo-nav .mimo-top,.mimo-nav .mimo-panel,.mimo-nav,.mimo-nav .mimo-bottom{background:var(--mimo-surface);color:var(--mimo-text);border-color:var(--mimo-border)}
+.mimo-nav .mimo-panel :is(h2,h3){color:var(--mimo-text)}
+.mimo-nav .mimo-panel :is(a,button:not(.mimo-close)){border-bottom-color:var(--mimo-border);color:var(--mimo-text)}
+.mimo-nav .mimo-panel :is(a,button:not(.mimo-close)):hover{color:var(--mimo-primary);background:var(--mimo-soft)}
+.mimo-nav .mimo-menu-grupo{color:var(--mimo-muted)}
+.mimo-nav .mimo-bottom .mimo-urgencias .mimo-sos-marca{background:#b52235;color:#fff}
+:root[data-tema="oscuro"] .mimo-nav .mimo-bottom .mimo-urgencias .mimo-sos-marca{border-color:var(--mimo-surface)}
+#root .card,#contenido :is(section,article){background:var(--mimo-surface);color:var(--mimo-text);border:1px solid var(--mimo-border);border-radius:1rem}
+#root :is(.chathead,.compose,.bubble:not(.mine)),#contenido .secundario{background:var(--mimo-surface);color:var(--mimo-text);border-color:var(--mimo-border)}
+#root button:not(.primary),#root a.action,#contenido .secundario{border-color:var(--mimo-border)}
+#root :is(input,select,textarea),#contenido :is(input,select,textarea){background:var(--mimo-surface);color:var(--mimo-text);border-color:var(--mimo-border)}
+#root :is(button.primary,button[aria-pressed="true"]),#contenido :is(button:not(.secundario),.accion:not(.secundario)){background:var(--mimo-primary);color:var(--mimo-bg);border-color:var(--mimo-primary)}
+#root .muted,#contenido .suave{color:var(--mimo-muted)}
