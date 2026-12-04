@@ -89,7 +89,7 @@ function edad(m) {
 }
 export function crearVistaMascotas(render) {
   let mascotas=[], fallo=null, seleccion=null, tab='Fotos', categoria='vacunas', editId=null, nuevo=false, editarPerfil=false, eliminar=false, registroAlta=null;
-  try { mascotas=cargarMascotas(); seleccion=obtenerMascotaSeleccionadaId(); const q=new URLSearchParams(location.search);if(mascotas.some(m=>m.id===q.get('mascota'))){seleccion=q.get('mascota');guardarMascotaSeleccionadaId(seleccion);tab=q.get('seccion')==='Agenda'?'Agenda':'Fotos';const url=new URL(location.href);url.searchParams.delete('mascota');url.searchParams.delete('seccion');history.replaceState(null,'',url);} } catch(e) { fallo=e; }
+  try { mascotas=cargarMascotas(); seleccion=obtenerMascotaSeleccionadaId(); const q=new URLSearchParams(location.search);if(mascotas.some(m=>m.id===q.get('mascota'))){seleccion=q.get('mascota');guardarMascotaSeleccionadaId(seleccion);tab=['Datos','Salud','Agenda','Actividad','Galería privada','Fotos','Reels','Publicaciones'].includes(q.get('seccion'))?q.get('seccion'):'Fotos';const url=new URL(location.href);url.searchParams.delete('mascota');url.searchParams.delete('seccion');history.replaceState(null,'',url);} } catch(e) { fallo=e; }
   const actual=()=>mascotas.find(m=>m.id===seleccion);
   async function persistir(next) { await guardarMascotas(next); mascotas=next; window.dispatchEvent(new Event('mimo-agenda-cambio'));window.dispatchEvent(new Event('mimo-mascotas-cambio')); }
   async function cambiar(id,fn) { if(!mascotas.some(m=>m.id===id)) throw Error('El perfil ya no existe.'); await persistir(mascotas.map(m=>m.id===id?fn(m):m)); }
@@ -191,7 +191,7 @@ export function crearVistaMascotas(render) {
     const sociales=['Fotos','Reels','Publicaciones'], privadas={Datos:ficha,Salud:salud,Agenda:agenda,Actividad:actividad,'Galería privada':galeria};
     const cambiarTab=t=>{tab=t;editId=null;editarPerfil=false;render();};
     const social=sociales.includes(tab);
-    const menuCuidados=H('details',{class:'mascota-cuidados-menu'},H('summary',{'aria-label':'Datos y cuidados de la mascota'},'☰'),H('div',{class:'mascota-cuidados-lista'},...Object.keys(privadas).map(t=>H('button',{type:'button',class:'chip','aria-pressed':String(tab===t),onclick:()=>cambiarTab(t)},t))));
+    const menuCuidados=H('details',{class:'mascota-cuidados-menu'},H('summary',{'aria-label':'Abrir datos y cuidados de la mascota'},'Cuidados ▾'),H('div',{class:'mascota-cuidados-lista'},...Object.keys(privadas).map(t=>H('button',{type:'button',class:'chip','aria-pressed':String(tab===t),onclick:()=>cambiarTab(t)},t))));
     return H('section',{class:'mimo-pila'},
       !m.demo?portadaMascotaPropia(m,render):null,
       H('div',{class:'mascota-social-cabecera'},H('div',{class:'mascota-foto-col'},retratoPublicoPropio(m,retrato(m)),!m.demo?boton('Cambiar foto de perfil',()=>abrirEncuadrador(m,render),'mascota-cambiar-foto'):null),H('div',{},H('div',{class:'mascota-nombre-fila'},H('h1',{},m.nombre),menuCuidados),H('p',{},[m.especie,edad(m),m.demo?'Ejemplo ficticio':''].filter(Boolean).join(' · ')),m.sobreMi?H('p',{},m.sobreMi):null,!m.demo?contadoresSeguimiento(cuentaAlmacen(),m.id):null)),
