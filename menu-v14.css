@@ -12,7 +12,7 @@ nav.mimo-nav{position:fixed;inset:auto 0 0;z-index:1200;display:block;overflow:v
 .mimo-nav .mimo-perfil-anchor{position:relative;display:flex;flex:none}
 .mimo-nav .mimo-perfil-anchor>button{display:flex;flex-direction:column;gap:.1rem;padding:.25rem .6rem;min-width:4rem;min-height:3.5rem;font-size:.78rem}
 .mimo-nav .mimo-perfil-anchor>button svg{width:30px;height:30px;stroke-width:2}
-.mimo-nav .mimo-bottom{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:.05rem;min-height:4.85rem;padding:.4rem .3rem calc(.4rem + env(safe-area-inset-bottom))}
+.mimo-nav .mimo-bottom{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;gap:.05rem;min-height:4.85rem;padding:.4rem .3rem calc(.4rem + env(safe-area-inset-bottom))}
 .mimo-nav .mimo-bottom>a:not(.mimo-urgencias),.mimo-nav .mimo-bottom>button{display:flex;flex-direction:column;gap:.18rem;align-items:center;justify-content:center;min-width:0;min-height:3.8rem;padding:.15rem .1rem;font-size:clamp(.62rem,2.2vw,.77rem);line-height:1.15;text-align:center;overflow-wrap:anywhere}
 .mimo-nav .mimo-bottom .mimo-urgencias{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-self:stretch;gap:.1rem;min-width:0;padding:0 0 .05rem;color:#a52332;background:transparent;border:0;font-weight:850;font-size:clamp(.65rem,2.35vw,.8rem);text-align:center;overflow:visible}
 .mimo-nav .mimo-sos-circle{position:absolute;bottom:1.65rem;left:50%;transform:translateX(-50%);width:clamp(45px,13vw,57px);aspect-ratio:1;border:3px solid #fff;border-radius:50%;background:#b52235;color:#fff;box-shadow:0 3px 10px #9b203957,0 0 0 1px #e9b5bb;display:grid;place-items:center}
@@ -94,7 +94,7 @@ body.mimo-menu-activo>header.mimo-legacy-header{display:none}
 .mimo-nav .mimo-paleta-label{display:grid;gap:.4rem;padding:.7rem .55rem;font-size:.85rem}.mimo-nav .mimo-paleta-label select{width:100%;min-width:0;font:inherit;padding:.5rem;border:1px solid var(--mimo-border);border-radius:.5rem;background:var(--mimo-surface);color:var(--mimo-text)}
 
 /* Seis accesos reales, sin el desborde que producía la cuadrícula de cuatro. */
-.mimo-nav .mimo-bottom{grid-template-columns:repeat(6,minmax(0,1fr));max-width:760px}
+.mimo-nav .mimo-bottom{grid-template-columns:repeat(7,minmax(0,1fr));max-width:760px}
 .mimo-nav .mimo-bottom .mimo-urgencias{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;padding:.1rem 0;min-height:3.8rem}
 .mimo-nav .mimo-sos-marca{display:grid;place-items:center;width:2.1rem;height:2.1rem;border-radius:50%;background:#b52235;color:#fff;font-size:.73rem;font-weight:900;letter-spacing:-.02em;border:2px solid #fff;box-shadow:0 1px 7px #9b20394d}
 .mimo-nav .mimo-bottom .mimo-urgencias .mimo-sos-label{font-size:clamp(.61rem,2.2vw,.77rem)}
@@ -105,11 +105,19 @@ body.mimo-menu-activo>header.mimo-legacy-header{display:none}
  .mimo-nav .mimo-sos-marca{width:1.9rem;height:1.9rem}
 }
 
-/* Crear publicación vuelve a estar siempre visible, sin ocupar una séptima columna. */
-.mimo-nav .mimo-actions .mimo-publicar-visible{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.08rem;min-height:3.5rem;min-width:3.9rem;padding:.2rem .35rem;font-size:.72rem;text-decoration:none;color:var(--mimo-primary,#27674e);border-radius:.7rem}
-.mimo-nav .mimo-actions .mimo-publicar-signo{display:grid;place-items:center;width:2.15rem;height:2.15rem;border-radius:50%;background:var(--mimo-primary,#27674e);color:var(--mimo-surface,#fff);font-size:1.9rem;line-height:1;font-family:system-ui,sans-serif;font-weight:600}
-.mimo-nav .mimo-actions .mimo-publicar-visible:hover,.mimo-nav .mimo-actions .mimo-publicar-visible[aria-current=page]{background:var(--mimo-soft,#e5efe9)}
-@media(max-width:390px){.mimo-nav .mimo-actions .mimo-publicar-visible{min-width:3.3rem;padding-inline:.1rem;font-size:.65rem}.mimo-nav .mimo-actions .mimo-publicar-signo{width:1.9rem;height:1.9rem;font-size:1.7rem}}
+/* Publicar vuelve a ser el primer acceso de la barra inferior. */
+.mimo-nav .mimo-bottom .mimo-publicar-inferior{color:var(--mimo-primary,#27674e)}
+.mimo-nav .mimo-bottom .mimo-publicar-signo{
+ display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;
+ background:var(--mimo-primary,#27674e);color:var(--mimo-surface,#fff);
+ font:600 1.8rem/1 system-ui,sans-serif;flex:none;
+}
+.mimo-nav .mimo-bottom .mimo-publicar-inferior[aria-current=page] .mimo-publicar-signo{
+ box-shadow:0 0 0 2px var(--mimo-primary,#27674e),0 0 0 4px var(--mimo-surface,#fff);
+}
+@media(max-width:390px){
+ .mimo-nav .mimo-bottom .mimo-publicar-signo{width:1.8rem;height:1.8rem;font-size:1.65rem}
+}
 
 /* La misma miniatura de mascota en todas las listas y paneles. */
 .mimo-miniatura-mascota{display:grid;place-items:center;width:2.8rem;height:2.8rem;flex:none;overflow:hidden;border-radius:50%;border:2px solid var(--mimo-border,#dce5df);background:var(--mimo-soft,#e5efe9);color:var(--mimo-text,#233b34)}
