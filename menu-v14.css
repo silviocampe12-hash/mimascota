@@ -104,3 +104,17 @@ body.mimo-menu-activo>header.mimo-legacy-header{display:none}
  .mimo-nav .mimo-bottom>a:not(.mimo-urgencias),.mimo-nav .mimo-bottom>button{font-size:.61rem;letter-spacing:-.02em}
  .mimo-nav .mimo-sos-marca{width:1.9rem;height:1.9rem}
 }
+
+/* Crear publicación vuelve a estar siempre visible, sin ocupar una séptima columna. */
+.mimo-nav .mimo-actions .mimo-publicar-visible{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.08rem;min-height:3.5rem;min-width:3.9rem;padding:.2rem .35rem;font-size:.72rem;text-decoration:none;color:var(--mimo-primary,#27674e);border-radius:.7rem}
+.mimo-nav .mimo-actions .mimo-publicar-signo{display:grid;place-items:center;width:2.15rem;height:2.15rem;border-radius:50%;background:var(--mimo-primary,#27674e);color:var(--mimo-surface,#fff);font-size:1.9rem;line-height:1;font-family:system-ui,sans-serif;font-weight:600}
+.mimo-nav .mimo-actions .mimo-publicar-visible:hover,.mimo-nav .mimo-actions .mimo-publicar-visible[aria-current=page]{background:var(--mimo-soft,#e5efe9)}
+@media(max-width:390px){.mimo-nav .mimo-actions .mimo-publicar-visible{min-width:3.3rem;padding-inline:.1rem;font-size:.65rem}.mimo-nav .mimo-actions .mimo-publicar-signo{width:1.9rem;height:1.9rem;font-size:1.7rem}}
+
+/* La misma miniatura de mascota en todas las listas y paneles. */
+.mimo-miniatura-mascota{display:grid;place-items:center;width:2.8rem;height:2.8rem;flex:none;overflow:hidden;border-radius:50%;border:2px solid var(--mimo-border,#dce5df);background:var(--mimo-soft,#e5efe9);color:var(--mimo-text,#233b34)}
+.mimo-miniatura-mascota img,.mimo-miniatura-mascota .avatar,.mimo-miniatura-mascota svg{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:cover;display:block;border-radius:50%}
+.mimo-miniatura-mascota .avatar{min-width:0;min-height:0;box-shadow:none;margin:0;padding:0}
+.mimo-miniatura-generica{font-size:1.45rem;line-height:1}
+.mimo-nav .mimo-panel .mimo-menu-mascota .mimo-miniatura-mascota{width:2.75rem;height:2.75rem}
+.mimo-nav .mimo-panel .mimo-menu-mascota{gap:.75rem;min-height:3.75rem}
