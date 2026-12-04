@@ -132,3 +132,9 @@ test('Si falta foto recortada, intenta la foto privada de la misma mascota', asy
  assert.equal(box.children[0].tag,'img');
  assert.equal(box.children[0].props.src,'blob:foto-privada');
 });
+
+test('Las publicaciones propias muestran la miniatura sin cambiar la privacidad de terceros', () => {
+ const codigo=leer('comunidad.js');
+ assert.match(codigo,/p\.propio&&pet\?miniaturaMascota\(pet\)/);
+ assert.match(codigo,/if\(!\(p\.propio&&pet\)\)cargarFoto\(p,img\)/);
+});
