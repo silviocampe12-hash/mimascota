@@ -1,7 +1,7 @@
 // Preferencias de banners internos por dispositivo, separadas por cuenta verificada.
 // No controla push del sistema operativo; no contiene datos sensibles.
 const defaults=Object.freeze({agenda:true,paseos:true,salud:true,turnos:true,silencio:false,desde:'22:00',hasta:'08:00'});
-const esHora=v=>typeof v==='string'&&/^([01]\\d|2[0-3]):[0-5]\\d$/.test(v);
+const esHora=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v);
 const esId=id=>/^[0-9a-f-]{36}$/i.test(String(id||''));
 const clave=id=>'mimo:preferencias-avisos:v1:'+id;
 export function leerPreferenciasAvisos(id){
