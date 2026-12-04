@@ -14,9 +14,9 @@ const aTexto = arbol => JSON.stringify(arbol);
 
 function pantallas(pets) {
   const codigo = leer('inicio.js').replace(/^import .*;?\s*$/gm, '').replace(/^export /gm, '');
-  const factory = new Function('h','cargarMascotas','fechaLocal','obtenerMascotaSeleccionadaId',
+  const factory = new Function('h','cargarMascotas','fechaLocal','obtenerMascotaSeleccionadaId','miniaturaMascota',
     codigo + '\nreturn {vistaInicio,vistaPaseos};');
-  return factory(elemento, () => pets, fechaLocal, () => null);
+  return factory(elemento, () => pets, fechaLocal, () => null, (m) => elemento('span',{class:'mimo-miniatura-mascota'},m.nombre));
 }
 function navHtml(pathname) {
   let html='';
@@ -61,8 +61,52 @@ test('Los tres documentos comparten una navegación de seis accesos', () => {
 test('HTML carga el mismo menú y la misma paleta', () => {
   for(const p of ['index.html','social-v13.html','invitaciones.html']){
     const c=leer(p);
-    assert.match(c,/menu-unificado\.js\?v=50/);
-    assert.match(c,/menu-v14\.css\?v=30/);
-    assert.match(c,/paletas\.css\?v=54/);
+    assert.match(c,/menu-unificado\.js\?v=51/);
+    assert.match(c,/menu-v14\.css\?v=31/);
+    assert.match(c,/paletas\.css\?v=55/);
   }
+});
+
+test('El botón + Publicar se ve fuera del desplegable y no ocupa otra columna', () => {
+ for(const p of ['/mimascota/','/mimascota/social-v13.html','/mimascota/invitaciones.html']){
+  const html=navHtml(p),pie=html.match(/<div class="mimo-bottom">([\s\S]*?)<\/div>/)?.[1];
+  assert.match(html,/class="mimo-publicar-visible"/);
+  assert.match(html,/href="(?:\.\/)?#publicar\/nueva"/);
+  assert.ok(html.indexOf('mimo-publicar-visible') < html.indexOf('mimo-perfil-anchor'));
+  assert.equal([...pie.matchAll(/<(?:a|button)\b/g)].length,6);
+ }
+});
+test('El mapa de avistamientos tiene un ícono distinto del mapa general', () => {
+ const js=leer('menu-unificado.js');
+ assert.match(js,/sightings:/);
+ assert.match(js,/\["Mapa comunitario de avistamientos","sightings"\]/);
+ assert.match(js,/\["Mapa","map"\]/);
+ assert.match(leer('rescate-vistas.js'),/📍 Mapa de avistamientos/);
+});
+test('Las mascotas usan miniaturas compartidas en Inicio, Paseos y submenú', () => {
+ assert.match(leer('inicio.js'),/miniaturaMascota\(m\)/);
+ assert.match(leer('menu-mascotas.js'),/miniaturaMascota\(m\)/);
+ assert.match(leer('perfiles.js'),/miniaturaMascota\(m\)/);
+ const c=leer('foto-mascota.js');
+ assert.match(c,/rpcPerfiles\('mi_mascota'/);
+ assert.match(c,/if\(foto\)\{mostrarFoto\(foto\);return;\}/);
+ assert.match(c,/m\.fotoPrincipalId/);
+});
+test('La foto de perfil prevalece sobre el avatar y la copia privada', async () => {
+ const source=leer('foto-mascota.js').replace(/^import .*;?\s*$/gm,'').replace(/^export /gm,'');
+ const h=(tag,props={},...children)=>({
+  tag,props,children:children.flat(),isConnected:true,
+  replaceChildren(...n){this.children=n;}
+ });
+ let privadas=0;
+ const factory=new Function('h','avatar','leerArchivo','rpcPerfiles','window','Event','URL',
+   source+'\nreturn miniaturaMascota;');
+ const fn=factory(h,()=>h('div',{class:'avatar'},'avatar'),async()=>{privadas++;return null;},
+  async()=>({foto:'data:image/jpeg;base64,QUJD'}),{dispatchEvent:()=>{}},function(){},{});
+ const box=fn({id:'coco',nombre:'Coco',especie:'perro',fotoPrincipalId:'foto-privada'});
+ assert.equal(box.children[0].tag,'div');
+ await Promise.resolve();await Promise.resolve();await Promise.resolve();
+ assert.equal(box.children[0].tag,'img');
+ assert.match(box.children[0].props.src,/^data:image\/jpeg;base64,/);
+ assert.equal(privadas,0);
 });
