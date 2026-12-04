@@ -100,3 +100,28 @@ test('Accesibilidad se aplica en las tres páginas y el router usa la nueva Conf
   assert.match(h,/avisos-mascotas-inicio\.js\?v=30/);
  }
 });
+
+test('El horario silencioso respeta cruces de medianoche y no silencia sin permiso',()=>{
+ const js=leer('preferencias-avisos.js').replace(/^export /gm,'');
+ const m=new Function('localStorage','window','CustomEvent',js+
+  '\nreturn {horarioSilencioso}')(null,null,null);
+ const prefs={silencio:true,desde:'22:00',hasta:'08:00'};
+ assert.equal(m.horarioSilencioso(prefs,new Date(2026,11,4,23,0)),true);
+ assert.equal(m.horarioSilencioso(prefs,new Date(2026,11,4,7,59)),true);
+ assert.equal(m.horarioSilencioso(prefs,new Date(2026,11,4,8,0)),false);
+ assert.equal(m.horarioSilencioso(prefs,new Date(2026,11,4,12,0)),false);
+ assert.equal(m.horarioSilencioso({...prefs,silencio:false},new Date(2026,11,4,23,0)),false);
+ assert.equal(m.horarioSilencioso({...prefs,desde:'10:00',hasta:'14:00'},new Date(2026,11,4,12,0)),true);
+ assert.equal(m.horarioSilencioso({...prefs,desde:'00:00',hasta:'00:00'},new Date(2026,11,4,12,0)),false);
+ assert.match(leer('avisos-mascotas.js'),/horarioSilencioso\(prefs\)/);
+ assert.match(leer('turnos.js'),/horarioSilencioso\(preferencias\)/);
+});
+test('Mis datos y soporte muestran acciones concretas, no eliminación ficticia',()=>{
+ const js=leer('configuracion.js');
+ assert.match(js,/navigator\.storage\?\.estimate/);
+ assert.match(js,/mimo-cuenta-datos/);
+ assert.match(js,/issues\/new/);
+ assert.match(js,/eliminación definitiva de cuenta y datos asociados todavía no está habilitada/i);
+ assert.match(js,/silencio:data\.has\('silencio'\)/);
+ assert.match(js,/name:'desde',type:'time'/);
+});
