@@ -156,7 +156,18 @@ function aparienciaAccesible(){
   nota('El tamaño del texto y las animaciones se ajustan en este navegador. No se sincronizan entre dispositivos.'));
 }
 function exportacion(){
- const estado=aviso();
+ const estado=aviso(),uso=aviso();
+ const espacio=h('button',{type:'button',class:'chip',onclick:async e=>{
+  const b=e.currentTarget;b.disabled=true;uso.textContent='Consultando almacenamiento…';
+  try{
+   if(!navigator.storage?.estimate)throw Error('Este navegador no ofrece estimación de espacio.');
+   const datos=await navigator.storage.estimate();
+   if(!Number.isFinite(datos.usage))throw Error('No fue posible obtener el dato.');
+   const mb=n=>(n/1048576).toLocaleString('es-AR',{maximumFractionDigits:1});
+   uso.textContent='Este sitio ocupa aproximadamente '+mb(datos.usage)+' MB en este navegador'+(Number.isFinite(datos.quota)?' (cuota estimada: '+mb(datos.quota)+' MB)':'')+'. No incluye todo lo almacenado en Supabase.';
+  }catch(err){uso.textContent='No se pudo consultar: '+err.message;}
+  finally{b.disabled=false;}
+ }},'Consultar espacio usado en este dispositivo');
  const boton=h('button',{type:'button',class:'btn',onclick:async e=>{
    if(!confirm('Esta copia incluirá datos personales y registros de salud de tus mascotas. Guardala en un lugar privado. ¿Descargar el archivo JSON?'))return;
    const usuario=cuentaActual(),b=e.currentTarget;
@@ -183,7 +194,8 @@ function exportacion(){
  }},'Descargar mis datos personales y mascotas (JSON)');
  return h('div',{class:'mimo-config-columna'},
   nota('Exportación parcial y explícita: datos de tu perfil privado y registros estructurados de mascotas. No incluye las fotografías y videos originales, publicaciones, chats, eventos ni la totalidad de la información de Supabase.'),
-  boton,estado,h('h3',{},'Eliminación de cuenta'),
+  boton,estado,h('h3',{},'Espacio utilizado en este dispositivo'),espacio,uso,
+  h('h3',{},'Eliminación de cuenta'),
   nota('La eliminación definitiva de cuenta y datos asociados todavía no está habilitada: requiere un proceso de servidor que borre de forma coordinada Auth, Storage, publicaciones, mensajes y referencias. No hacemos borrados parciales ni irreversibles desde esta pantalla.'),
   link('https://github.com/silviocampe12-hash/mimascota/blob/feature/perfiles-mascotas/docs/politica-de-privacidad.md','Consultar el borrador de privacidad'));
 }
