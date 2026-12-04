@@ -67,7 +67,6 @@
           <h2>Menú</h2><button type="button" class="mimo-close" aria-label="Cerrar menú">×</button>
           <a href="${route('inicio')}">Inicio</a>
           <a href="${route('persona')}">Mi perfil</a>
-          <a href="${route('publicar/nueva')}">Crear publicación</a>
           <a href="./social-v13.html?vista=buscar">Buscar personas y mascotas</a>
           <a href="./social-v13.html?vista=mensajes">Mensajes</a>
           <a href="${route('turnos')}">Mis turnos</a>
