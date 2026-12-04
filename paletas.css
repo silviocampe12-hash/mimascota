@@ -499,3 +499,8 @@ nav.mimo-nav .mimo-brand.mimo-logo{width:clamp(76px,20vw,100px);height:auto;max-
 #root :is(input,select,textarea),#contenido :is(input,select,textarea){background:var(--mimo-surface);color:var(--mimo-text);border-color:var(--mimo-border)}
 #root :is(button.primary,button[aria-pressed="true"]),#contenido :is(button:not(.secundario),.accion:not(.secundario)){background:var(--mimo-primary);color:var(--mimo-bg);border-color:var(--mimo-primary)}
 #root .muted,#contenido .suave{color:var(--mimo-muted)}
+
+/* Mantener contraste consistente del botón + en todos los temas. */
+.mimo-nav .mimo-actions .mimo-publicar-signo{background:var(--mimo-primary);color:var(--mimo-surface)}
+:root[data-tema="oscuro"] .mimo-nav .mimo-actions .mimo-publicar-signo{color:var(--mimo-bg)}
+.mimo-miniatura-mascota{border-color:var(--mimo-border);background:var(--mimo-soft)}
