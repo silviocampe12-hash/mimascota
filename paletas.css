@@ -535,3 +535,26 @@ nav.mimo-nav .mimo-bottom .mimo-publicar-signo{
  nav.mimo-nav .mimo-bottom svg{width:22px;height:22px}
  nav.mimo-nav .mimo-bottom .mimo-publicar-signo{width:1.8rem;height:1.8rem;font-size:1.55rem}
 }
+
+/* Menú superior: tres grupos accesibles, con separación visual en todas las paletas. */
+nav.mimo-nav #menu-perfil .mimo-menu-seccion{display:block;min-width:0}
+nav.mimo-nav #menu-perfil .mimo-menu-seccion + .mimo-menu-seccion{
+ border-top:1px solid var(--mimo-menu-borde);
+ margin-top:.7rem;
+ padding-top:.55rem;
+}
+nav.mimo-nav #menu-perfil .mimo-menu-grupo{
+ margin:.15rem 0 .4rem;
+ padding:.2rem .45rem;
+ font-size:.76rem;
+ line-height:1.4;
+ font-weight:800;
+ letter-spacing:.035em;
+ text-transform:uppercase;
+ color:var(--mimo-muted);
+}
+nav.mimo-nav #menu-perfil .mimo-menu-seccion>.mimo-panel-opcion{margin:.28rem 0}
+@media(max-width:360px){
+ nav.mimo-nav #menu-perfil .mimo-menu-seccion + .mimo-menu-seccion{margin-top:.55rem;padding-top:.35rem}
+ nav.mimo-nav #menu-perfil .mimo-menu-grupo{font-size:.72rem}
+}
