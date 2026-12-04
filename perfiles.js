@@ -3,7 +3,7 @@ import { h } from './seguridad.js?v=15';
 import { avatar, COLORES, crearMascota,cargarMascotas,guardarMascotas,obtenerMascotaSeleccionadaId,guardarMascotaSeleccionadaId,nuevoId,fechaLocal,eliminarMascota } from './mascotas.js?v=54';
 import { crearRegistroMascota } from './registro-mascota.js?v=55';
 import { validarArchivo,guardarArchivoNube as guardarArchivo,leerArchivoNube as leerArchivo,borrarArchivoNube as borrarArchivo } from './multimedia.js?v=15';
-import { retratoPublicoPropio,abrirEncuadrador,portadaMascotaPropia } from './foto-mascota.js?v=47';
+import { retratoPublicoPropio,miniaturaMascota,abrirEncuadrador,portadaMascotaPropia } from './foto-mascota.js?v=48';
 import { cuentaAlmacen } from './almacenamiento.js?v=15';
 import { nombreMascotaLink,panelSocialMascota,contadoresSeguimiento,postGaleria,sincronizarPublicacionAnterior,dejarDeCompartirGaleria } from './mascota-social.js?v=53';
 const H = h, boton = (texto,fn,clase='btn') => H('button',{type:'button',class:clase,onclick:async e=>{const b=e.currentTarget;b.disabled=true;try{await fn(e);}catch(error){aviso(error);}finally{b.disabled=false;}}},texto);
@@ -66,6 +66,7 @@ function medio(id,tipo,principal=false) {
   return caja;
 }
 function retrato(m,mini=false) {
+  if(mini) return miniaturaMascota(m);
   if(m.fotoPrincipalId && !mini) return medio(m.fotoPrincipalId,'image/jpeg',true);
   if(['perro','gato'].includes(m.especie.toLowerCase())) return avatar({...m,tipo:m.especie.toLowerCase()},mini);
   return H('div',{class:`avatar${mini?' mini':''}`,role:'img','aria-label':m.especie},'\u{1F43E}');
