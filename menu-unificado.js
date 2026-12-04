@@ -62,19 +62,25 @@
         <button type="button" class="mimo-hamburguesa" data-menu="perfil" aria-controls="menu-perfil" aria-expanded="false" aria-label="Abrir menú principal">${svg('menu')}</button>
         <section class="mimo-panel" data-panel="perfil" id="menu-perfil" hidden>
           <h2>Menú</h2><button type="button" class="mimo-close" aria-label="Cerrar menú">×</button>
-          <a href="${route('inicio')}">Inicio</a>
-          <a href="${route('persona')}">Mi perfil</a>
-          <a href="./social-v13.html?vista=buscar">Buscar personas y mascotas</a>
-          <a href="./social-v13.html?vista=mensajes">Mensajes</a>
-          <a href="${route('turnos')}">Mis turnos</a>
-          <h3 class="mimo-menu-grupo">Ayuda y comunidad</h3>
-          <a href="${route('ayuda')}">Adopción y ayuda</a>
-          <a href="${route('rescatistas')}">Rescatistas y protectoras</a>
-          <a href="./invitaciones.html">Perfiles institucionales</a>
-          <h3 class="mimo-menu-grupo">Tu cuenta</h3>
-          <a href="${route('configuracion')}">Configuración</a>
-          <a href="${route('admin')}" id="nav-admin" hidden>Administración</a>
-          ${home?'<button type="button" id="cerrar-sesion">Cerrar sesión</button>':'<button type="button" data-salir>Cerrar sesión</button>'}
+          <div class="mimo-menu-seccion" role="group" aria-labelledby="mimo-grupo-comunidad">
+            <h3 class="mimo-menu-grupo" id="mimo-grupo-comunidad">Comunidad y contactos</h3>
+            <a href="./social-v13.html?vista=buscar">Buscar personas y mascotas</a>
+            <a href="./social-v13.html?vista=mensajes">Mensajes</a>
+          </div>
+          <div class="mimo-menu-seccion" role="group" aria-labelledby="mimo-grupo-ayuda">
+            <h3 class="mimo-menu-grupo" id="mimo-grupo-ayuda">Ayuda y rescate</h3>
+            <a href="${route('ayuda')}">Adopción y ayuda</a>
+            <a href="${route('rescatistas')}">Rescatistas y protectoras</a>
+            <a href="./invitaciones.html">Perfiles institucionales</a>
+          </div>
+          <div class="mimo-menu-seccion" role="group" aria-labelledby="mimo-grupo-cuenta">
+            <h3 class="mimo-menu-grupo" id="mimo-grupo-cuenta">Mi cuenta</h3>
+            <a href="${route('persona')}">Mi perfil</a>
+            <a href="${route('turnos')}">Mis turnos</a>
+            <a href="${route('configuracion')}">Configuración</a>
+            <a href="${route('admin')}" id="nav-admin" hidden>Administración</a>
+            ${home?'<button type="button" id="cerrar-sesion">Cerrar sesión</button>':'<button type="button" data-salir>Cerrar sesión</button>'}
+          </div>
         </section>
       </div>
     </div></div>
