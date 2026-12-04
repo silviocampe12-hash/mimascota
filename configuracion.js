@@ -5,7 +5,7 @@ import {sb,resultado,REDIRECT_URL} from './supabase.js?v=11';
 import {cuentaActual} from './sesion.js?v=71';
 import {audienciaPredeterminada,guardarAudienciaPredeterminada,opcionesAudiencia} from './audiencia-publicaciones.js?v=52';
 import {cargarPreferenciasComunidad} from './preferencias-comunidad.js?v=53';
-import {leerPreferenciasAvisos,guardarPreferenciasAvisos} from './preferencias-avisos.js?v=1';
+import {leerPreferenciasAvisos,guardarPreferenciasAvisos} from './preferencias-avisos.js?v=2';
 import {MIMOS_VERSION,MIMOS_FECHA,MIMOS_ESTADO} from './version.js?v=4';
 
 const texto=s=>String(s??'');
@@ -122,13 +122,17 @@ function notificaciones(){
  const id=cuentaActual()?.id,actual=leerPreferenciasAvisos(id),estado=aviso();
  const form=h('form',{class:'mimo-config-form',onsubmit:e=>guardarFormulario(e,async data=>{
   if(!id||cuentaActual()?.id!==id)throw Error('Sesión no disponible.');
-  guardarPreferenciasAvisos(id,{agenda:data.has('agenda'),paseos:data.has('paseos'),salud:data.has('salud'),turnos:data.has('turnos')});
+  guardarPreferenciasAvisos(id,{agenda:data.has('agenda'),paseos:data.has('paseos'),salud:data.has('salud'),turnos:data.has('turnos'),silencio:data.has('silencio'),desde:texto(data.get('desde')),hasta:texto(data.get('hasta'))});
   return 'Preferencias de avisos guardadas en este dispositivo.';
  },estado)},
   check('agenda','Avisos de agenda y cuidados programados',actual.agenda),
   check('paseos','Avisos de paseos y rutinas',actual.paseos),
   check('salud','Recordatorios de salud y próximas dosis',actual.salud),
   check('turnos','Avisos de reservas y turnos veterinarios',actual.turnos),
+  check('silencio','Silenciar banners durante un horario',actual.silencio),
+  campo('Silenciar desde',{name:'desde',type:'time',value:actual.desde,required:true}),
+  campo('Hasta',{name:'hasta',type:'time',value:actual.hasta,required:true}),
+  nota('El horario silencioso se interpreta en la zona horaria de este dispositivo; al finalizar, podrán aparecer avisos todavía pendientes.'),
   enviar('Guardar avisos'));
  return h('div',{class:'mimo-config-columna'},nota('Activá o desactivá los banners que aparecen mientras usás MIMOS. Esta preferencia se guarda por cuenta y dispositivo.'),form,estado,
   nota('Todavía no existen notificaciones push con la aplicación cerrada, ni banners generales de mensajes o actividad social. Los registros y avisos pendientes de Mis turnos no se eliminan al desactivar un banner.'));
@@ -196,6 +200,8 @@ function ayudaAcerca(){
   nota('Fecha: '+MIMOS_FECHA+' · '+MIMOS_ESTADO),
   link('https://github.com/silviocampe12-hash/mimascota/blob/feature/perfiles-mascotas/CHANGELOG.md','Historial de versiones'),
   link('https://github.com/silviocampe12-hash/mimascota/blob/feature/perfiles-mascotas/docs/manual-de-uso.md','Manual de uso (referencia v28)'),
+  link('https://github.com/silviocampe12-hash/mimascota/issues/new','Informar un error en GitHub (requiere cuenta)'),
+  nota('No incluyas nombres, correos, contraseñas, ubicaciones privadas ni datos de mascotas en un reporte público.'),
   copiar,
   nota('La documentación legal está en revisión. El piloto no ofrece atención de emergencias ni asistencia profesional garantizada.'));
 }
