@@ -27,8 +27,8 @@ export function pantallaAcceso(modo='login',mensaje=''){
  const form=h('form',{class:'mimo-form',onsubmit:async e=>{
   e.preventDefault();const f=e.currentTarget,b=f.querySelector('button[type=submit]');b.disabled=true;aviso.textContent='Conectando…';{const figura=h('span',{class:'mimo-carga-escena mimo-carga-mini','aria-hidden':'true'});figura.innerHTML=globalThis.MimoAnimales?.carga()||'';aviso.prepend(figura);}
   try{const a=exigirCliente().auth,d=new FormData(f),email=String(d.get('email')||'').trim(),password=String(d.get('password')||'');
-   if(modo==='login'){await resultado(a.signInWithPassword({email,password}));await entrar();}
-   if(modo==='registro'){const x=await resultado(a.signUp({email,password,options:{emailRedirectTo:REDIRECT_URL}}));if(x.session)await entrar();else pantallaAcceso('login','Si el registro está habilitado, revisá tu correo y confirmá la cuenta.');}
+   if(modo==='login'){await resultado(a.signInWithPassword({email,password}));await entrar({nuevoIngreso:true});}
+   if(modo==='registro'){const x=await resultado(a.signUp({email,password,options:{emailRedirectTo:REDIRECT_URL}}));if(x.session)await entrar({nuevoIngreso:true});else pantallaAcceso('login','Si el registro está habilitado, revisá tu correo y confirmá la cuenta.');}
    if(modo==='recuperar'){await resultado(a.resetPasswordForEmail(email,{redirectTo:REDIRECT_URL+'?recuperar=1'}));aviso.textContent='Si la cuenta existe y el envío está habilitado, recibirás un correo.';}
    if(modo==='cambiar'){await resultado(a.updateUser({password}));sessionStorage.removeItem('mimo-recovery-v11');await salir();}
   }catch(err){aviso.textContent='No se pudo completar: '+err.message;}finally{b.disabled=false;}
@@ -37,7 +37,23 @@ export function pantallaAcceso(modo='login',mensaje=''){
 }
 function pantallaCarga(){const raiz=document.getElementById('vista');const anim=h('div',{class:'mimo-carga',role:'status','aria-live':'polite'},h('p',{},'Ingresando a Mimos…'));const figura=h('div',{class:'mimo-carga-escena'});figura.innerHTML=globalThis.MimoAnimales?.carga()||'';anim.prepend(figura);raiz.replaceChildren(anim);}
 let cargando=false,arrancado=false;
-async function entrar(){if(cargando||arrancado||recovery)return;cargando=true;pantallaCarga();try{await verificar();iniciarCuenta();await prepararNube();await cargarPreferenciasComunidad().catch(e=>console.warn('Preferencias sociales no disponibles',e));sincronizarFotoPublica().catch(e=>console.warn('Miniatura pública no sincronizada',e));document.querySelector('.dock').hidden=false;await import('./aplicacion.js?v=69');arrancado=true;}catch(e){pantallaAcceso('login','No se pudo verificar el acceso: '+e.message);}finally{cargando=false;}}
+
+// Elegimos Inicio para cada acceso nuevo. La navegación de uso normal no se modifica.
+// history.replaceState no agrega una entrada duplicada al botón Atrás ni dispara hashchange.
+function fijarPantallaInicio(){
+ if(location.hash==='#inicio')return;
+ history.replaceState(history.state,'',location.pathname+location.search+'#inicio');
+}
+
+// Al abandonar la página principal (cerrar pestaña/app o navegar a otra página),
+// dejamos preparada la dirección #inicio para una reapertura normal.
+// No actuamos al enviar la app a segundo plano, para no interrumpir tareas.
+window.addEventListener('pagehide',()=>{
+ if(!arrancado||recovery)return;
+ try{fijarPantallaInicio();}catch(e){console.warn('No se pudo preparar Inicio para la próxima apertura',e);}
+});
+
+async function entrar({nuevoIngreso=false}={}){if(cargando||arrancado||recovery)return;cargando=true;pantallaCarga();try{await verificar();iniciarCuenta();await prepararNube();await cargarPreferenciasComunidad().catch(e=>console.warn('Preferencias sociales no disponibles',e));sincronizarFotoPublica().catch(e=>console.warn('Miniatura pública no sincronizada',e));if(nuevoIngreso)fijarPantallaInicio();document.querySelector('.dock').hidden=false;await import('./aplicacion.js?v=70');arrancado=true;}catch(e){pantallaAcceso('login','No se pudo verificar el acceso: '+e.message);}finally{cargando=false;}}
 export async function iniciar(){
  pantallaCarga();
  if(!sb){pantallaAcceso('login','No se pudo cargar Supabase. Recargá la página.');return;}
