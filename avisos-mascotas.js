@@ -1,6 +1,7 @@
 // Avisos personales, calculados a partir de la agenda privada de cada mascota.
 import {h} from './seguridad.js?v=15';
 import {sb,resultado} from './supabase.js?v=11';
+import {leerPreferenciasAvisos} from './preferencias-avisos.js?v=1';
 const zona='America/Argentina/Cordoba',min=60000;
 const diaFmt=new Intl.DateTimeFormat('sv-SE',{timeZone:zona,year:'numeric',month:'2-digit',day:'2-digit'});
 const horaFmt=new Intl.DateTimeFormat('es-AR',{timeZone:zona,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -48,7 +49,8 @@ export function iniciarAvisosMascotas(){
    const {session}=await resultado(sb.auth.getSession());if(v!==revision)return;
    const u=session?.user?.id;if(!u){box.hidden=true;box.replaceChildren();mostrado='';return;}cuenta=u;
    const f=await resultado(sb.from('mimo_cuenta_datos').select('contenido').eq('propietario',u).eq('clave','mimo_mascotas').maybeSingle());if(v!==revision)return;
-   const avisos=calcularAvisos(f?.contenido);
+   const prefs=leerPreferenciasAvisos(u);
+   const avisos=calcularAvisos(f?.contenido).filter(a=>a.tipo==='Salud'?prefs.salud:a.tipo==='Paseo'?prefs.paseos:prefs.agenda);
    const keys=avisos.map(a=>a.clave);
    const leidos=new Set();
    for(let i=0;i<keys.length;i+=30){const rs=await resultado(tabla().select('clave').eq('usuario_id',u).in('clave',keys.slice(i,i+30)));for(const r of rs)leidos.add(r.clave);}
@@ -66,5 +68,6 @@ export function iniciarAvisosMascotas(){
  }
  sb.auth.onAuthStateChange(event=>{revision++;box.hidden=true;box.replaceChildren();mostrado='';cuenta='';if(event!=='SIGNED_OUT')setTimeout(actualizar,0);});
  const timer=setInterval(actualizar,30000);
- window.addEventListener('mimo-agenda-cambio',actualizar);document.addEventListener('visibilitychange',()=>{if(!document.hidden)actualizar();});window.addEventListener('pagehide',()=>clearInterval(timer));actualizar();
+ window.addEventListener('mimo-agenda-cambio',actualizar);
+ window.addEventListener('mimo-preferencias-avisos',()=>{revision++;box.hidden=true;box.replaceChildren();mostrado='';setTimeout(actualizar,0);});document.addEventListener('visibilitychange',()=>{if(!document.hidden)actualizar();});window.addEventListener('pagehide',()=>clearInterval(timer));actualizar();
 }
