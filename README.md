@@ -59,6 +59,10 @@ Cambios acotados a la tarea, revisión de permisos del servidor antes de modific
 
 No se identificó un archivo LICENSE en la raíz. La licencia y titularidad del código, marca y recursos deberán definirse expresamente; que el código sea consultable no equivale a una autorización general de reutilización.
 
+### Acceso rápido, miniaturas y mapa comunitario (04/12/2026)
+
+El botón **+ Publicar** es visible en la cabecera de las tres páginas y no está oculto en el desplegable. El mapa general y el mapa comunitario de avistamientos usan íconos distintos (el segundo es provisional). Las listas de mascotas propias de Inicio, Paseos, menú Mascotas y publicaciones propias usan una miniatura común que prioriza la foto recortada de perfil, después la foto privada guardada en el registro y, finalmente, el avatar de respaldo. La lectura privada se hace dentro de la sesión del propietario, sin hacer públicos los archivos de galería. Cambios solo en la rama de desarrollo, pendientes de validación visual en teléfono y sesión real.
+
 ### Inicio y navegación (04/12/2026)
 
 La rama de desarrollo incluye una nueva pantalla **Inicio** con información registrada (paseos de los últimos 7 días, agenda y salud), accesos rápidos y una entrada **Paseos** que reutiliza Actividad del perfil. No existe módulo de Logros, por lo que no se muestran metas o insignias ficticias. El menú inferior usa seis columnas: Inicio, Mascotas, Paseos, Comunidad, Explorar y SOS. Publicar, Mensajes y Ayuda se encuentran también desde el menú superior. Los tres documentos HTML comparten los estilos de navegación y paleta. **No desplegar a main ni anunciar como producción sin pruebas móviles y de autenticación.**
