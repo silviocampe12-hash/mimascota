@@ -65,7 +65,7 @@ El botón **+ Publicar** aparece **primero en la barra inferior** de las tres p�
 
 ### Inicio y navegación (04/12/2026)
 
-La rama de desarrollo incluye una nueva pantalla **Inicio** con información registrada (paseos de los últimos 7 días, agenda y salud), accesos rápidos y una entrada **Paseos** que reutiliza Actividad del perfil. No existe módulo de Logros, por lo que no se muestran metas o insignias ficticias. El menú inferior usa seis columnas: Inicio, Mascotas, Paseos, Comunidad, Explorar y SOS. Publicar, Mensajes y Ayuda se encuentran también desde el menú superior. Los tres documentos HTML comparten los estilos de navegación y paleta. **No desplegar a main ni anunciar como producción sin pruebas móviles y de autenticación.**
+La rama de desarrollo incluye una nueva pantalla **Inicio** con información registrada (paseos de los últimos 7 días, agenda y salud), accesos rápidos y una entrada **Paseos** que reutiliza Actividad del perfil. No existe módulo de Logros, por lo que no se muestran metas o insignias ficticias. El menú inferior utiliza **siete accesos**: + Publicar, Inicio, Mascotas, Paseos, Comunidad, Explorar y SOS. El menú superior organiza sus enlaces en **Comunidad y contactos** (Buscar personas y mascotas, Mensajes), **Ayuda y rescate** (Adopción y ayuda, Rescatistas y protectoras, Perfiles institucionales) y **Mi cuenta** (Mi perfil, Mis turnos, Configuración, Administración para usuarios autorizados, Cerrar sesión). Inicio ya no se duplica arriba. Los tres documentos HTML comparten los estilos de navegación y paleta. **No desplegar a main ni anunciar como producción sin pruebas móviles y de autenticación.**
 
 ### Actualización visual v29
 
