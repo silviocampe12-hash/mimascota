@@ -61,7 +61,7 @@ No se identificó un archivo LICENSE en la raíz. La licencia y titularidad del 
 
 ### Acceso rápido, miniaturas y mapa comunitario (04/12/2026)
 
-El botón **+ Publicar** es visible en la cabecera de las tres páginas y no está oculto en el desplegable. El mapa general y el mapa comunitario de avistamientos usan íconos distintos (el segundo es provisional). Las listas de mascotas propias de Inicio, Paseos, menú Mascotas y publicaciones propias usan una miniatura común que prioriza la foto recortada de perfil, después la foto privada guardada en el registro y, finalmente, el avatar de respaldo. La lectura privada se hace dentro de la sesión del propietario, sin hacer públicos los archivos de galería. Cambios solo en la rama de desarrollo, pendientes de validación visual en teléfono y sesión real.
+El botón **+ Publicar** aparece **primero en la barra inferior** de las tres páginas, antes de Inicio, y no está oculto en el desplegable. La navegación tiene siete accesos, también en móviles. El mapa general y el mapa comunitario de avistamientos usan íconos distintos (el segundo es provisional). Las listas de mascotas propias de Inicio, Paseos, menú Mascotas y publicaciones propias usan una miniatura común que prioriza la foto recortada de perfil, después la foto privada guardada en el registro y, finalmente, el avatar de respaldo. La lectura privada se hace dentro de la sesión del propietario, sin hacer públicos los archivos de galería. Cambios solo en la rama de desarrollo, pendientes de validación visual en teléfono y sesión real.
 
 ### Inicio y navegación (04/12/2026)
 
