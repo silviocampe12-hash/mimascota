@@ -2,6 +2,7 @@
 // Solo lee los registros privados ya disponibles en la cuenta: no guarda ni publica datos.
 import { h } from './seguridad.js?v=15';
 import { cargarMascotas, fechaLocal, obtenerMascotaSeleccionadaId } from './mascotas.js?v=54';
+import { miniaturaMascota } from './foto-mascota.js?v=48';
 
 const nodo = (etiqueta, clase, ...hijos) => h(etiqueta, clase ? {class:clase} : {}, ...hijos);
 const texto = (valor) => String(valor ?? '').trim();
@@ -86,7 +87,7 @@ export function vistaInicio() {
     nodo('section','inicio-bloque',h('h2',{},mascotas.length===1?'Tu mascota':'Tus mascotas'),
       nodo('div','inicio-mascotas',...mascotas.map(m=>
         h('a',{class:'inicio-mascota',href:ficha(m)},
-          h('span',{class:'inicio-mascota-icono','aria-hidden':'true'},m.especie.toLowerCase()==='gato'?'🐱':m.especie.toLowerCase()==='perro'?'🐶':'🐾'),
+          miniaturaMascota(m),
           nodo('span','inicio-mascota-datos',h('strong',{},m.nombre),
             h('small',{},[m.especie,m.peso!==''?m.peso+' kg':null].filter(Boolean).join(' · '))),
           h('span',{'aria-hidden':'true'},'›'))))),
@@ -115,7 +116,7 @@ export function vistaPaseos() {
     nodo('section','inicio-bloque',
       h('h2',{},'Tus mascotas'),
       nodo('div','inicio-atajos',...mascotas.map(m=>
-        enlazar(ficha(m,'Actividad'),m.especie.toLowerCase()==='gato'?'🐱':'🐾',m.nombre,'Registrar, programar e historial')))),
+        enlazar(ficha(m,'Actividad'),miniaturaMascota(m),m.nombre,'Registrar, programar e historial')))),
     nodo('section','inicio-bloque',
       h('h2',{},'Últimos 7 días'),
       h('p',{},resumen.length?resumen.length+' paseos registrados en total.':'No hay paseos registrados durante los últimos 7 días.'),
