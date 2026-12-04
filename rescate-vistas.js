@@ -25,7 +25,7 @@ export function crearVistasRescate(){
  const ir=hash=>{if(location.hash!==hash)location.hash=hash;else window.dispatchEvent(new Event('hashchange'));}; 
  function salirVista(){limpieza();limpieza=()=>{};mapaLimpieza();mapaLimpieza=()=>{};if(timer){clearInterval(timer);timer=null;}}
  const barra=()=>h('nav',{class:'rescate-barra','aria-label':'Búsquedas comunitarias'},enlace('Búsquedas','#perdidos'),
-   enlace('Rescates','#ayuda'),enlace('Mapa de avistamientos',mapLink),enlace('Siguiendo','#rescate/seguimientos'),
+   enlace('Rescates','#ayuda'),enlace('📍 Mapa de avistamientos',mapLink),enlace('Siguiendo','#rescate/seguimientos'),
    enlace('Avisos internos','#rescate/notificaciones'),esAdmin()?enlace('Moderación','#rescate/moderacion'):null);
  function vista(origen='ayuda'){
   salirVista();
