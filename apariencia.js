@@ -1,6 +1,6 @@
 import { h } from './seguridad.js?v=15';
 import { almacen } from './almacenamiento.js?v=15';
-import { MIMOS_VERSION, MIMOS_FECHA, MIMOS_ESTADO } from './version.js?v=1';
+import { MIMOS_VERSION, MIMOS_FECHA, MIMOS_ESTADO } from './version.js?v=2';
 const KEY='mimo_comunidad_fondo_v1';
 const opciones=[
  ['mandarina','Abrazo (Mandarina y crema)','#C74917','#6247C7','#FFF8F0'],
