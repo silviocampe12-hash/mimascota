@@ -44,7 +44,7 @@ test('Inicio usa paseos, agenda y salud registrados, sin premios', () => {
   assert.match(paseos,/seccion=Actividad#mascota/);
   assert.doesNotMatch(inicio,/logros/i);
 });
-test('Los tres documentos comparten una navegación de seis accesos', () => {
+test('Los tres documentos comparten una navegación de siete accesos', () => {
   for(const p of ['/mimascota/','/mimascota/social-v13.html','/mimascota/invitaciones.html']){
     const html=navHtml(p), pie=html.match(/<div class="mimo-bottom">([\s\S]*?)<\/div>/)?.[1];
     assert.ok(pie, 'barra ausente en '+p);
@@ -61,9 +61,9 @@ test('Los tres documentos comparten una navegación de seis accesos', () => {
 test('HTML carga el mismo menú y la misma paleta', () => {
   for(const p of ['index.html','social-v13.html','invitaciones.html']){
     const c=leer(p);
-    assert.match(c,/menu-unificado\.js\?v=52/);
+    assert.match(c,/menu-unificado\.js\?v=53/);
     assert.match(c,/menu-v14\.css\?v=32/);
-    assert.match(c,/paletas\.css\?v=56/);
+    assert.match(c,/paletas\.css\?v=57/);
   }
 });
 
@@ -141,4 +141,41 @@ test('Las publicaciones propias muestran la miniatura sin cambiar la privacidad 
  const codigo=leer('comunidad.js');
  assert.match(codigo,/p\.propio&&pet\?miniaturaMascota\(pet\)/);
  assert.match(codigo,/if\(!\(p\.propio&&pet\)\)cargarFoto\(p,img\)/);
+});
+
+test('El menú superior tiene exactamente tres grupos sin Inicio duplicado', () => {
+ const nombres=['Comunidad y contactos','Ayuda y rescate','Mi cuenta'];
+ for(const pagina of ['/mimascota/','/mimascota/social-v13.html','/mimascota/invitaciones.html']){
+  const html=navHtml(pagina);
+  const panel=html.match(/<section class="mimo-panel" data-panel="perfil" id="menu-perfil" hidden>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(panel,'Falta el menú superior en '+pagina);
+  const grupos=[...panel.matchAll(/<div class="mimo-menu-seccion" role="group" aria-labelledby="([^"]+)">([\s\S]*?)<\/div>/g)];
+  assert.equal(grupos.length,3);
+  for(let i=0;i<grupos.length;i++){
+   assert.match(grupos[i][2],new RegExp('<h3 class="mimo-menu-grupo" id="'+grupos[i][1]+'">'+nombres[i]+'<\\/h3>'));
+  }
+  assert.doesNotMatch(panel,/<a[^>]*>Inicio<\/a>/);
+  const enlaces=[...panel.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(m=>({href:m[1],nombre:m[2]}));
+  assert.equal(enlaces.length,9);
+  const buscados=[
+   ['Buscar personas y mascotas','./social-v13.html?vista=buscar'],
+   ['Mensajes','./social-v13.html?vista=mensajes'],
+   ['Adopción y ayuda',pagina.endsWith('/')?'#ayuda':'./#ayuda'],
+   ['Rescatistas y protectoras',pagina.endsWith('/')?'#rescatistas':'./#rescatistas'],
+   ['Perfiles institucionales','./invitaciones.html'],
+   ['Mi perfil',pagina.endsWith('/')?'#persona':'./#persona'],
+   ['Mis turnos',pagina.endsWith('/')?'#turnos':'./#turnos'],
+   ['Configuración',pagina.endsWith('/')?'#configuracion':'./#configuracion'],
+   ['Administración',pagina.endsWith('/')?'#admin':'./#admin']
+  ];
+  for(const [nombre,href] of buscados)assert.ok(enlaces.some(e=>e.nombre===nombre&&e.href===href),nombre+' sin ruta correcta en '+pagina);
+  assert.match(panel,/<a href="[^"]+" id="nav-admin" hidden>Administración<\/a>/);
+  assert.match(panel,/Cerrar sesión<\/button>/);
+ }
+});
+test('Los títulos agrupados usan la paleta activa y mantienen contraste', () => {
+ const estilos=leer('paletas.css');
+ assert.match(estilos,/nav\.mimo-nav #menu-perfil \.mimo-menu-seccion \+ \.mimo-menu-seccion/);
+ assert.match(estilos,/nav\.mimo-nav #menu-perfil \.mimo-menu-grupo/);
+ assert.match(estilos,/color:var\(--mimo-muted\)/);
 });
