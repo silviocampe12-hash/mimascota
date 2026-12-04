@@ -12,8 +12,8 @@ nav.mimo-nav{position:fixed;inset:auto 0 0;z-index:1200;display:block;overflow:v
 .mimo-nav .mimo-perfil-anchor{position:relative;display:flex;flex:none}
 .mimo-nav .mimo-perfil-anchor>button{display:flex;flex-direction:column;gap:.1rem;padding:.25rem .6rem;min-width:4rem;min-height:3.5rem;font-size:.78rem}
 .mimo-nav .mimo-perfil-anchor>button svg{width:30px;height:30px;stroke-width:2}
-.mimo-nav .mimo-bottom{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:.05rem;min-height:4.85rem;padding:.4rem .3rem calc(.4rem + env(safe-area-inset-bottom))}
-.mimo-nav .mimo-bottom>a:not(.mimo-urgencias),.mimo-nav .mimo-bottom>button{display:flex;flex-direction:column;gap:.18rem;align-items:center;justify-content:center;min-width:0;min-height:3.8rem;padding:.15rem .1rem;font-size:clamp(.59rem,2.45vw,.77rem);line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.mimo-nav .mimo-bottom{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:.05rem;min-height:4.85rem;padding:.4rem .3rem calc(.4rem + env(safe-area-inset-bottom))}
+.mimo-nav .mimo-bottom>a:not(.mimo-urgencias),.mimo-nav .mimo-bottom>button{display:flex;flex-direction:column;gap:.18rem;align-items:center;justify-content:center;min-width:0;min-height:3.8rem;padding:.15rem .1rem;font-size:clamp(.62rem,2.2vw,.77rem);line-height:1.15;text-align:center;overflow-wrap:anywhere}
 .mimo-nav .mimo-bottom .mimo-urgencias{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-self:stretch;gap:.1rem;min-width:0;padding:0 0 .05rem;color:#a52332;background:transparent;border:0;font-weight:850;font-size:clamp(.65rem,2.35vw,.8rem);text-align:center;overflow:visible}
 .mimo-nav .mimo-sos-circle{position:absolute;bottom:1.65rem;left:50%;transform:translateX(-50%);width:clamp(45px,13vw,57px);aspect-ratio:1;border:3px solid #fff;border-radius:50%;background:#b52235;color:#fff;box-shadow:0 3px 10px #9b203957,0 0 0 1px #e9b5bb;display:grid;place-items:center}
 .mimo-nav .mimo-sos-circle svg{width:27px;height:27px;stroke-width:3.1}
@@ -21,6 +21,7 @@ nav.mimo-nav{position:fixed;inset:auto 0 0;z-index:1200;display:block;overflow:v
 .mimo-nav .mimo-sos-label{white-space:nowrap}
 .mimo-nav .mimo-panel{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:min(100%,540px);max-height:65dvh;overflow:auto;background:#fff;border:1px solid #dce5df;border-radius:1rem 1rem 0 0;box-shadow:0 -8px 32px #132b2626;padding:1rem;z-index:1211}
 .mimo-nav .mimo-panel h2{font:800 1.1rem/1.2 system-ui,sans-serif;margin:.1rem 0 .75rem;color:#233b34}
+.mimo-nav .mimo-panel .mimo-menu-grupo{font-size:.73rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mimo-muted,#52695c);padding:.95rem .55rem .3rem;margin:0}
 .mimo-nav .mimo-panel a,.mimo-nav .mimo-panel button:not(.mimo-close){justify-content:flex-start;width:100%;border-bottom:1px solid #edf1ed;border-radius:.4rem;padding:.8rem .55rem;text-align:left}
 .mimo-nav .mimo-panel a:hover,.mimo-nav .mimo-panel button:hover{background:#e5efe9}
 .mimo-nav .mimo-close{position:absolute;top:.4rem;right:.5rem;font-size:1.5rem;width:2.5rem;height:2.5rem}
@@ -91,3 +92,15 @@ body.mimo-menu-activo>header.mimo-legacy-header{display:none}
 .mimo-nav .mimo-header-messages{display:flex;flex-direction:column;gap:.1rem;padding:.25rem .6rem;min-width:4rem;min-height:3.5rem;font-size:.78rem}.mimo-nav .mimo-header-messages svg{width:30px;height:30px;stroke-width:2}
 .mimo-nav .mimo-bottom>a:not(.mimo-urgencias)[aria-current=page],.mimo-nav .mimo-bottom>button[data-current=true],.mimo-nav .mimo-bottom>button[aria-expanded=true]{background:transparent!important;color:var(--mimo-primary)!important;box-shadow:inset 0 -2px var(--mimo-primary);font-weight:800}
 .mimo-nav .mimo-paleta-label{display:grid;gap:.4rem;padding:.7rem .55rem;font-size:.85rem}.mimo-nav .mimo-paleta-label select{width:100%;min-width:0;font:inherit;padding:.5rem;border:1px solid var(--mimo-border);border-radius:.5rem;background:var(--mimo-surface);color:var(--mimo-text)}
+
+/* Seis accesos reales, sin el desborde que producía la cuadrícula de cuatro. */
+.mimo-nav .mimo-bottom{grid-template-columns:repeat(6,minmax(0,1fr));max-width:760px}
+.mimo-nav .mimo-bottom .mimo-urgencias{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;padding:.1rem 0;min-height:3.8rem}
+.mimo-nav .mimo-sos-marca{display:grid;place-items:center;width:2.1rem;height:2.1rem;border-radius:50%;background:#b52235;color:#fff;font-size:.73rem;font-weight:900;letter-spacing:-.02em;border:2px solid #fff;box-shadow:0 1px 7px #9b20394d}
+.mimo-nav .mimo-bottom .mimo-urgencias .mimo-sos-label{font-size:clamp(.61rem,2.2vw,.77rem)}
+.mimo-nav .mimo-bottom>button,.mimo-nav .mimo-bottom>a{touch-action:manipulation}
+@media(max-width:390px){
+ .mimo-nav .mimo-bottom{gap:0;padding-inline:.2rem}
+ .mimo-nav .mimo-bottom>a:not(.mimo-urgencias),.mimo-nav .mimo-bottom>button{font-size:.61rem;letter-spacing:-.02em}
+ .mimo-nav .mimo-sos-marca{width:1.9rem;height:1.9rem}
+}
