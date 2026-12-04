@@ -179,3 +179,49 @@ test('Los títulos agrupados usan la paleta activa y mantienen contraste', () =>
  assert.match(estilos,/nav\.mimo-nav #menu-perfil \.mimo-menu-grupo/);
  assert.match(estilos,/color:var\(--mimo-muted\)/);
 });
+
+test('El ingreso nuevo abre Inicio incluso si antes estaba en otra pantalla', () => {
+ const source=leer('sesion.js');
+ assert.match(source,/if\(modo==='login'\)[^\n]*await entrar\(\{nuevoIngreso:true\}\)/);
+ assert.match(source,/if\(modo==='registro'\)[^\n]*if\(x\.session\)await entrar\(\{nuevoIngreso:true\}\)/);
+ assert.match(source,/if\(nuevoIngreso\)fijarPantallaInicio\(\)/);
+ assert.match(source,/history\.replaceState\(history\.state,'',location\.pathname\+location\.search\+'#inicio'\)/);
+ assert.match(leer('aplicacion.js'),/Object\.hasOwn\(vistas,solicitada\)\?solicitada:'inicio'/);
+});
+test('Al salir normalmente prepara Inicio sin resetear la navegación en segundo plano', () => {
+ const source=leer('sesion.js').replace(/^import .*;?\s*$/gm,'').replace(/^export /gm,'');
+ const listeners={}, current={pathname:'/mimascota/',search:'',hash:'#paseos'};
+ let cambios=0,ultimaUrl=null;
+ const hist={state:{dato:'guardado'},replaceState(state,title,url){
+  cambios++;ultimaUrl=url;current.hash=url.slice(url.indexOf('#'));
+  assert.equal(state,hist.state);
+ }};
+ const factory=new Function('window','location','history',
+  source+'\nreturn {fijarPantallaInicio, activar:()=>{arrancado=true}, recuperar:()=>{recovery=true}};');
+ const app=factory({addEventListener:(name,cb)=>{listeners[name]=cb;}},current,hist);
+ assert.ok(typeof listeners.pagehide==='function');
+ assert.ok(!listeners.visibilitychange,'No debe resetearse por cambiar de app momentáneamente');
+ listeners.pagehide();
+ assert.equal(current.hash,'#paseos','Antes de entrar no debe cambiarse la ruta');
+ app.fijarPantallaInicio();
+ assert.equal(ultimaUrl,'/mimascota/#inicio');
+ assert.equal(current.hash,'#inicio');
+ assert.equal(cambios,1);
+ app.activar();
+ listeners.pagehide();
+ assert.equal(cambios,1,'Inicio no genera entradas de historial innecesarias');
+ current.hash='#mascota';
+ listeners.pagehide();
+ assert.equal(current.hash,'#inicio');
+ assert.equal(cambios,2);
+ current.hash='#social';
+ app.recuperar();
+ listeners.pagehide();
+ assert.equal(current.hash,'#social','La recuperación de contraseña no modifica la ruta');
+});
+test('La versión de desarrollo se muestra en Configuración', () => {
+ assert.match(leer('version.js'),/MIMOS_VERSION = 'v29\.1-dev'/);
+ assert.match(leer('apariencia.js'),/MIMOS_VERSION/);
+ assert.match(leer('apariencia.js'),/version\.js\?v=2/);
+ assert.match(leer('index.html'),/app\.js\?v=71/);
+});
