@@ -9,6 +9,7 @@ import { h } from './seguridad.js?v=15';
 import { POSTS } from './datos.js';
 import { avatar, huella, nuevoId } from './mascotas.js?v=15';
 import { perfilVisible } from './usuario.js?v=24';
+import { miniaturaMascota } from './foto-mascota.js?v=48';
 import { preferenciasComunidad } from './preferencias-comunidad.js?v=53';
 import { validarArchivo, guardarArchivo, leerArchivo, borrarArchivo } from './multimedia.js?v=15';
 const KEY='mimo_comunidad_v1';
@@ -123,7 +124,10 @@ export function crearComunidad(render){
   function autor(p){
     const pet=p.avatarPet;
     const fallback=pet&&['perro','gato'].includes(String(pet.tipo||pet.especie).toLowerCase())?avatar({...pet,tipo:String(pet.tipo||pet.especie).toLowerCase()},true):(p.autor||'M').slice(0,1).toUpperCase();
-    const img=h('div',{class:'social-avatar social-inicial'},fallback);cargarFoto(p,img);
+    // Las publicaciones propias usan la misma foto o avatar del resto de MIMOS.
+    // Para otros usuarios se conserva el control de privacidad del perfil público.
+    const img=p.propio&&pet?miniaturaMascota(pet):h('div',{class:'social-avatar social-inicial'},fallback);
+    if(!(p.propio&&pet))cargarFoto(p,img);
     return h('div',{class:'social-autor'},img,h('div',{},h('strong',{},nombreMascotaLink(p.autor,p.propietario,p.mascotaId)),nota(p.demo?'Perfil ficticio':fecha(p.fecha))),!p.propio?btn(estado.siguiendo.includes(p.autorId)?'Siguiendo':'Seguir',toggle('siguiendo',p.autorId),{'aria-pressed':String(estado.siguiendo.includes(p.autorId)),class:'social-accion social-seguir'}):null);
   }
   function editor(ctx){
