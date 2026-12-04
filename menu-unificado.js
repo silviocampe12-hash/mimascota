@@ -22,6 +22,7 @@
     paw: '<ellipse cx="5.5" cy="9" rx="2" ry="3"/><ellipse cx="10" cy="5.5" rx="2" ry="3"/><ellipse cx="15" cy="5.5" rx="2" ry="3"/><ellipse cx="19.5" cy="9" rx="2" ry="3"/><path d="M12 12c-4 0-7 4-6 7 1 3 4 2 6 1 2 1 5 2 6-1 1-3-2-7-6-7Z"/>',
     bird: '<path d="M3 19c4-3 5-6 5-10a5 5 0 0 1 10 0l3 2-3 1c-1 5-5 7-10 7H3Z"/><path d="M10 14c3 0 5-2 5-4"/><circle cx="15" cy="8" r=".5"/>',
     map: '<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2V5Zm6-2v16m6-14v16"/>',
+    sightings: '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 0 1 16 0Z"/><path d="M7 10c2-2.5 8-2.5 10 0-2 2.5-8 2.5-10 0Z"/><circle cx="12" cy="10" r="1.25"/>',
     calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
     book: '<path d="M12 5C9 3 5 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-2-1-6-1-9 1Zm0 0v15"/>',
     bag: '<path d="M5 8h14l2 13H3L5 8Z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/>',
@@ -57,6 +58,9 @@
         </div>
       </div>
     </div><div class="mimo-actions">
+      <a class="mimo-publicar-visible" data-nav="publicar" href="${route('publicar/nueva')}" aria-label="Crear publicación">
+        <span class="mimo-publicar-signo" aria-hidden="true">＋</span><span>Publicar</span>
+      </a>
       <div class="mimo-perfil-anchor">
         <button type="button" class="mimo-hamburguesa" data-menu="perfil" aria-controls="menu-perfil" aria-expanded="false" aria-label="Abrir menú principal">${svg('menu')}</button>
         <section class="mimo-panel" data-panel="perfil" id="menu-perfil" hidden>
@@ -141,7 +145,7 @@
   const panels = [...nav.querySelectorAll('[data-panel]')];
   const triggers = [...nav.querySelectorAll('[data-menu]')];
   const overlay=nav.querySelector('.mimo-menu-overlay');
-  const iconos=new Map([["Inicio","home"],["Crear publicación","sos"],["Mi perfil","profile"],["Buscar personas y mascotas","search"],["Mensajes","messages"],["Configuración","settings"],["Agregar mascota","sos"],["Eliminar mascota","trash"],["Mis mascotas","paw"],["Mis turnos","calendar"],["Configuración y perfil","settings"],["Administración","shield"],["Cerrar sesión","logout"],["Mapa","map"],["Eventos","calendar"],["Biblioteca","book"],["Catálogo","bag"],["Tienda","store"],["Directorio veterinario","vet"],["Adopción y ayuda","help"],["Rescatistas y protectoras","people"],["Perfiles institucionales","shield"],["Guardia veterinaria","vet"],["Mascota perdida o encontrada","paw"],["Alerta por fauna silvestre","bird"]]);
+  const iconos=new Map([["Inicio","home"],["Crear publicación","sos"],["Mi perfil","profile"],["Buscar personas y mascotas","search"],["Mensajes","messages"],["Configuración","settings"],["Agregar mascota","sos"],["Eliminar mascota","trash"],["Mis mascotas","paw"],["Mis turnos","calendar"],["Configuración y perfil","settings"],["Administración","shield"],["Cerrar sesión","logout"],["Mapa","map"],["Mapa comunitario de avistamientos","sightings"],["Eventos","calendar"],["Biblioteca","book"],["Catálogo","bag"],["Tienda","store"],["Directorio veterinario","vet"],["Adopción y ayuda","help"],["Rescatistas y protectoras","people"],["Perfiles institucionales","shield"],["Guardia veterinaria","vet"],["Mascota perdida o encontrada","paw"],["Alerta por fauna silvestre","bird"]]);
   // Conservar los mismos enlaces, permisos e identificadores existentes.
   for(const panel of panels){
     const titulo=panel.querySelector('h2');
@@ -214,7 +218,8 @@
         ? view==='eventos'?'explorar':view==='mascota'?'mascotas':view==='mensajes'?'comunidad':''
         :'';
     for (const a of nav.querySelectorAll('[data-nav]')) {
-      if (a.dataset.nav===category) a.setAttribute('aria-current','page');
+      if (a.dataset.nav==='publicar' && isHome && hash==='publicar') a.setAttribute('aria-current','page');
+      else if(a.dataset.nav===category && a.dataset.nav!=='publicar')a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     }
     for (const b of triggers) b.dataset.current=String(b.dataset.menu===category);
