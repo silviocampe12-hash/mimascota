@@ -4,6 +4,26 @@ Este archivo es el registro interno de cambios de la aplicación. La versión ac
 
 Los números añadidos a URLs de módulos (`?v=...`) sirven para renovar la caché, **no** son números de versión de MIMOS.
 
+## [v29.2-dev] — 2026-12-04
+
+**Estado:** en `feature/perfiles-mascotas`, sin publicación en `main` ni cambios de esquema o datos de Supabase.
+
+### Configuración reorganizada
+- Seis grupos plegables adaptados a celular: **Cuenta y seguridad**, **Privacidad**, **Notificaciones**, **Apariencia y accesibilidad**, **Mis datos**, y **Ayuda y acerca de MIMOS**.
+- Cuenta: editar datos personales desde su vista existente; solicitar cambio de correo, actualizar contraseña y cerrar otras sesiones mediante Supabase Auth (sin acceso administrativo).
+- Privacidad: controles existentes de visibilidad del perfil, mensajes, presencia, confirmaciones de lectura, publicaciones y audiencia inicial conectados a los RPC ya disponibles; enlace a seguidores, solicitudes y bloqueados.
+- Avisos: activar/desactivar banners internos de Agenda, Paseos, Salud y Turnos por cuenta y dispositivo; rango horario silencioso, con soporte de cruces de medianoche. El historial de avisos no se borra.
+- Accesibilidad: tamaño de texto ampliado y reducción de animaciones, aplicados desde la paleta compartida a las tres páginas de MIMOS.
+- Datos: descarga **parcial y explícita** en JSON de `mimo_persona_v1` y `mimo_mascotas` desde los registros privados de la propia cuenta; estimación aproximada del almacenamiento de este navegador.
+- Ayuda: acceso al historial, al manual histórico, al reporte de incidencias en GitHub y copia de información técnica.
+
+### Límites y seguridad
+- **No** se implementó eliminación integral de cuenta: faltan un servicio de servidor y verificación del borrado coordinado de Auth, Storage, publicaciones, chats y referencias. No se muestra un botón de eliminación engañoso.
+- La exportación **no** incluye imágenes ni videos originales, mensajes, publicaciones, eventos ni una copia completa de la cuenta.
+- Los avisos son banners **dentro de la app**, no notificaciones push con la aplicación cerrada; las preferencias locales no se sincronizan entre dispositivos.
+- La actualización de correo puede requerir confirmación; el cierre de otras sesiones no invalida JWT vigentes antes de su expiración.
+- Pendiente probar con cuentas reales autorizadas, email confirmado y distintos navegadores móviles. Pruebas automatizadas de código, mocks y verificaciones sintácticas en el repositorio.
+
 ## [v29.1-dev] — 2026-12-04
 
 **Estado:** desarrollo en `feature/perfiles-mascotas`. No publicada en `main`.
