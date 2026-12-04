@@ -69,7 +69,7 @@ test('Avisos internos respetan cada categoría y reaccionan a cambios',()=>{
  assert.match(mascota,/leerPreferenciasAvisos\(u\)/);
  assert.match(mascota,/a\.tipo==='Salud'\?prefs\.salud:a\.tipo==='Paseo'\?prefs\.paseos:prefs\.agenda/);
  assert.match(mascota,/mimo-preferencias-avisos/);
- assert.match(turnos,/leerPreferenciasAvisos\(id\)\.turnos/);
+ assert.match(turnos,/const preferencias=leerPreferenciasAvisos\(id\);if\(!preferencias\.turnos/);
  assert.match(turnos,/mimo-preferencias-avisos/);
  assert.match(leer('configuracion.js'),/push con la aplicación cerrada/);
 });
@@ -119,7 +119,7 @@ test('El horario silencioso respeta cruces de medianoche y no silencia sin permi
 test('Mis datos y soporte muestran acciones concretas, no eliminación ficticia',()=>{
  const js=leer('configuracion.js');
  assert.match(js,/navigator\.storage\?\.estimate/);
- assert.match(js,/mimo-cuenta-datos/);
+ assert.match(js,/mimo_cuenta_datos/);
  assert.match(js,/issues\/new/);
  assert.match(js,/eliminación definitiva de cuenta y datos asociados todavía no está habilitada/i);
  assert.match(js,/silencio:data\.has\('silencio'\)/);
