@@ -1,5 +1,6 @@
 import { h } from './seguridad.js?v=15';
 import { almacen } from './almacenamiento.js?v=15';
+import { MIMOS_VERSION, MIMOS_FECHA, MIMOS_ESTADO } from './version.js?v=1';
 const KEY='mimo_comunidad_fondo_v1';
 const opciones=[
  ['mandarina','Abrazo (Mandarina y crema)','#C74917','#6247C7','#FFF8F0'],
@@ -30,4 +31,4 @@ export function aparienciaVista(){
  mostrar();
  return h('section',{class:'mimo-pila apariencia-pagina'},h('h1',{},'Apariencia'),card(h('h2',{},'Modo de pantalla'),modes),card(h('h2',{},'Paletas de Mimos'),nota('Elegí cómo querés sentir Mimos.'),grid),card(h('h2',{},'Fondo de Comunidad'),nota('Solo cambia tu vista de Comunidad en este navegador.'),preview,h('div',{class:'fila'},btn('Elegir imagen',()=>archivo.click()),quitar),archivo,estado));
 }
-export const configuracionVista=()=>h('section',{class:'mimo-pila apariencia-pagina'},h('h1',{},'Configuración'),card(h('h2',{},'Apariencia'),nota('Paletas, modo de pantalla y fondo de Comunidad.'),h('a',{class:'btn',href:'#apariencia'},'Personalizar apariencia')),card(h('h2',{},'Cuenta y privacidad'),h('a',{class:'chip',href:'./social-v13.html?vista=privacidad'},'Privacidad social'),h('a',{class:'chip',href:'#persona'},'Datos personales')));
+export const configuracionVista=()=>h('section',{class:'mimo-pila apariencia-pagina'},h('h1',{},'Configuración'),card(h('h2',{},'Apariencia'),nota('Paletas, modo de pantalla y fondo de Comunidad.'),h('a',{class:'btn',href:'#apariencia'},'Personalizar apariencia')),card(h('h2',{},'Cuenta y privacidad'),h('a',{class:'chip',href:'./social-v13.html?vista=privacidad'},'Privacidad social'),h('a',{class:'chip',href:'#persona'},'Datos personales')),card(h('h2',{},'Acerca de MIMOS'),h('p',{},'Versión '+MIMOS_VERSION),nota('Actualizada el '+MIMOS_FECHA+' · '+MIMOS_ESTADO)));
