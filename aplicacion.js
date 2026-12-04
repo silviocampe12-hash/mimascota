@@ -1,5 +1,5 @@
 import {directorioVeterinario} from './veterinarios.js?v=58';
-import {aparienciaVista,configuracionVista} from './apariencia.js?v=39';
+import {aparienciaVista,configuracionVista} from './apariencia.js?v=40';
 // Mimo · router, estado y vistas
 import { h, limpiar, numero, leer, guardar } from './seguridad.js?v=15'
 import { VETS, PRODUCTOS } from './datos.js'
