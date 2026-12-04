@@ -17,7 +17,7 @@ import { accesoRuta, crearAdmin } from './admin.js?v=61'
 import { esAdmin, verificar, salir } from './sesion.js?v=63'
 import { crearEspeciales } from './perfiles-especiales.js?v=59'
 
-import { misTurnosVista } from './turnos.js?v=53'
+import { misTurnosVista } from './turnos.js?v=54'
 
 import { limpiarMediosSociales } from './mascota-social.js?v=53'
 
