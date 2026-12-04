@@ -558,3 +558,52 @@ nav.mimo-nav #menu-perfil .mimo-menu-seccion>.mimo-panel-opcion{margin:.28rem 0}
  nav.mimo-nav #menu-perfil .mimo-menu-seccion + .mimo-menu-seccion{margin-top:.55rem;padding-top:.35rem}
  nav.mimo-nav #menu-perfil .mimo-menu-grupo{font-size:.72rem}
 }
+
+/* MIMOS Configuración v29.2: grupos plegables, legibles y aptos para móvil. */
+.mimo-config-pagina{width:100%;max-width:880px;margin-inline:auto;padding-bottom:2rem}
+.mimo-config-cabecera{padding:.4rem 0 .25rem}
+.mimo-config-cabecera h1{margin:0 0 .3rem}
+.mimo-config-pagina .mimo-config-panel{
+ padding:0!important;overflow:visible;min-width:0;
+ background:var(--mimo-surface);border:1px solid var(--mimo-border);border-radius:1rem;
+}
+.mimo-config-resumen{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+ cursor:pointer;list-style:none;padding:1.05rem 1.15rem;color:var(--mimo-text)}
+.mimo-config-resumen::-webkit-details-marker{display:none}
+.mimo-config-resumen>span:first-child{display:grid;gap:.3rem;min-width:0}
+.mimo-config-resumen strong{font-size:1.08rem}
+.mimo-config-resumen small{font-size:.89rem;color:var(--mimo-muted);line-height:1.4;font-weight:400}
+.mimo-config-flecha{font-size:1.35rem;line-height:1;color:var(--mimo-primary);transition:transform .18s ease}
+.mimo-config-panel[open] .mimo-config-flecha{transform:rotate(180deg)}
+.mimo-config-resumen:focus-visible{outline:3px solid var(--mimo-primary);outline-offset:2px;border-radius:.75rem}
+.mimo-config-contenido{padding:0 1.15rem 1.2rem;border-top:1px solid var(--mimo-border)}
+.mimo-config-columna,.mimo-config-form{display:grid;gap:.85rem;min-width:0}
+.mimo-config-columna{padding-top:1rem}
+.mimo-config-form{max-width:650px}
+.mimo-config-form h3,.mimo-config-columna h3{margin:.55rem 0 .1rem}
+.mimo-config-campo{display:grid;gap:.35rem;color:var(--mimo-text);font-weight:650}
+.mimo-config-campo>input,.mimo-config-campo>select{width:100%;max-width:100%;min-height:42px;
+ box-sizing:border-box;padding:.65rem;border:1px solid var(--mimo-border);border-radius:.65rem;
+ background:var(--mimo-surface);color:var(--mimo-text);font:inherit}
+.mimo-config-campo>input:focus-visible,.mimo-config-campo>select:focus-visible{
+ outline:2px solid var(--mimo-primary);outline-offset:2px}
+.mimo-config-check{display:flex;align-items:flex-start;gap:.65rem;padding:.55rem .35rem;
+ line-height:1.45;cursor:pointer;color:var(--mimo-text)}
+.mimo-config-check input{flex:none;width:1.2rem;height:1.2rem;margin:.1rem 0 0;accent-color:var(--mimo-primary)}
+.mimo-config-form button[type=submit]{justify-self:start}
+.mimo-config-estado{min-height:1.15rem;color:var(--mimo-muted);overflow-wrap:anywhere}
+.mimo-config-nota{margin:.2rem 0;color:var(--mimo-muted)}
+.mimo-config-enlaces{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+.mimo-config-columna>a,.mimo-config-enlaces>a{justify-self:start;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:480px){
+ .mimo-config-resumen{padding:.85rem}
+ .mimo-config-contenido{padding:0 .85rem .85rem}
+ .mimo-config-resumen strong{font-size:1rem}
+ .mimo-config-check{padding:.45rem 0}
+}
+:root[data-mimo-texto="grande"]{font-size:112.5%}
+:root[data-mimo-movimiento="reducido"] *,
+:root[data-mimo-movimiento="reducido"] *::before,
+:root[data-mimo-movimiento="reducido"] *::after{
+ animation-duration:.01ms!important;animation-iteration-count:1!important;
+ transition-duration:.01ms!important;scroll-behavior:auto!important}
