@@ -110,3 +110,25 @@ test('La foto de perfil prevalece sobre el avatar y la copia privada', async () 
  assert.match(box.children[0].props.src,/^data:image\/jpeg;base64,/);
  assert.equal(privadas,0);
 });
+
+test('Si falta foto recortada, intenta la foto privada de la misma mascota', async () => {
+ const source=leer('foto-mascota.js').replace(/^import .*;?\s*$/gm,'').replace(/^export /gm,'');
+ const h=(tag,props={},...children)=>({
+  tag,props,children:children.flat(),isConnected:true,
+  replaceChildren(...n){this.children=n;},
+  addEventListener(){}
+ });
+ let privadas=0;
+ const factory=new Function('h','avatar','leerArchivo','rpcPerfiles','window','Event','URL',
+   source+'\nreturn miniaturaMascota;');
+ const fn=factory(h,()=>h('div',{class:'avatar'},'avatar'),
+  async()=>{privadas++;return {type:'image/jpeg'};},async()=>({foto:null}),
+  {dispatchEvent:()=>{}},function(){},
+  {createObjectURL:()=> 'blob:foto-privada',revokeObjectURL(){}});
+ const box=fn({id:'sin-recorte',nombre:'Toby',especie:'perro',fotoPrincipalId:'foto-original'});
+ await Promise.resolve();await Promise.resolve();await Promise.resolve();
+ await Promise.resolve();await Promise.resolve();
+ assert.equal(privadas,1);
+ assert.equal(box.children[0].tag,'img');
+ assert.equal(box.children[0].props.src,'blob:foto-privada');
+});
