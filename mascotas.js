@@ -76,11 +76,14 @@ export const avatar = ({ tipo, c1, c2 }, mini = false) => {
   return el
 }
 
-// Perro: almohadillas redondas · Gato: dedos pequeños y almohadilla en corazón
-export const huella = (tipo) => {
-  const el = document.createElement('span')
-  el.innerHTML = tipo === 'gato'
-    ? `<svg class="huella" viewBox="0 0 24 24"><circle cx="5" cy="11" r="2"/><circle cx="9.5" cy="6.5" r="2"/><circle cx="14.5" cy="6.5" r="2"/><circle cx="19" cy="11" r="2"/><path d="M12 20c-5-3-6-5-5-7 1.5-2 4-1 5 .5 1-1.5 3.5-2.5 5-.5 1 2 0 4-5 7z"/></svg>`
-    : `<svg class="huella" viewBox="0 0 24 24"><ellipse cx="6" cy="10" rx="2.2" ry="3"/><ellipse cx="10.5" cy="6" rx="2.2" ry="3"/><ellipse cx="15.5" cy="6" rx="2.2" ry="3"/><ellipse cx="19" cy="10" rx="2.2" ry="3"/><path d="M12 12c-4 0-7 3.5-6 6.5 1 2 3.5 1.5 6 1.5s5 .5 6-1.5c1-3-2-6.5-6-6.5z"/></svg>`
-  return el.firstChild
+// Símbolo oficial MIMOS: el mismo isotipo naranja para todas las huellitas de Me gusta.
+export const huella = (_tipo) => {
+  const img=document.createElement('img');
+  img.className='huella';
+  img.src='./img/mimos-huella.svg';
+  img.alt='';
+  img.setAttribute('aria-hidden','true');
+  img.width=24;
+  img.height=24;
+  return img;
 }
