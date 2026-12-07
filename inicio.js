@@ -57,7 +57,9 @@ function vacio(error) {
       enlazar('#agregar-mascota','🐾','Agregar mascota','Registro guiado con ilustraciones')),
     nodo('section','inicio-enlaces',h('h2',{},'También podés'),
       enlazar('#social','💬','Ver Comunidad','Publicaciones de otras mascotas'),
-      enlazar('#profesionales','🩺','Buscar veterinarias','Directorio de profesionales')));
+      enlazar('#profesionales','🩺','Buscar veterinarias','Directorio de profesionales'),
+      enlazar('#turnero-paseador','🐕','Turnero de paseadores','Prueba de reservas'),
+      enlazar('#turnero-peluqueria','✂️','Turnero de peluquería','Prueba de reservas')));
 }
 export function vistaInicio() {
   const {mascotas,error}=leerMascotas();
@@ -105,6 +107,8 @@ export function vistaInicio() {
       nodo('div','inicio-atajos',
         enlazar('#publicar/nueva','📷','Publicar','Compartir en Comunidad'),
         enlazar('#profesionales','📍','Veterinarias','Buscar profesionales'),
+        enlazar('#turnero-paseador','🐕','Paseadores','Solicitudes y cupos de prueba'),
+        enlazar('#turnero-peluqueria','✂️','Peluquería','Reserva y confirmación de prueba'),
         enlazar('./social-v13.html?vista=mensajes','💬','Mensajes','Ver conversaciones'))));
 }
 export function vistaPaseos() {
@@ -113,6 +117,7 @@ export function vistaPaseos() {
   const resumen=actividadesSemana(mascotas).filter(a=>a.tipo==='Paseo');
   return h('section',{class:'inicio-pagina'},
     cabecera('Paseos 🐕','Elegí una mascota para registrar un paseo, programarlo o consultar su actividad.'),
+    nodo('section','inicio-bloque',h('h2',{},'Reservar un paseador'),h('p',{class:'inicio-nota'},'Turnero abierto para probar con socios. Las reservas son simuladas y se registran en la agenda de tu mascota.'),enlazar('#turnero-paseador','📅','Probar turnero','Horarios, cupos y solicitudes')),
     nodo('section','inicio-bloque',
       h('h2',{},'Tus mascotas'),
       nodo('div','inicio-atajos',...mascotas.map(m=>
