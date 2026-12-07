@@ -1,0 +1,22 @@
+/* MIMOS · Perritos comunitarios (v29.4-dev) */
+.perritos-pagina{max-width:1100px;margin-inline:auto;min-width:0}
+.perritos-pila{display:grid;gap:1rem;min-width:0}
+.perritos-card{border:1px solid var(--mimo-borde,#d8d8d8);background:var(--mimo-superficie,var(--card-bg,rgba(130,130,130,.07)));color:inherit;border-radius:18px;padding:1rem;display:grid;gap:.65rem;min-width:0;box-shadow:0 3px 16px rgba(0,0,0,.03)}
+.perritos-card h1,.perritos-card h2,.perritos-card h3{margin:.1rem 0;overflow-wrap:break-word}
+.perritos-card h1{font-size:clamp(1.4rem,3.1vw,2rem)}
+.perritos-card h2{font-size:1.13rem;margin-top:.6rem}
+.perritos-card h3{font-size:1rem}
+.perritos-nota{margin:.1rem 0;line-height:1.5;overflow-wrap:anywhere}
+.perritos-fila{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;min-width:0}
+.perritos-fila>div{min-width:0;flex:1}
+.perritos-etiqueta{display:inline-flex;width:fit-content;border:1px solid currentColor;padding:.16rem .5rem;border-radius:20px;font-size:.8rem;font-weight:600;opacity:.76}
+.perritos-avatar{flex:none;width:64px;height:64px;border-radius:20px;background:rgba(128,128,128,.13);font-size:2rem;display:grid;place-items:center}
+.perritos-avatar.grande{height:84px;width:84px;font-size:3rem}
+.perritos-cuadricula{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,295px),1fr));gap:1rem}
+.perritos-novedad{border-top:1px solid rgba(128,128,128,.25);padding-top:.7rem;display:grid;gap:.3rem}
+.perritos-form{display:grid;gap:.75rem}
+.perritos-form input,.perritos-form textarea,.perritos-card select,.perritos-card input{width:100%;min-width:0;max-width:100%;border-radius:10px;padding:.65rem;border:1px solid rgba(128,128,128,.4);background:var(--mimo-fondo,#fff);color:inherit}
+.perritos-mapa{height:350px;min-height:280px;width:100%;border-radius:12px;overflow:hidden}
+.perritos-mapa-contenedor{min-height:100px}
+.perritos-card a:not(.btn):not(.chip){overflow-wrap:anywhere}
+@media(max-width:540px){.perritos-card{padding:.8rem}.perritos-mapa{height:285px}.perritos-fila>button{flex:1}}
