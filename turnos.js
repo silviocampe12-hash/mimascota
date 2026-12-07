@@ -1,5 +1,6 @@
 // Turneros de Mimos: agenda y avisos, sin acceso directo a las tablas privadas.
 import {leerPreferenciasAvisos,horarioSilencioso} from './preferencias-avisos.js?v=2';
+import {misReservasServiciosVista} from './turneros-servicios.js?v=1';
 import { h } from './seguridad.js?v=15';
 import { sb, resultado } from './supabase.js?v=11';
 const zona='America/Argentina/Cordoba';
@@ -47,7 +48,7 @@ function calendario(fecha,mes,seleccionar,mover,gestor=false){
  }
  c.append(g);return c;
 }
-export function turneroPerfil(perfil='demo',tipoFijo=null){
+export function turneroPerfil(perfil='demo',tipoFijo='veterinaria'){
  if(!document.querySelector('link[href*="turnos.css"]'))document.head.append(h('link',{rel:'stylesheet',href:'./turnos.css?v=23'}));
  const demo=perfil==='demo', root=h('section',{class:'turnos-modulo'});
  let tipo=tipoFijo||'veterinaria', fecha=hoy(), mes=fechaUTC(fecha), duracion=1, seleccion=null, datos=null, version=0, nombreMascota='', servicio='', cargando=false;
@@ -141,7 +142,7 @@ export function misTurnosVista(){
    listado.replaceChildren(h('h2',{},'Mis reservas'),...(cards.length?cards:[nota('Todavía no reservaste ningún turno.')]),h('h2',{},'Avisos de turnos'),nota('Se muestran la confirmación, el aviso 30 minutos antes y el inicio. Historial de los últimos 7 días.'),...(nots.length?nots:[nota('No hay avisos disponibles.')]));
   }catch(e){if(g===sec)listado.replaceChildren(nota('No se pudo consultar: '+e.message));}
  }
- root.append(h('h1',{},'Mis turnos'),nota('Reservas y avisos en tu cuenta de Mimos.'),h('a',{href:'#profesionales',class:'turnos-boton'},'Ver directorio veterinario'),btn('Actualizar',cargar),estado,listado);cargar();return root;
+ root.append(h('h1',{},'Mis turnos'),nota('Reservas y avisos en tu cuenta de Mimos.'),h('a',{href:'#profesionales',class:'turnos-boton'},'Ver directorio veterinario'),btn('Actualizar',cargar),estado,listado,misReservasServiciosVista());cargar();return root;
 }
 export function iniciarAvisosTurnos(){
  const box=h('aside',{class:'turnos-aviso-global',hidden:true,'aria-live':'polite','aria-label':'Notificaciones de turnos'});
