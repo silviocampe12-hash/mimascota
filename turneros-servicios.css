@@ -1,0 +1,13 @@
+/* Turneros de demostración de paseadores y peluquería. */
+.turno-demo-pagina{max-width:980px;margin-inline:auto}
+.turno-demo-pagina .turno-demo-card{display:grid;gap:.8rem;min-width:0}
+.turno-demo-pagina .turno-demo-card h1,.turno-demo-pagina .turno-demo-card h2,.turno-demo-pagina .turno-demo-card h3{margin:.15rem 0}
+.turno-demo-pagina .turno-demo-card .suave{margin:.1rem 0;line-height:1.5}
+.turno-demo-pagina .turno-demo-fila{display:flex;flex-wrap:wrap;gap:.5rem}
+.turno-demo-pagina .mimo-campo{display:grid;gap:.35rem;min-width:0}
+.turno-demo-pagina input,.turno-demo-pagina select{max-width:100%;width:100%;min-height:42px;border:1px solid var(--borde,#ccc);border-radius:10px;background:var(--superficie,#fff);color:var(--texto,#222);padding:.55rem .65rem}
+.turno-demo-pagina button,.turno-demo-pagina a.chip{min-height:40px}
+.turno-demo-pagina .turno-demo-mascota{display:flex;align-items:center;gap:.75rem}
+.turno-demo-pagina .turno-demo-mascota .mimo-miniatura-mascota,.turno-demo-pagina .turno-demo-mascota img{width:56px;height:56px;object-fit:cover;border-radius:50%}
+.turno-demo-pagina .turno-demo-card form{display:grid;gap:.6rem}
+@media(max-width:560px){.turno-demo-pagina .turno-demo-fila{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}.turno-demo-pagina .turno-demo-fila>*{min-width:0}.turno-demo-pagina{padding-inline:.15rem}}
