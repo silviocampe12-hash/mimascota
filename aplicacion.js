@@ -9,8 +9,8 @@ import { crearVistaGuardias } from './guardias.js?v=58'
 import { crearAyuda } from './ayuda.js?v=54'
 import { crearVistasRescate } from './rescate-vistas.js?v=7'
 import { crearBiblioteca } from './biblioteca.js?v=15'
-import { crearComunidad } from './comunidad.js?v=56'
-import { vistaInicio, vistaPaseos } from './inicio.js?v=3'
+import { crearComunidad } from './comunidad.js?v=57'
+import { vistaInicio, vistaPaseos } from './inicio.js?v=4'
 
 import { centroCiudad } from './ubicacion.js?v=32'
 import { crearPersona, mascotasReales, perfilVisible } from './usuario.js?v=24'
@@ -19,7 +19,7 @@ import { esAdmin, verificar, salir } from './sesion.js?v=63'
 import { crearEspeciales } from './perfiles-especiales.js?v=60'
 
 import { misTurnosVista } from './turnos.js?v=56'
-import {vistaPerritosComunitarios} from './perritos-comunitarios.js?v=1'
+import {vistaPerritosComunitarios,limpiarPerritosComunitarios} from './perritos-comunitarios.js?v=3'
 import {turneroServicios} from './turneros-servicios.js?v=1'
 
 import { limpiarMediosSociales } from './mascota-social.js?v=53'
@@ -140,6 +140,7 @@ function render() {
   ayuda.limpiar()
   rescates.limpiar()
   comunidad.limpiar()
+  limpiarPerritosComunitarios()
   persona.limpiar()
   const fragmento=location.hash.slice(1),[solicitada,detalle]=fragmento.split('/');
   let ruta = ['agregar-mascota','eliminar-mascota'].includes(solicitada)?'mascota':Object.hasOwn(vistas,solicitada)?solicitada:'inicio';
