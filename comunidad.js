@@ -10,6 +10,7 @@ import { POSTS } from './datos.js';
 import { avatar, huella, nuevoId } from './mascotas.js?v=15';
 import { perfilVisible } from './usuario.js?v=24';
 import { miniaturaMascota } from './foto-mascota.js?v=48';
+import {leerFeedPerritos} from './perritos-comunitarios.js?v=1';
 import { preferenciasComunidad } from './preferencias-comunidad.js?v=53';
 import { validarArchivo, guardarArchivo, leerArchivo, borrarArchivo } from './multimedia.js?v=15';
 const KEY='mimo_comunidad_v1';
@@ -123,12 +124,12 @@ export function crearComunidad(render){
   }
   function autor(p){
     const pet=p.avatarPet;
-    const fallback=pet&&['perro','gato'].includes(String(pet.tipo||pet.especie).toLowerCase())?avatar({...pet,tipo:String(pet.tipo||pet.especie).toLowerCase()},true):(p.autor||'M').slice(0,1).toUpperCase();
+    const fallback=p.comunitario?'🐕':pet&&['perro','gato'].includes(String(pet.tipo||pet.especie).toLowerCase())?avatar({...pet,tipo:String(pet.tipo||pet.especie).toLowerCase()},true):(p.autor||'M').slice(0,1).toUpperCase();
     // Las publicaciones propias usan la misma foto o avatar del resto de MIMOS.
     // Para otros usuarios se conserva el control de privacidad del perfil público.
     const img=p.propio&&pet?miniaturaMascota(pet):h('div',{class:'social-avatar social-inicial'},fallback);
     if(!(p.propio&&pet))cargarFoto(p,img);
-    return h('div',{class:'social-autor'},img,h('div',{},h('strong',{},nombreMascotaLink(p.autor,p.propietario,p.mascotaId)),nota(p.demo?'Perfil ficticio':fecha(p.fecha))),!p.propio?btn(estado.siguiendo.includes(p.autorId)?'Siguiendo':'Seguir',toggle('siguiendo',p.autorId),{'aria-pressed':String(estado.siguiendo.includes(p.autorId)),class:'social-accion social-seguir'}):null);
+    return h('div',{class:'social-autor'},img,h('div',{},h('strong',{},p.comunitario?h('a',{href:'#perritos/'+encodeURIComponent(p.perritoSlug)},p.autor+' · Comunitario'):nombreMascotaLink(p.autor,p.propietario,p.mascotaId)),nota(p.comunitario?(p.demo?'Publicación comunitaria ficticia':'Perrito comunitario · '+fecha(p.fecha)):p.demo?'Perfil ficticio':fecha(p.fecha))),!p.propio&&!p.comunitario?btn(estado.siguiendo.includes(p.autorId)?'Siguiendo':'Seguir',toggle('siguiendo',p.autorId),{'aria-pressed':String(estado.siguiendo.includes(p.autorId)),class:'social-accion social-seguir'}):null);
   }
   function editor(ctx){
     const p=editId?(cloudPosts.find(x=>x.id===editId&&x.propio)||estado.posts.find(x=>x.id===editId)):null;
@@ -202,7 +203,7 @@ export function crearComunidad(render){
     return h('div',{class:'social-comentarios'},items.map(c=>h('div',{class:'social-comentario'},h('div',{class:'social-comentario-cab'},h('strong',{},ctx.nombre),h('details',{class:'social-comentario-menu'},h('summary',{'aria-label':'Opciones del comentario',title:'Opciones del comentario'},'⋮'),h('div',{class:'social-comentario-opciones'},btn('Editar',editar(c)),btn('Eliminar',eliminar(c)),btn('Denunciar',denunciar(c))))),nota(fecha(c.fecha)+(c.editado?' · Editado':'')),h('p',{},c.texto))),(p.propio&&!preferenciasComunidad().comentarios)||p.comentarios===false?nota('Comentarios desactivados.'):h('form',{class:'social-comentar',onsubmit:intentar(e=>{e.preventDefault();const t=texto(new FormData(e.currentTarget).get('comentario'),500);if(!t)return;cambiar('comentarios',[...cargarComunidad().comentarios,{id:nuevoId(),post:p.id,texto:t,fecha:new Date().toISOString()}]);e.currentTarget.reset();actualizarLocal(p.id,true);})},h('input',{name:'comentario',placeholder:'Escribí un comentario…','aria-label':'Comentario',maxlength:500,required:true}),h('button',{type:'submit',class:'btn'},'Enviar')));
   }
   function publicacion(p,ctx){
-    const acciones=()=>{const liked=estado.likes.includes(p.id),saved=estado.guardados.includes(p.id),count=estado.comentarios.filter(x=>x.post===p.id).length;return h('div',{class:'social-interacciones'},h('button',{type:'button',class:'me-gusta','aria-pressed':String(liked),onclick:toggle('likes',p.id),'aria-label':'Dar o quitar huellita'},huella(p.avatarPet?.tipo||p.avatarPet?.especie||'perro'),String((p.baseLikes||0)+(liked?1:0))),btn(`Comentarios (${count})`,()=>{comentando=comentando===p.id?null:p.id;actualizarLocal();},{'aria-expanded':String(comentando===p.id)}),btn(saved?'★':'☆',toggle('guardados',p.id),{class:'social-accion social-favorito','aria-label':saved?'Quitar de favoritos':'Añadir a favoritos',title:saved?'Quitar de favoritos':'Añadir a favoritos','aria-pressed':String(saved)}),p.propio?menuPublicacionPropia(p,()=>{const y=window.scrollY;render();requestAnimationFrame(()=>window.scrollTo(0,y));}):h('details',{class:'social-menu'},h('summary',{'aria-label':'Más opciones'},'⋮'),fila(p.remote&&esAdmin()?btn('Eliminar como administrador',quitar(p)):null,btn('Ocultar',toggle('ocultos',p.id)),btn('Denunciar',reportar(p)))));};
+    const acciones=()=>{if(p.comunitario)return h('div',{class:'social-interacciones'},h('a',{href:'#perritos/'+encodeURIComponent(p.perritoSlug),class:'chip'},'Ver ficha comunitaria'),nota('Interacciones comunitarias disponibles en una próxima versión.'));const liked=estado.likes.includes(p.id),saved=estado.guardados.includes(p.id),count=estado.comentarios.filter(x=>x.post===p.id).length;return h('div',{class:'social-interacciones'},h('button',{type:'button',class:'me-gusta','aria-pressed':String(liked),onclick:toggle('likes',p.id),'aria-label':'Dar o quitar huellita'},huella(p.avatarPet?.tipo||p.avatarPet?.especie||'perro'),String((p.baseLikes||0)+(liked?1:0))),btn(`Comentarios (${count})`,()=>{comentando=comentando===p.id?null:p.id;actualizarLocal();},{'aria-expanded':String(comentando===p.id)}),btn(saved?'★':'☆',toggle('guardados',p.id),{class:'social-accion social-favorito','aria-label':saved?'Quitar de favoritos':'Añadir a favoritos',title:saved?'Quitar de favoritos':'Añadir a favoritos','aria-pressed':String(saved)}),p.propio?menuPublicacionPropia(p,()=>{const y=window.scrollY;render();requestAnimationFrame(()=>window.scrollTo(0,y));}):h('details',{class:'social-menu'},h('summary',{'aria-label':'Más opciones'},'⋮'),fila(p.remote&&esAdmin()?btn('Eliminar como administrador',quitar(p)):null,btn('Ocultar',toggle('ocultos',p.id)),btn('Denunciar',reportar(p)))));};
     const articulo=card(autor(p),p.media.length?h('div',{class:p.formato==='Fotos'&&p.media.length>1?'social-fotos':'social-contenido'},p.media.map(m=>medio(m,p.formato==='Reel'))):null,p.texto?.trim()?h('p',{class:p.media.length?'social-texto social-pie':'social-texto'},p.texto):null,p.origen==='galeria'?h('a',{href:'#mascota'},'Gestionar desde Mi mascota'):null,acciones(),comentando===p.id?comentarios(p,ctx):null);
     articulo.actualizar=(forzarComentario=false)=>{
       articulo.querySelector('.social-interacciones')?.replaceWith(acciones());
@@ -243,10 +244,12 @@ export function crearComunidad(render){
       if(!visibles.length){const vacio=card(nota(ambito==='local'?'Todavía no hay publicaciones de tu ciudad con estos filtros.':'No hay publicaciones para mostrar con estos filtros.'));vacio.dataset.feedVacio='1';area.append(vacio);}
     }
     actualizarLocal=pintarLocal;
-    fuentePublicaciones({feed:true,ambito}).then(r=>{
+    fuentePublicaciones({feed:true,ambito}).then(async r=>{
       if(!area.isConnected)return;estado=cargarComunidad();
       cloudPosts=r.propias.filter(p=>p.remote);
-      items=[...r.posts.map(p=>({...p,avatarPet:p.propio?ctx.mascotas.find(m=>m.id===p.mascotaId):null})),...(ambito==='global'?ctx.externos:[])];
+      const perritos=await leerFeedPerritos({ambito,ubicacion:ctx.perfil.ubicacion}).catch(err=>{console.warn('No se pudieron recuperar publicaciones comunitarias:',err.message);return [];});
+      if(!area.isConnected)return;
+      items=[...r.posts.map(p=>({...p,avatarPet:p.propio?ctx.mascotas.find(m=>m.id===p.mascotaId):null})),...perritos,...(ambito==='global'?ctx.externos:[])];
       area.replaceChildren();if(r.error){avisoFeed=nota('No se completó la recuperación automática: '+r.error);area.append(avisoFeed);}listo=true;pintarLocal();
     }).catch(e=>{if(area.isConnected)area.replaceChildren(nota('No se pudo consultar: '+e.message));});
     const panel=h('div',{class:'social-filtro-panel',id:'social-filtro-panel',hidden:!filtrosAbiertos});
@@ -274,7 +277,7 @@ export function crearComunidad(render){
       grupo('Tipo de publicación',tiposFeed.map(t=>[t,t]),()=>filtro.tipo,v=>refiltrar('tipo',v)));
     const controles=h('div',{class:'social-filtro-desplegable'},abrir,panel);
     controles.addEventListener('keydown',e=>{if(e.key==='Escape'&&filtrosAbiertos){e.preventDefault();filtrosAbiertos=false;panel.hidden=true;abrir.setAttribute('aria-expanded','false');abrir.focus();}});
-    return h('section',{class:'social-feed social-comunidad','aria-label':'Comunidad'},fondo,controles,restaurar,area);
+    return h('section',{class:'social-feed social-comunidad','aria-label':'Comunidad'},fondo,h('a',{href:'#perritos',class:'chip'},'🐾 Perritos comunitarios por ciudad'),controles,restaurar,area);
   }
   return {vista,publicar,nuevaPublicacion,limpiar};
 }
