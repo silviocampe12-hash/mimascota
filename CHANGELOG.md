@@ -4,6 +4,17 @@ Este archivo es el registro interno de cambios de la aplicación. La versión ac
 
 Los números añadidos a URLs de módulos (`?v=...`) sirven para renovar la caché, **no** son números de versión de MIMOS.
 
+## [v29.5-dev] — 2026-12-07
+
+- Marca oficial MIMOS basada en **las dos imágenes entregadas**: logotipo vectorial y huellita/isotipo, ambos en naranja fijo **#db6500**.
+- Nuevos activos en `img/mimos-logotipo.svg`, `img/mimos-huella.svg`, `img/mimos-icon-192.png`, `img/mimos-icon-512.png`. Eliminado el logo anterior `img/logo.png`.
+- Logotipo oficial visible en cabecera y elementos de marca; la **huella oficial sustituye el ícono de Me gusta** en Comunidad.
+- Paleta visual única, sin selector multicolor. Se mantiene únicamente elección **Claro / Oscuro** junto con la accesibilidad existente.
+- `manifest.webmanifest`, favicon y metadatos PWA para mostrar el isotipo al instalar la web desde Chrome/Android; no implica publicación en Google Play.
+- Cambios realizados solo en `feature/perfiles-mascotas`. Pendiente validación visual en Android y comprobación de instalación real sobre un despliegue.
+
+[Documento de identidad visual](docs/identidad-mimos-v29.5.md).
+
 ## [v29.4-dev] — 2026-12-07
 
 - Nuevo apartado **Perritos comunitarios** con directorio, fichas individuales, filtros por ciudad/barrio y zona general aproximada en mapa. La ciudad inicial procede del perfil público, sin pedir GPS preciso.
