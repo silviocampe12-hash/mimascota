@@ -2,7 +2,7 @@ import {h} from './seguridad.js?v=15';
 import {sb,resultado,REDIRECT_URL} from './supabase.js?v=11';
 import {PAISES} from './ubicacion.js?v=32';
 import {descargarFicha} from './veterinarios-pdf.js?v=46';
-import {panelTurnos} from './turnos.js?v=53';
+import {panelTurnos} from './turnos.js?v=56';
 import {panelVeterinarioGuiado,avatarVeterinarioCodigo} from './veterinarios-registro.js?v=6';
 export const vetRpc=(accion,datos={})=>resultado(sb.rpc(['mi','aceptar','guardar','enviar','publico','revisar_estado'].includes(accion)?'mimo_vet_registro_v1':'mimo_vet_v1',{accion,datos}));
 export const guardRpc=(accion,datos={})=>resultado(sb.rpc('mimo_vet_guardias_v1',{accion,datos}));
