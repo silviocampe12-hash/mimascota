@@ -116,6 +116,8 @@ async function pintarMapa(nodo,zona,cantidad,activo){
   setTimeout(()=>{if(nodo.isConnected)mapa.invalidateSize();},50);
  }catch(err){if(activo())nodo.replaceChildren(nota('No se pudo cargar el mapa: '+err.message));}
 }
+let limpiarAnterior=()=>{};
+export function limpiarPerritosComunitarios(){limpiarAnterior();limpiarAnterior=()=>{};}
 export function vistaPerritosComunitarios(){
  const root=h('section',{class:'perritos-pagina mimo-pila'});
  const destino=h('div',{class:'perritos-pila'},nota('Consultando perritos comunitarios…'));root.append(destino);
@@ -157,6 +159,7 @@ export function vistaPerritosComunitarios(){
   catch(err){if(vigente)destino.replaceChildren(card(titulo('h2','No se pudo abrir Perritos comunitarios'),nota(err.message),btn('Reintentar',cargar)));}
  }
  cargar();
- root.limpiar=()=>{vigente=false;destino.querySelectorAll('.perritos-mapa-contenedor').forEach(el=>el.mimoMapa?.remove());};
+ root.limpiar=()=>{vigente=false;destino.querySelectorAll('.perritos-mapa-contenedor').forEach(el=>{try{el.mimoMapa?.remove();}catch{}});};
+ limpiarAnterior=root.limpiar;
  return root;
 }
