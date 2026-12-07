@@ -200,7 +200,9 @@ export function turneroServicios(tipo='paseador'){
  async function cargar(){
   contenido.replaceChildren(nota('Consultando la agenda de prueba…'));
   try{
-   modelo=await leer();const next=copia(modelo.contenido);let cambios=false;
+   modelo=await leer();
+   if(!modelo.contenido.perfiles[tipo].dias.includes(diaSemana(fecha))){for(let n=1;n<=7;n++){const f=new Date(fecha+'T12:00:00Z');f.setUTCDate(f.getUTCDate()+n);const candidate=f.toISOString().slice(0,10);if(modelo.contenido.perfiles[tipo].dias.includes(diaSemana(candidate))){fecha=candidate;break;}}}
+   const next=copia(modelo.contenido);let cambios=false;
    for(const r of next.reservas){if(r.estado==='pendiente'&&!pendiente(r)){r.estado='vencido';cambios=true;}}
    if(cambios){await guardar(modelo,next);for(const r of next.reservas.filter(r=>r.estado==='vencido')){try{await reflejarTurnoAgenda(solapa(r,r.tipo,servicioDe(modelo,r.tipo,r.servicioId)||{nombre:'Servicio'}));}catch{}}}
    render();
