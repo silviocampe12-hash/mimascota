@@ -19,6 +19,7 @@ import { esAdmin, verificar, salir } from './sesion.js?v=63'
 import { crearEspeciales } from './perfiles-especiales.js?v=60'
 
 import { misTurnosVista } from './turnos.js?v=56'
+import {vistaPerritosComunitarios} from './perritos-comunitarios.js?v=1'
 import {turneroServicios} from './turneros-servicios.js?v=1'
 
 import { limpiarMediosSociales } from './mascota-social.js?v=53'
@@ -63,6 +64,7 @@ const vistas = {
 
   mascota: perfiles.vista,
   turnos: misTurnosVista,
+  perritos: vistaPerritosComunitarios,
   'turnero-paseador':()=>turneroServicios('paseador'),
   'turnero-peluqueria':()=>turneroServicios('peluqueria'),
 
