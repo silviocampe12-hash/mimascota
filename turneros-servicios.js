@@ -6,7 +6,7 @@ import {cargarMascotas,fechaLocal} from './mascotas.js?v=54';
 import {miniaturaMascota} from './foto-mascota.js?v=48';
 import {reflejarTurnoAgenda,enlaceAgendaMascota} from './agenda-turneros.js?v=1';
 
-const CLAVE='mimo_turneros_demo_v1';
+const TABLA='mimo_turneros_demo';
 const TITULOS={paseador:'Paseadores',peluqueria:'Peluquería'};
 const SERVICIOS={
  paseador:[
@@ -48,19 +48,19 @@ async function usuario(){
 }
 async function leer(){
  const uid=await usuario();
- const fila=await resultado(sb.from('mimo_cuenta_datos').select('revision,contenido').eq('propietario',uid).eq('clave',CLAVE).maybeSingle());
+ const fila=await resultado(sb.from(TABLA).select('revision,contenido').eq('propietario',uid).maybeSingle());
  const contenido=fila?.contenido&&Array.isArray(fila.contenido.reservas)?fila.contenido:defecto();
  return {uid,revision:fila?Number(fila.revision):null,contenido};
 }
 async function guardar(modelo,contenido){
  let fila;
  if(modelo.revision===null){
-  const res=await sb.from('mimo_cuenta_datos').insert({propietario:modelo.uid,clave:CLAVE,contenido}).select('revision').single();
+  const res=await sb.from(TABLA).insert({propietario:modelo.uid,contenido}).select('revision').single();
   if(res.error?.code==='23505')throw Error('El turnero se modificó en otro dispositivo. Actualizá la pantalla.');
   if(res.error)throw Error(res.error.message);
   fila=res.data;
  }else{
-  fila=await resultado(sb.from('mimo_cuenta_datos').update({contenido,revision:modelo.revision+1,actualizado_en:new Date().toISOString()}).eq('propietario',modelo.uid).eq('clave',CLAVE).eq('revision',modelo.revision).select('revision').maybeSingle());
+  fila=await resultado(sb.from(TABLA).update({contenido,revision:modelo.revision+1,actualizado_en:new Date().toISOString()}).eq('propietario',modelo.uid).eq('revision',modelo.revision).select('revision').maybeSingle());
   if(!fila)throw Error('El turnero se modificó en otro dispositivo. Actualizá la pantalla para no sobrescribir cambios.');
  }
  modelo.revision=Number(fila.revision);modelo.contenido=contenido;
