@@ -1,6 +1,8 @@
 // Turneros de Mimos: agenda y avisos, sin acceso directo a las tablas privadas.
 import {leerPreferenciasAvisos,horarioSilencioso} from './preferencias-avisos.js?v=2';
 import {misReservasServiciosVista} from './turneros-servicios.js?v=1';
+import {reflejarTurnoAgenda} from './agenda-turneros.js?v=1';
+import {cargarMascotas} from './mascotas.js?v=54';
 import { h } from './seguridad.js?v=15';
 import { sb, resultado } from './supabase.js?v=11';
 const zona='America/Argentina/Cordoba';
@@ -29,6 +31,8 @@ const cambio=()=>window.dispatchEvent(new Event('mimo-turnos-cambio'));
 const puedeCancelar=t=>t.estado==='reservado'&&Date.parse(t.inicio)>Date.now();
 const label=(t,c)=>h('label',{class:'turnos-campo'},t,c);
 const alertaTexto=a=>avisos[a.clase]||'Aviso de turno';
+const elegirMascota=(nombre='')=>{const pets=cargarMascotas();return pets.length?h('select',{name:'mascota',required:true},...pets.map(p=>h('option',{value:p.id,selected:p.id===nombre||p.nombre===nombre},p.nombre))):h('select',{name:'mascota',required:true},h('option',{value:''},'Registrá primero una mascota'));};
+const mascotaPorId=id=>cargarMascotas().find(m=>m.id===id);
 function ejecutar(b,estado,fn){return async e=>{const x=e.currentTarget;if(x.disabled)return;x.disabled=true;estado.textContent='';try{await fn();}catch(err){estado.textContent=err.message||'No se pudo completar la operación';}finally{x.disabled=false;}};}
 function calendario(fecha,mes,seleccionar,mover,gestor=false){
  const primero=new Date(Date.UTC(mes.getUTCFullYear(),mes.getUTCMonth(),1,12));
@@ -82,7 +86,7 @@ export function turneroPerfil(perfil='demo',tipoFijo='veterinaria'){
   bloques.push(calendario(fecha,mes,s=>{fecha=s;mes=fechaUTC(s);seleccion=null;cargar();},m=>{mes=m;pintar();},d.gestor));
   if(d.activa){
    bloques.push(card(h('h3',{},'Horarios disponibles'),nota('Duración: '+d.minutos+' minutos · horario argentino'),(d.slots||[]).length?h('div',{class:'turnos-horas'},...d.slots.map(s=>btn(timeFmt.format(new Date(s)),()=>{seleccion=s;pintar();},seleccion===s?'turnos-elegido':'',{'aria-pressed':seleccion===s}))):nota('No hay disponibilidad para esta fecha.')));
-   if(seleccion!==null&&disponible(seleccion))bloques.push(card(h('h3',{},'Confirmar reserva'),nota(cuando(seleccion)),form('Reservar',async fd=>{await recargar('reservar',{inicio:seleccion,mascota:fd.get('mascota'),servicio:fd.get('servicio')});seleccion=null;nombreMascota='';servicio='';pintar();},label('Mascota',input('mascota','text',nombreMascota,{required:true,maxlength:80,oninput:e=>nombreMascota=e.currentTarget.value})),label('Servicio',h('select',{name:'servicio',required:true,onchange:e=>servicio=e.currentTarget.value},...d.servicios.map(s=>h('option',{value:s,selected:s===servicio},s)))))));
+   if(seleccion!==null&&disponible(seleccion))bloques.push(card(h('h3',{},'Confirmar reserva'),nota(cuando(seleccion)),form('Reservar',async fd=>{const pet=mascotaPorId(fd.get('mascota'));if(!pet)throw Error('Registrá una mascota.');const serv=fd.get('servicio');const reserva=await rpc('reservar',{...parametros(),inicio:seleccion,mascota:pet.nombre,servicio:serv});try{await reflejarTurnoAgenda({id:reserva.id,mascotaId:pet.id,mascotaNombre:pet.nombre,tipo:'veterinaria',servicio:serv,fecha,hora:timeFmt.format(new Date(seleccion)),estado:'reservado',demo});}catch(e){msg.textContent='Turno registrado, pero no se pudo reflejar en la agenda: '+e.message;}await cargar();cambio();seleccion=null;nombreMascota='';servicio='';pintar();},label('Mascota',elegirMascota(nombreMascota)),label('Servicio',h('select',{name:'servicio',required:true,onchange:e=>servicio=e.currentTarget.value},...d.servicios.map(s=>h('option',{value:s,selected:s===servicio},s)))))));
   }else bloques.push(nota('No recibe reservas públicas en este momento.'));
   bloques.push(card(h('h3',{},d.gestor?'Reservas del día':'Mis reservas'),...(d.turnos||[]).map(t=>h('div',{class:'turnos-reserva'},fila(h('strong',{},franja(t)),h('span',{class:'turnos-etiqueta'},estados[t.estado]||t.estado)),h('p',{},t.mascota+' · '+t.servicio),t.estado==='reservado'&&(d.gestor||puedeCancelar(t))?btn('Cancelar',ejecutar(null,msg,async()=>{if(confirm('¿Cancelar reserva?'))await recargar('cancelar',{id:t.id});}),'turnos-peligro'):null,d.gestor&&t.estado==='reservado'&&Date.parse(t.inicio)>Date.now()?form('Reprogramar',fd=>recargar('reprogramar',{id:t.id,inicio:fd.get('inicio')}),label('Nuevo horario',input('inicio','datetime-local',local(t.inicio),{required:true}))):null,d.gestor&&t.estado==='reservado'&&Date.parse(t.inicio)<=Date.now()?btn('Marcar atendido',ejecutar(null,msg,()=>recargar('atender',{id:t.id}))):null))));
   cuerpo.replaceChildren(...bloques);
@@ -102,11 +106,11 @@ export function turneroPerfil(perfil='demo',tipoFijo='veterinaria'){
    }
    bloques.push(card(h('h3',{},'Elegí un horario'),nota('Horario de prueba: 09:00 a 20:00 · Argentina'),label('Duración',dur),slots,nota('Los horarios grises no están disponibles para la duración elegida.')));
    if(seleccion!==null&&disponible(seleccion)){
-    const mascota=h('input',{name:'mascota',value:nombreMascota,required:true,maxlength:80,placeholder:'Nombre de tu mascota',oninput:e=>{nombreMascota=e.currentTarget.value;}});
+    const mascota=elegirMascota(nombreMascota);
     const opciones=h('select',{name:'servicio',required:true,onchange:e=>{servicio=e.currentTarget.value;}},servicios[tipo].map(s=>h('option',{value:s,selected:s===(servicio||servicios[tipo][0])},s)));
     const confirmar=h('form',{class:'turnos-form',onsubmit:async e=>{
       e.preventDefault();const f=e.currentTarget,b=f.querySelector('button[type=submit]');if(b.disabled)return;b.disabled=true;msg.textContent='Reservando…';
-      try{const fd=new FormData(f);await rpc('reservar',{...parametros(),hora:seleccion,duracion,mascota:fd.get('mascota'),servicio:fd.get('servicio')});nombreMascota='';servicio='';seleccion=null;await cargar();cambio();msg.textContent='Turno confirmado. Podés verlo en Mis turnos.';}
+      try{const fd=new FormData(f),pet=mascotaPorId(fd.get('mascota'));if(!pet)throw Error('Registrá una mascota para reservar.');const hElegida=hora(seleccion),dia=fecha,serv=fd.get('servicio');const reserva=await rpc('reservar',{...parametros(),hora:seleccion,duracion,mascota:pet.nombre,servicio:serv});let advertencia='';try{await reflejarTurnoAgenda({id:reserva.id,mascotaId:pet.id,mascotaNombre:pet.nombre,tipo:'veterinaria',servicio:serv,fecha:dia,hora:hElegida,estado:'reservado',demo});}catch(e){advertencia=' Turno confirmado, pero no se agregó a la agenda privada: '+e.message;}nombreMascota='';servicio='';seleccion=null;await cargar();cambio();msg.textContent='Turno confirmado.'+(advertencia||' También figura en la agenda de '+pet.nombre+'.');}
       catch(err){msg.textContent=err.message;await cargar();}finally{b.disabled=false;}
     }},h('h3',{},'Confirmar turno'),h('strong',{},fecha+' · '+hora(seleccion)+' a '+hora(seleccion+duracion)),label('Mascota',mascota),label('Servicio',opciones),demo?nota('Reserva ficticia, únicamente para probar Mimos.'):nota('La reserva queda registrada en la agenda del profesional.'),h('button',{type:'submit',class:'turnos-boton turnos-primario'},'Confirmar reserva'));
     bloques.push(card(confirmar));
