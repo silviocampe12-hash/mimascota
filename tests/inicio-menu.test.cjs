@@ -222,6 +222,6 @@ test('Al salir normalmente prepara Inicio sin resetear la navegación en segundo
 test('La versión de desarrollo se muestra en Configuración', () => {
  assert.match(leer('version.js'),/MIMOS_VERSION = 'v29\.5-dev'/);
  assert.match(leer('configuracion.js'),/MIMOS_VERSION/);
- assert.match(leer('configuracion.js'),/version\.js\?v=4/);
- assert.match(leer('index.html'),/app\.js\?v=76/);
+ assert.match(leer('configuracion.js'),/version\.js\?v=5/);
+ assert.match(leer('index.html'),/app\.js\?v=77/);
 });
