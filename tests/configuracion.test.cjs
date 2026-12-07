@@ -94,8 +94,8 @@ test('Accesibilidad se aplica en las tres páginas y el router usa la nueva Conf
  assert.match(leer('aplicacion.js'),/import \{configuracionVista\} from '\.\/configuracion\.js\?v=2'/);
  for(const p of ['index.html','social-v13.html','invitaciones.html']){
   const h=leer(p);
-  assert.match(h,/paletas\.css\?v=58/);
-  assert.match(h,/paletas\.js\?v=39/);
+  assert.match(h,/paletas\.css\?v=59/);
+  assert.match(h,/paletas\.js\?v=40/);
   assert.match(h,/turnos-avisos\.js\?v=56/);
   assert.match(h,/avisos-mascotas-inicio\.js\?v=30/);
  }
