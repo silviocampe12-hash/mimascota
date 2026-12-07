@@ -61,7 +61,7 @@ test('Los tres documentos comparten una navegación de siete accesos', () => {
 test('HTML carga el mismo menú y la misma paleta', () => {
   for(const p of ['index.html','social-v13.html','invitaciones.html']){
     const c=leer(p);
-    assert.match(c,/menu-unificado\.js\?v=53/);
+    assert.match(c,/menu-unificado\.js\?v=54/);
     assert.match(c,/menu-v14\.css\?v=32/);
     assert.match(c,/paletas\.css\?v=58/);
   }
