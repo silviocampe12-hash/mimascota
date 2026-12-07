@@ -61,7 +61,7 @@ test('Los tres documentos comparten una navegación de siete accesos', () => {
 test('HTML carga el mismo menú y la misma paleta', () => {
   for(const p of ['index.html','social-v13.html','invitaciones.html']){
     const c=leer(p);
-    assert.match(c,/menu-unificado\.js\?v=54/);
+    assert.match(c,/menu-unificado\.js\?v=55/);
     assert.match(c,/menu-v14\.css\?v=32/);
     assert.match(c,/paletas\.css\?v=58/);
   }
@@ -156,7 +156,7 @@ test('El menú superior tiene exactamente tres grupos sin Inicio duplicado', () 
   }
   assert.doesNotMatch(panel,/<a[^>]*>Inicio<\/a>/);
   const enlaces=[...panel.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(m=>({href:m[1],nombre:m[2]}));
-  assert.equal(enlaces.length,9);
+  assert.equal(enlaces.length,10);
   const buscados=[
    ['Buscar personas y mascotas','./social-v13.html?vista=buscar'],
    ['Mensajes','./social-v13.html?vista=mensajes'],
@@ -220,8 +220,8 @@ test('Al salir normalmente prepara Inicio sin resetear la navegación en segundo
  assert.equal(current.hash,'#social','La recuperación de contraseña no modifica la ruta');
 });
 test('La versión de desarrollo se muestra en Configuración', () => {
- assert.match(leer('version.js'),/MIMOS_VERSION = 'v29\.3-dev'/);
+ assert.match(leer('version.js'),/MIMOS_VERSION = 'v29\.4-dev'/);
  assert.match(leer('configuracion.js'),/MIMOS_VERSION/);
  assert.match(leer('configuracion.js'),/version\.js\?v=4/);
- assert.match(leer('index.html'),/app\.js\?v=74/);
+ assert.match(leer('index.html'),/app\.js\?v=75/);
 });
