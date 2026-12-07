@@ -18,7 +18,8 @@ import { accesoRuta, crearAdmin } from './admin.js?v=61'
 import { esAdmin, verificar, salir } from './sesion.js?v=63'
 import { crearEspeciales } from './perfiles-especiales.js?v=59'
 
-import { misTurnosVista } from './turnos.js?v=55'
+import { misTurnosVista } from './turnos.js?v=56'
+import {turneroServicios} from './turneros-servicios.js?v=1'
 
 import { limpiarMediosSociales } from './mascota-social.js?v=53'
 
@@ -62,6 +63,8 @@ const vistas = {
 
   mascota: perfiles.vista,
   turnos: misTurnosVista,
+  'turnero-paseador':()=>turneroServicios('paseador'),
+  'turnero-peluqueria':()=>turneroServicios('peluqueria'),
 
   urgencias: () => h('section', {class:'mimo-pila'}, h('a',{class:'chip especial-enlace',href:'#profesionales'},'Directorio de profesionales'), vistaGuardias()),
   profesionales: especiales.veterinarios,
