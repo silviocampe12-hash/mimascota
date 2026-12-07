@@ -4,6 +4,23 @@ Este archivo es el registro interno de cambios de la aplicación. La versión ac
 
 Los números añadidos a URLs de módulos (`?v=...`) sirven para renovar la caché, **no** son números de versión de MIMOS.
 
+## [v29.3-dev] — 2026-12-06
+
+**Estado:** desarrollo en `feature/perfiles-mascotas`, sin publicación de `main` ni cambios de registros previos de reservas.
+
+- Turnero veterinario separado de peluquería: las agendas embebidas del directorio quedan restringidas a consulta veterinaria. La estética muestra un enlace al turnero independiente.
+- Nuevas vistas **Turnero de paseadores** y **Turnero de peluquería**, accesibles desde Explorar, Inicio y Paseos con cualquier cuenta iniciada (sin autorización profesional adicional, solo para **simulaciones privadas**).
+- Confirmación **mixta por servicio** (automática o pendiente de aprobación), capacidad individual o grupal, configuración de días de atención, apertura, cierre, duración, cupos, aprobación, rechazo, cancelación y servicio completado.
+- Pendientes de prueba mantienen cupo durante 12 horas. Se comprueban horarios superpuestos por tipo de servicio.
+- Se vinculan las reservas y sus estados con la **Agenda privada de cada mascota** en Supabase, con referencias estables e identificación de turnos ficticios. Los turnos veterinarios nuevos también se registran en Agenda, y Mis turnos permite sincronizar reservas antiguas.
+- Migración **aditiva** de Supabase `mimo_turneros_demo_privado_con_rls`: tabla propia `public.mimo_turneros_demo` con RLS por dueño, grants exclusivos a usuarios autenticados y sin acceso a `anon`. Sin modificaciones a turnos históricos.
+- Mensaje visible: los permisos y la verificación profesional se añadirán después; mientras tanto, las dos nuevas agendas son **demostraciones por usuario**, no reservas confirmadas con un comercio real.
+- Pruebas unitarias de cupos, expiración, no superposición y sincronización de Agenda. Pendientes validación con cuentas reales, navegador móvil, backend profesional multiusuario y publicación.
+
+**Límites de esta versión:** el profesional ficticio solo puede gestionar reservas de su propia cuenta; la disponibilidad no se coordina entre cuentas. No habilita cobros, push con la app cerrada ni reservas reales de servicios profesionales.
+
+Guía: [Turneros de paseadores y peluquería](docs/turneros-paseadores-peluqueria.md).
+
 ## [v29.2-dev] — 2026-12-04
 
 **Estado:** en `feature/perfiles-mascotas`, sin publicación en `main` ni cambios de esquema o datos de Supabase.
