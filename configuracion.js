@@ -6,7 +6,7 @@ import {cuentaActual} from './sesion.js?v=72';
 import {audienciaPredeterminada,guardarAudienciaPredeterminada,opcionesAudiencia} from './audiencia-publicaciones.js?v=52';
 import {cargarPreferenciasComunidad} from './preferencias-comunidad.js?v=53';
 import {leerPreferenciasAvisos,guardarPreferenciasAvisos} from './preferencias-avisos.js?v=2';
-import {MIMOS_VERSION,MIMOS_FECHA,MIMOS_ESTADO} from './version.js?v=4';
+import {MIMOS_VERSION,MIMOS_FECHA,MIMOS_ESTADO} from './version.js?v=5';
 
 const texto=s=>String(s??'');
 const nota=s=>h('p',{class:'suave mimo-config-nota'},s);
