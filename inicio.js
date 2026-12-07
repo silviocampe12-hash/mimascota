@@ -59,6 +59,7 @@ function vacio(error) {
       enlazar('#social','💬','Ver Comunidad','Publicaciones de otras mascotas'),
       enlazar('#profesionales','🩺','Buscar veterinarias','Directorio de profesionales'),
       enlazar('#turnero-paseador','🐕','Turnero de paseadores','Prueba de reservas'),
+      enlazar('#perritos','🐾','Perritos comunitarios','Conocé y ayudá a los del barrio'),
       enlazar('#turnero-peluqueria','✂️','Turnero de peluquería','Prueba de reservas')));
 }
 export function vistaInicio() {
@@ -107,6 +108,7 @@ export function vistaInicio() {
       nodo('div','inicio-atajos',
         enlazar('#publicar/nueva','📷','Publicar','Compartir en Comunidad'),
         enlazar('#profesionales','📍','Veterinarias','Buscar profesionales'),
+        enlazar('#perritos','🐾','Perritos comunitarios','Perfiles, mapa y novedades por ciudad'),
         enlazar('#turnero-paseador','🐕','Paseadores','Solicitudes y cupos de prueba'),
         enlazar('#turnero-peluqueria','✂️','Peluquería','Reserva y confirmación de prueba'),
         enlazar('./social-v13.html?vista=mensajes','💬','Mensajes','Ver conversaciones'))));
