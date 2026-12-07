@@ -4,6 +4,18 @@ Este archivo es el registro interno de cambios de la aplicación. La versión ac
 
 Los números añadidos a URLs de módulos (`?v=...`) sirven para renovar la caché, **no** son números de versión de MIMOS.
 
+## [v29.4-dev] — 2026-12-07
+
+- Nuevo apartado **Perritos comunitarios** con directorio, fichas individuales, filtros por ciudad/barrio y zona general aproximada en mapa. La ciudad inicial procede del perfil público, sin pedir GPS preciso.
+- Historia, necesidades, estado sanitario declarado, cuidadores/comunidad simbólica y referencias externas consultables (OMSA e ICAM); sin señalar domicilios ni ubicaciones individuales.
+- **Dos perfiles demostrativos ficticios (Toto y Pepa, Marcos Juárez)** y cuatro novedades verificadas en Supabase. Los ejemplos están marcados como ficticios, sin documentación veterinaria ni fotos auténticas.
+- Novedades comunitarias incluidas en **Comunidad**, con enlace a la ficha sin replicar datos ni habilitar falsos comentarios/seguidores entre cuentas.
+- Formulario de propuestas en estado pendiente, con revisión y aprobación o descarte administrativo. Publicación de novedades controlada por administración.
+- Migraciones aditivas y RLS: tablas `mimo_perritos_comunitarios`, `mimo_perritos_novedades`, `mimo_perritos_propuestas`; escritura pública deshabilitada y acceso por autor o rol, según tabla.
+- **Pendientes:** fotos reales, cuidados colaborativos, interacciones sociales con servidor, dispositivos GPS y validación de extremo a extremo con usuarios autorizados. `main` no se modificó.
+
+[Documentación y limitaciones](docs/perritos-comunitarios-v29.4.md).
+
 ## [v29.3-dev] — 2026-12-06
 
 **Estado:** desarrollo en `feature/perfiles-mascotas`, sin publicación de `main` ni cambios de registros previos de reservas.
