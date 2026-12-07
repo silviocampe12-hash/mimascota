@@ -143,6 +143,20 @@ export function turneroServicios(tipo='paseador'){
  function vistaGestion(cfg,reservas){
   const pendientes=reservas.filter(r=>estadoVigente(r)==='pendiente');
   const tabla=card(h('h2',{},'Solicitudes pendientes · '+pendientes.length),...(!pendientes.length?[nota('No hay solicitudes pendientes.')]:pendientes.map(r=>resumenReserva(r,false))));
+  const horario=card(h('h3',{},'Días y horarios de atención'),
+    h('form',{class:'turnos-form',onsubmit:async e=>{
+      e.preventDefault();const f=e.currentTarget,fd=new FormData(f),b=f.querySelector('button[type=submit]');
+      await ejecutar(mensaje,async()=>{
+       const dias=fd.getAll('dias').map(Number),desde=String(fd.get('desde')),hasta=String(fd.get('hasta'));
+       if(!dias.length||!dias.every(d=>d>=1&&d<=7)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(desde)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(hasta)||minutos(hasta)<=minutos(desde)||minutos(hasta)-minutos(desde)>840)throw Error('Elegí días y un horario válido.');
+       const next=copia(modelo.contenido);Object.assign(next.perfiles[tipo],{dias,desde,hasta});
+       await guardar(modelo,next);render();return 'Días y horarios de prueba actualizados.';
+      })({currentTarget:b});
+    }},
+    h('fieldset',{},h('legend',{},'Días de atención'),...['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'].map((dia,i)=>campo(dia,h('input',{type:'checkbox',name:'dias',value:i+1,checked:cfg.dias.includes(i+1)})))),
+    campo('Desde',h('input',{type:'time',name:'desde',value:cfg.desde,required:true})),
+    campo('Hasta',h('input',{type:'time',name:'hasta',value:cfg.hasta,required:true})),
+    h('button',{type:'submit',class:'btn'},'Guardar disponibilidad')));
   const forms=cfg.servicios.map(serv=>card(h('h3',{},serv.nombre),h('form',{class:'turnos-form',onsubmit:e=>{
    e.preventDefault();const fd=new FormData(e.currentTarget),data={
      modo:String(fd.get('modo')),minutos:Number(fd.get('minutos')),cupos:Number(fd.get('cupos'))};
@@ -154,7 +168,7 @@ export function turneroServicios(tipo='paseador'){
   campo('Duración (minutos)',h('input',{name:'minutos',type:'number',min:15,max:240,step:15,value:serv.minutos,required:true})),
   campo('Cupos simultáneos',h('input',{name:'cupos',type:'number',min:1,max:12,step:1,value:serv.cupos,required:true})),
   h('button',{type:'submit',class:'btn'},'Guardar servicio'))));
-  return h('div',{class:'mimo-pila'},tabla,card(h('h2',{},'Agenda del profesional · simulación'),nota('Esta vista es de prueba y solo administra los turnos asociados a tu propia cuenta. No permite ver ni modificar datos de otros usuarios.'),...reservas.filter(r=>estadoVigente(r)==='confirmado').map(r=>resumenReserva(r,false))),...forms);
+  return h('div',{class:'mimo-pila'},tabla,card(h('h2',{},'Agenda del profesional · simulación'),nota('Esta vista es de prueba y solo administra los turnos asociados a tu propia cuenta. No permite ver ni modificar datos de otros usuarios.'),...reservas.filter(r=>estadoVigente(r)==='confirmado').map(r=>resumenReserva(r,false))),horario,...forms);
  }
  async function reservar(s){
   if(!diaValido(fecha)||fecha<fechaZona()||!seleccionHora||!libre(modelo,tipo,s,fecha,seleccionHora))throw Error('Ese horario ya no está disponible.');
