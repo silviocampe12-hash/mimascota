@@ -14,7 +14,7 @@ function probarVista(){
  const app=mod(h,null,()=>{},'https://example.org/',()=>null,()=> 'publico',
   ()=>{},[['publico','Público']],()=>{},
   ()=>({agenda:true,paseos:true,salud:true,turnos:true}),()=>{},
-  'v29.2-dev','2026-12-04','Desarrollo', {getItem:()=>null});
+  'v29.3-dev','2026-12-04','Desarrollo', {getItem:()=>null});
  return JSON.stringify(app.configuracionVista());
 }
 test('Configuración presenta seis secciones reales plegables',()=>{
@@ -22,7 +22,7 @@ test('Configuración presenta seis secciones reales plegables',()=>{
  for(const nombre of ['Cuenta y seguridad','Privacidad','Notificaciones','Apariencia y accesibilidad','Mis datos','Ayuda y acerca de MIMOS'])
   assert.ok(ui.includes(nombre),nombre);
  assert.equal((ui.match(/"tag":"details"/g)||[]).length,6);
- assert.match(ui,/v29\.2-dev/);
+ assert.match(ui,/v29\.3-dev/);
  assert.match(ui,/Cambiar contraseña/);
  assert.match(ui,/Descargar mis datos personales y mascotas/);
  assert.match(ui,/no está habilitada/);
@@ -96,7 +96,7 @@ test('Accesibilidad se aplica en las tres páginas y el router usa la nueva Conf
   const h=leer(p);
   assert.match(h,/paletas\.css\?v=58/);
   assert.match(h,/paletas\.js\?v=39/);
-  assert.match(h,/turnos-avisos\.js\?v=55/);
+  assert.match(h,/turnos-avisos\.js\?v=56/);
   assert.match(h,/avisos-mascotas-inicio\.js\?v=30/);
  }
 });
