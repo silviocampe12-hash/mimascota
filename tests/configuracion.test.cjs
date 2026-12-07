@@ -91,7 +91,7 @@ test('Accesibilidad se aplica en las tres páginas y el router usa la nueva Conf
  assert.match(js,/mimo-accesibilidad-cambiar/);
  assert.match(css,/data-mimo-texto="grande"/);
  assert.match(css,/data-mimo-movimiento="reducido"/);
- assert.match(leer('aplicacion.js'),/import \{configuracionVista\} from '\.\/configuracion\.js\?v=2'/);
+ assert.match(leer('aplicacion.js'),/import \{configuracionVista\} from '\.\/configuracion\.js\?v=3'/);
  for(const p of ['index.html','social-v13.html','invitaciones.html']){
   const h=leer(p);
   assert.match(h,/paletas\.css\?v=59/);
