@@ -1,6 +1,6 @@
 import { editorMascotaPublica } from './perfiles-v17.js?v=47';
 import { h } from './seguridad.js?v=15';
-import { avatar, COLORES, crearMascota,cargarMascotas,guardarMascotas,obtenerMascotaSeleccionadaId,guardarMascotaSeleccionadaId,nuevoId,fechaLocal,eliminarMascota } from './mascotas.js?v=54';
+import { avatar, COLORES, crearMascota,cargarMascotas,guardarMascotas,obtenerMascotaSeleccionadaId,guardarMascotaSeleccionadaId,nuevoId,fechaLocal,eliminarMascota } from './mascotas.js?v=55';
 import { crearRegistroMascota } from './registro-mascota.js?v=55';
 import { validarArchivo,guardarArchivoNube as guardarArchivo,leerArchivoNube as leerArchivo,borrarArchivoNube as borrarArchivo } from './multimedia.js?v=15';
 import { retratoPublicoPropio,miniaturaMascota,abrirEncuadrador,portadaMascotaPropia } from './foto-mascota.js?v=48';
