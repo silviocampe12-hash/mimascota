@@ -18,7 +18,8 @@ Plataforma independiente para el cuidado responsable de mascotas, el bienestar a
 | Comunidad | Publicaciones y medios en Supabase con audiencia; reacciones, comentarios, guardados, seguimiento del feed y denuncias aún locales. |
 | Búsqueda, privacidad y mensajes | Búsqueda por persona/mascota, seguidores, solicitudes, bloqueos, preferencias, chat de texto y eventos respaldados por Supabase. |
 | Profesionales y rescate | Directorios, invitaciones, responsables, equipos de voluntarios y gestión limitada a cada ficha. Identidad/matrícula todavía requieren verificación operativa. |
-| Turneros | Piloto de consultas y peluquería; agendas, reservas, duración, cancelación y avisos. Clínica de demostración ficticia. |
+| Turneros | Consultas veterinarias separadas; paseadores y peluquería tienen prototipos privados de reservas y agenda. No son turnos reales multiusuario. |
+| Perritos comunitarios | Directorio por ciudad y barrio, fichas y mapa general, novedades vinculadas a Comunidad y propuestas moderadas. Toto y Pepa son dos ejemplos ficticios. GPS y comentarios compartidos aún pendientes. |
 | Recordatorios | Agenda, salud, paseos y turnos; avisos internos al abrir/usar la aplicación. No hay push con la aplicación cerrada. |
 | Ayuda, guardias, catálogo y tienda | Prototipos locales o datos de ejemplo. No garantizan publicación, atención, compra o contacto real. |
 | Biblioteca | Fichas informativas con fuentes, pendientes de revisión profesional. |
