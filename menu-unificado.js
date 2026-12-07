@@ -92,6 +92,8 @@
       <a href="${route('catalogo')}">Catálogo</a>
       <a href="${route('tienda')}">Tienda</a>
       <a href="${route('profesionales')}">Directorio veterinario</a>
+      <a href="${route('turnero-paseador')}">Turnero de paseadores</a>
+      <a href="${route('turnero-peluqueria')}">Turnero de peluquería</a>
     </section>
     <section class="mimo-panel" data-panel="urgencias" id="menu-urgencias" hidden>
       <h2>Alertas y urgencias</h2><button type="button" class="mimo-close" aria-label="Cerrar menú">×</button>
@@ -148,7 +150,7 @@
   const panels = [...nav.querySelectorAll('[data-panel]')];
   const triggers = [...nav.querySelectorAll('[data-menu]')];
   const overlay=nav.querySelector('.mimo-menu-overlay');
-  const iconos=new Map([["Inicio","home"],["Crear publicación","sos"],["Mi perfil","profile"],["Buscar personas y mascotas","search"],["Mensajes","messages"],["Configuración","settings"],["Agregar mascota","sos"],["Eliminar mascota","trash"],["Mis mascotas","paw"],["Mis turnos","calendar"],["Configuración y perfil","settings"],["Administración","shield"],["Cerrar sesión","logout"],["Mapa","map"],["Mapa comunitario de avistamientos","sightings"],["Eventos","calendar"],["Biblioteca","book"],["Catálogo","bag"],["Tienda","store"],["Directorio veterinario","vet"],["Adopción y ayuda","help"],["Rescatistas y protectoras","people"],["Perfiles institucionales","shield"],["Guardia veterinaria","vet"],["Mascota perdida o encontrada","paw"],["Alerta por fauna silvestre","bird"]]);
+  const iconos=new Map([["Inicio","home"],["Crear publicación","sos"],["Mi perfil","profile"],["Buscar personas y mascotas","search"],["Mensajes","messages"],["Configuración","settings"],["Agregar mascota","sos"],["Eliminar mascota","trash"],["Mis mascotas","paw"],["Mis turnos","calendar"],["Configuración y perfil","settings"],["Administración","shield"],["Cerrar sesión","logout"],["Mapa","map"],["Mapa comunitario de avistamientos","sightings"],["Eventos","calendar"],["Biblioteca","book"],["Catálogo","bag"],["Tienda","store"],["Directorio veterinario","vet"],["Turnero de paseadores","walk"],["Turnero de peluquería","paw"],["Adopción y ayuda","help"],["Rescatistas y protectoras","people"],["Perfiles institucionales","shield"],["Guardia veterinaria","vet"],["Mascota perdida o encontrada","paw"],["Alerta por fauna silvestre","bird"]]);
   // Conservar los mismos enlaces, permisos e identificadores existentes.
   for(const panel of panels){
     const titulo=panel.querySelector('h2');
