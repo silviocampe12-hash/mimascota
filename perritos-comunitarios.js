@@ -42,7 +42,7 @@ const dato=(etiqueta,valor)=>valor&&String(valor).trim()?h('p',{},h('strong',{},
 function miniPerro(p){
  return card(fila(h('span',{class:'perritos-avatar','aria-hidden':'true'},'🐕'),h('div',{},titulo('h3',p.nombre),nota([p.barrio,lugar(p)].filter(Boolean).join(' · ')),p.demo?h('span',{class:'perritos-etiqueta'},'Ejemplo ficticio'):null)),nota(p.historia),dato('Necesita',(p.necesidades||[]).join(', ')),h('a',{href:'#perritos/'+encodeURIComponent(p.slug),class:'btn'},'Ver ficha y novedades'));
 }
-function fichaPerro(p,posts){
+function fichaPerro(p,posts,recargar){
  const ultimos=posts.filter(n=>n.perrito_id===p.id);
  const datos=card(fila(h('span',{class:'perritos-avatar grande','aria-hidden':'true'},'🐶'),h('div',{},titulo('h1',p.nombre),nota(p.comunidad||[p.ciudad,p.barrio].join(' · ')),p.demo?h('span',{class:'perritos-etiqueta'},'Historia ficticia de demostración'):null)),
   p.apodos?dato('También conocido como',p.apodos):null,
@@ -60,7 +60,7 @@ function fichaPerro(p,posts){
   const f=h('form',{class:'perritos-form',onsubmit:async e=>{
    e.preventDefault();const form=e.currentTarget,b=form.querySelector('button[type=submit]');b.disabled=true;
    try{const fd=new FormData(form),titulo=t(fd.get('titulo'),160),texto=t(fd.get('texto'),2000);if(titulo.length<2||texto.length<2)throw Error('Completá título y novedad.');
-    await resultado(sb.from(novedades).insert({perrito_id:p.id,titulo,texto,estado:'publicado',demo:p.demo}));form.reset();location.hash='#perritos/'+encodeURIComponent(p.slug);window.dispatchEvent(new Event('mimo-perritos-actualizados'));alert('Novedad publicada. Se verá en Comunidad al actualizar el feed.');
+    await resultado(sb.from(novedades).insert({perrito_id:p.id,titulo,texto,estado:'publicado',demo:p.demo}));form.reset();location.hash='#perritos/'+encodeURIComponent(p.slug);window.dispatchEvent(new Event('mimo-perritos-actualizados'));recargar();
    }catch(err){alert('No se pudo publicar: '+err.message);}finally{b.disabled=false;}
   }},label('Título',h('input',{name:'titulo',maxlength:160,required:true})),label('Novedad',h('textarea',{name:'texto',maxlength:2000,rows:3,required:true})),h('button',{type:'submit',class:'btn'},'Publicar novedad'));
   root.append(card(titulo('h2','Publicar novedad (administración)'),f));
@@ -125,8 +125,9 @@ export function vistaPerritosComunitarios(){
  const slug=()=>{try{return decodeURIComponent(location.hash.split('/')[1]||'');}catch{return '';}};
  function dibujar(){
   if(!vigente||!destino.isConnected)return;
+  destino.querySelectorAll('.perritos-mapa-contenedor').forEach(el=>{try{el.mimoMapa?.remove();}catch{}});
   const actual=slug();
-  if(actual){const p=perros.find(x=>x.slug===actual);destino.replaceChildren(p?fichaPerro(p,posts):card(titulo('h2','Perrito no encontrado'),h('a',{href:'#perritos'},'Volver al directorio')));return;}
+  if(actual){const p=perros.find(x=>x.slug===actual);destino.replaceChildren(p?fichaPerro(p,posts,cargar):card(titulo('h2','Perrito no encontrado'),h('a',{href:'#perritos'},'Volver al directorio')));return;}
   const zonas=new Map(perros.map(p=>[p.ciudad_clave,{pais:p.pais,provincia:p.provincia,ciudad:p.ciudad}]));
   if(perfil)zonas.set(claveCiudad(perfil),{pais:perfil.pais,provincia:perfil.provincia,ciudad:perfil.ciudad});
   zonas.set(claveCiudad(DEMO),DEMO);
@@ -149,7 +150,7 @@ export function vistaPerritosComunitarios(){
   }else contenido=h('div',{class:'perritos-cuadricula'},...(encontrados.length?encontrados.map(miniPerro):[card(nota('No hay perritos publicados para estos filtros.'),nota('Podés proponer un nuevo registro para revisión.'))]));
   const info=card(titulo('h2','Cómo participar'),nota('Podés proponer un perro comunitario, pero la publicación requiere revisión para evitar duplicados y no confundir animales perdidos con animales sin propietario conocido.'),nota('Más adelante habrá gestión de cuidadores y dispositivos GPS autorizados. El seguimiento en tiempo real no está disponible en esta versión.'));
   const propuesta=formularioPropuesta(zona,()=>{});
-  destino.replaceChildren(encabezado,filtros,contenido,info,propuesta,esAdmin()?moderacion(()=>cargar()):null);
+  destino.replaceChildren(...[encabezado,filtros,contenido,info,propuesta,esAdmin()?moderacion(()=>cargar()):null].filter(Boolean));
  }
  async function cargar(){
   try{const [d,n]=await Promise.all([leerPerrosComunitarios(),leerNovedadesComunitarias()]);if(!vigente)return;perros=d;posts=n;dibujar();}
