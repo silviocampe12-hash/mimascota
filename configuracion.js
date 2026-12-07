@@ -151,7 +151,7 @@ function aparienciaAccesible(){
   selector('Tamaño de texto','texto',[['normal','Normal'],['grande','Texto ampliado']],['normal','grande'].includes(tema)?tema:'normal'),
   selector('Movimiento y animaciones','movimiento',[['sistema','Seguir preferencia del dispositivo'],['reducido','Reducir animaciones']],['sistema','reducido'].includes(movimiento)?movimiento:'sistema'),
   enviar('Aplicar accesibilidad'));
- return h('div',{class:'mimo-config-columna'},link('#apariencia','Paletas, modo claro/oscuro y fondo de Comunidad'),
+ return h('div',{class:'mimo-config-columna'},link('#apariencia','Modo claro/oscuro e imagen de fondo de Comunidad'),
   h('h3',{},'Accesibilidad'),form,estado,
   nota('El tamaño del texto y las animaciones se ajustan en este navegador. No se sincronizan entre dispositivos.'));
 }
@@ -224,7 +224,7 @@ export function configuracionVista(){
   panel('Cuenta y seguridad','Datos personales, correo, contraseña y sesiones',cuentaSeguridad(),true),
   panel('Privacidad','Perfil social, mensajes, publicaciones y bloqueos',privacidad()),
   panel('Notificaciones','Elegí los avisos que ves mientras usás MIMOS',notificaciones()),
-  panel('Apariencia y accesibilidad','Paletas, tamaños de texto y movimiento',aparienciaAccesible()),
+  panel('Apariencia y accesibilidad','Identidad naranja, modo oscuro, texto y movimiento',aparienciaAccesible()),
   panel('Mis datos','Copia parcial y estado de la eliminación de cuenta',exportacion()),
   panel('Ayuda y acerca de MIMOS','Manual, historial y versión de desarrollo',ayudaAcerca()));
 }
