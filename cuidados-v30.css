@@ -103,3 +103,5 @@
 :root[data-tema=oscuro] .citas-ui .citas-proxima :is(.citas-kicker,.citas-link,.citas-demo,.turnos-nota){color:#c1d6b7}
 @media(min-width:720px){.citas-ui .citas-hero{padding:1.5rem 2rem;min-height:200px}.citas-ui .citas-servicio{min-height:145px;padding:1rem}.citas-ui .citas-servicio strong{font-size:1.2rem}.citas-ui .citas-servicio small{font-size:.85rem}.citas-ui .citas-opciones{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
 @media(max-width:355px){.citas-ui .citas-servicios{grid-template-columns:1fr}.citas-ui .citas-servicio{min-height:0;grid-template-columns:38px 1fr;align-items:center}.citas-ui .citas-servicio-icon{grid-row:span 2}.citas-ui .citas-stat{padding:.55rem .4rem}.citas-ui .citas-tabs button{font-size:.69rem}.citas-ui .citas-semana{padding:.6rem}.citas-ui .citas-evento{padding:.65rem;gap:.5rem}}
+
+.citas-ui.citas-servicio-pagina>div{display:grid;gap:.85rem;min-width:0}.citas-ui .citas-panel{scroll-margin-top:calc(var(--mimo-top-height,4.25rem) + 1rem)}

@@ -151,7 +151,7 @@ export function misTurnosVista(){
  const cerrado=t=>['cancelado','rechazado','vencido','completado','atendido'].includes(t.estado)||t.fecha<hoy();
  function pintar(){
   [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(filtros[i][0]===grupo)));
-  const xs=registros.filter(t=>(!pet||t.mascotaNombre===pet)&&(!servicio||t.tipo===servicio)&&(grupo==='todos'||grupo==='pendiente'&&t.estado==='pendiente'||grupo==='historial'&&cerrado(t)||grupo==='proximos'&&!cerrado(t))).sort((a,b)=>grupo==='historial'?(b.fecha+b.hora).localeCompare(a.fecha+a.hora):(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+  const xs=registros.filter(t=>(!pet||t.mascotaNombre===pet)&&(!servicio||t.tipo===servicio)&&(grupo==='todos'||grupo==='pendiente'&&t.estado==='pendiente'&&!cerrado(t)||grupo==='historial'&&cerrado(t)||grupo==='proximos'&&!cerrado(t))).sort((a,b)=>grupo==='historial'?(b.fecha+b.hora).localeCompare(a.fecha+a.hora):(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
   const pertinentes=registros.filter(t=>(!pet||t.mascotaNombre===pet)&&(!servicio||t.tipo===servicio));
   const proximos=pertinentes.filter(t=>!cerrado(t)).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora)),pendientes=proximos.filter(t=>t.estado==='pendiente');
   resumen.replaceChildren(...[['proximos',proximos.length,'Próximos','◷'],['pendiente',pendientes.length,'Pendientes','…'],['historial',pertinentes.filter(cerrado).length,'Historial','✓']].map(([v,n,t,i])=>h('button',{type:'button',class:'citas-stat','aria-pressed':String(grupo===v),onclick:()=>{grupo=v;pintar();}},h('span',{class:'citas-stat-icon','aria-hidden':'true'},i),h('strong',{},String(n)),h('small',{},t))));
