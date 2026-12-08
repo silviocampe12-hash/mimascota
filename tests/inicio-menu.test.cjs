@@ -61,9 +61,9 @@ test('Los tres documentos comparten una navegación de siete accesos', () => {
 test('HTML carga el mismo menú y la misma paleta', () => {
   for(const p of ['index.html','social-v13.html','invitaciones.html']){
     const c=leer(p);
-    assert.match(c,/menu-unificado\.js\?v=81/);
+    assert.match(c,/menu-unificado\.js\?v=84/);
     assert.match(c,/menu-v14\.css\?v=32/);
-    assert.match(c,/paletas\.css\?v=81/);
+    assert.match(c,/paletas\.css\?v=84/);
   }
 });
 
@@ -222,4 +222,16 @@ test('La versión de desarrollo se muestra en Configuración', () => {
  assert.match(leer('configuracion.js'),/MIMOS_VERSION/);
  assert.match(leer('configuracion.js'),/version\.js\?v=80/);
  assert.match(leer('index.html'),/app\.js\?v=82/);
+});
+
+test('Mis mascotas: alta compacta, perfiles primero y Huellitas Comunitarias después',()=>{
+ for(const pagina of ['/mimascota/','/mimascota/social-v13.html','/mimascota/invitaciones.html']){
+  const panel=navHtml(pagina).match(/<section class="mimo-panel" data-panel="mascotas" id="menu-mascotas" hidden>([\s\S]*?)<\/section>/)[1];
+  const prefijo=pagina.endsWith('/')?'#':'./#';
+  assert.ok(panel.includes('class="mimo-mascotas-agregar" href="'+prefijo+'agregar-mascota" aria-label="Agregar mascota"'));
+  assert.doesNotMatch(panel,/>Agregar mascota<\/a>/);
+  assert.ok(panel.indexOf('mimo-menu-mascotas-lista')<panel.indexOf('Huellitas Comunitarias'));
+  assert.ok(panel.includes('href="'+prefijo+'perritos">Huellitas Comunitarias'));
+ }
+ assert.doesNotMatch(leer('menu-mascotas.js'),/Tus perfiles/);
 });

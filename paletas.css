@@ -605,3 +605,13 @@ nav.mimo-nav .mimo-top .mimo-brand.mimo-logo{width:clamp(105px,24vw,166px);heigh
 
 /* Conservar la cabecera publicitaria original sin botones superpuestos. */
 nav.mimo-nav #menu-perfil .mimo-accesos-rapidos{display:flex;gap:.6rem;margin:.4rem 0 .7rem;align-items:center}nav.mimo-nav #menu-perfil .mimo-accesos-rapidos :is(.mimo-tema-rapido,.mimo-aviso-rapido){width:44px;min-height:44px;justify-content:center;padding:0;border:1px solid var(--mimo-border);border-radius:.65rem;background:var(--mimo-surface);color:var(--mimo-primary)}
+
+/* Menú Mascotas: alta junto al título y acceso comunitario separado. */
+nav.mimo-nav #menu-mascotas .mimo-mascotas-cabecera{display:flex;align-items:center;gap:.45rem;min-height:44px;padding-right:2.65rem;margin:0 0 .55rem}
+nav.mimo-nav #menu-mascotas .mimo-mascotas-cabecera h2{flex:0 1 auto;min-width:0;margin:0;padding:0;border:0;overflow-wrap:anywhere}
+nav.mimo-nav #menu-mascotas .mimo-mascotas-agregar{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;min-width:42px;padding:0;margin:0;border:1px solid var(--mimo-border);border-radius:50%;background:var(--mimo-soft);color:var(--mimo-primary);text-decoration:none}
+nav.mimo-nav #menu-mascotas .mimo-mascotas-agregar svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+nav.mimo-nav #menu-mascotas .mimo-mascotas-agregar:is(:hover,:focus-visible){border-color:var(--mimo-primary);outline-offset:2px}
+nav.mimo-nav #menu-mascotas .mimo-menu-mascotas-lista{border:0;margin:0;padding:0}
+nav.mimo-nav #menu-mascotas .mimo-mascotas-comunitarias{border-top:1px solid var(--mimo-menu-borde);margin-top:.7rem;padding-top:.55rem}
+nav.mimo-nav #menu-mascotas .mimo-mascotas-comunitarias .mimo-panel-opcion{margin-bottom:0}

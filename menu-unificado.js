@@ -103,9 +103,11 @@
       <a href="${route('fauna')}">Alerta por fauna silvestre</a>
     </section>
     <section class="mimo-panel" data-panel="mascotas" id="menu-mascotas" hidden>
-      <h2>Mis mascotas</h2><button type="button" class="mimo-close" aria-label="Cerrar menú">×</button>
-      <a href="${route('agregar-mascota')}">Agregar mascota</a>
+      <div class="mimo-mascotas-cabecera">
+        <h2>Mis mascotas</h2><a class="mimo-mascotas-agregar" href="${route('agregar-mascota')}" aria-label="Agregar mascota" title="Agregar mascota">${svg('sos')}</a>
+      </div><button type="button" class="mimo-close" aria-label="Cerrar menú">×</button>
       <div class="mimo-menu-mascotas-lista" id="mimo-menu-mascotas-lista" aria-live="polite"></div>
+      <div class="mimo-mascotas-comunitarias"><a href="${route('perritos')}">Huellitas Comunitarias</a></div>
     </section>
     <div class="mimo-bottom">
       <a class="mimo-publicar-inferior" data-nav="publicar" href="${route('publicar/nueva')}" aria-label="Crear publicación"><span class="mimo-publicar-signo" aria-hidden="true">＋</span><span>Publicar</span></a>
@@ -149,7 +151,7 @@
   const panels = [...nav.querySelectorAll('[data-panel]')];
   const triggers = [...nav.querySelectorAll('[data-menu]')];
   const overlay=nav.querySelector('.mimo-menu-overlay');
-  const iconos=new Map([["Inicio","home"],["Crear publicación","sos"],["Mi perfil","profile"],["Buscar personas y mascotas","search"],["Mensajes","messages"],["Configuración","settings"],["Agregar mascota","sos"],["Eliminar mascota","trash"],["Mis mascotas","paw"],["Mis turnos","calendar"],["Configuración y perfil","settings"],["Administración","shield"],["Cerrar sesión","logout"],["Mapa","map"],["Mapa comunitario de avistamientos","sightings"],["Eventos","calendar"],["Biblioteca","book"],["Catálogo","bag"],["Tienda","store"],["Directorio veterinario","vet"],["Perritos comunitarios","paw"],["Huellitas del barrio","paw"],["Protección animal","help"],["Gestión profesional e institucional","shield"],["Turnero de paseadores","walk"],["Turnero de peluquería","paw"],["Adopción y ayuda","help"],["Rescatistas y protectoras","people"],["Perfiles institucionales","shield"],["Guardia veterinaria","vet"],["Mascota perdida o encontrada","paw"],["Alerta por fauna silvestre","bird"]]);
+  const iconos=new Map([["Inicio","home"],["Crear publicación","sos"],["Mi perfil","profile"],["Buscar personas y mascotas","search"],["Mensajes","messages"],["Configuración","settings"],["Agregar mascota","sos"],["Eliminar mascota","trash"],["Mis mascotas","paw"],["Mis turnos","calendar"],["Configuración y perfil","settings"],["Administración","shield"],["Cerrar sesión","logout"],["Mapa","map"],["Mapa comunitario de avistamientos","sightings"],["Eventos","calendar"],["Biblioteca","book"],["Catálogo","bag"],["Tienda","store"],["Directorio veterinario","vet"],["Perritos comunitarios","paw"],["Huellitas del barrio","paw"],["Huellitas Comunitarias","paw"],["Protección animal","help"],["Gestión profesional e institucional","shield"],["Turnero de paseadores","walk"],["Turnero de peluquería","paw"],["Adopción y ayuda","help"],["Rescatistas y protectoras","people"],["Perfiles institucionales","shield"],["Guardia veterinaria","vet"],["Mascota perdida o encontrada","paw"],["Alerta por fauna silvestre","bird"]]);
   // Conservar los mismos enlaces, permisos e identificadores existentes.
   for(const panel of panels){
     const titulo=panel.querySelector('h2');
