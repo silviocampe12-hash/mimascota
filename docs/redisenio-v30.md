@@ -9,3 +9,5 @@ Referencias de módulos actualizadas a ?v=80 para que el estado de sesión y las
 Corrección publicitaria: se restauraron exactamente los tres banners y la rotación original; los accesos de tema y notificaciones están al comienzo del menú para no superponer los anuncios. No modificar la cabecera publicitaria sin autorización.
 
 Huellitas v30 (revisión visual): diseño editorial con portada ilustrada, estadísticas de la ciudad, fichas de dos columnas en móvil, necesidades destacadas, novedades, mapa y ficha individual rediseñados. Las ilustraciones son originales y decorativas, no fotografías ni retratos reales. No se altera la base de datos, los banners ni las demás pantallas.
+
+Turnos y Agenda: nuevo diseño de cuidados, portadas, servicios, estados, próximas reservas, agenda semanal privada con filtros y creación/edición bajo demanda. Se conservan las reservas, RPC, permisos, avisos, simulaciones, agenda clínica y datos. Sin migraciones.

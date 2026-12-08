@@ -1,0 +1,105 @@
+/* Cuidados · diseño compartido de turnos y agenda, limitado a citas-ui. */
+.citas-ui{--ct-bg:#fff2e2;--ct-text:#432c22;--ct-accent:#a84c12;--ct-green:#41603c;--ct-border:var(--mimo-border,#e7d6c5);display:grid;gap:1rem;min-width:0;font-family:Figtree,system-ui,sans-serif;color:var(--mimo-text)}
+.citas-ui.citas-centro{max-width:1000px;margin-inline:auto;padding:0;background:transparent}
+.citas-ui :is(h1,h2,h3,p){margin:0;overflow-wrap:break-word}
+.citas-ui :is(h1,h2,h3){font-family:'Bricolage Grotesque',Figtree,system-ui,sans-serif;letter-spacing:-.035em;line-height:1.15}
+.citas-ui :is(button,input,select,textarea){font-family:Figtree,system-ui,sans-serif}
+.citas-ui :is(a,button,select,input):focus-visible{outline:3px solid var(--mimo-primary);outline-offset:3px}
+.citas-ui .citas-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.55fr);gap:.4rem;align-items:center;padding:1.25rem 1rem;min-height:160px;border:1px solid #eed3b9;border-radius:23px;background:linear-gradient(120deg,#fff3e4,#f8dcc1);color:var(--ct-text);overflow:hidden}
+.citas-ui .citas-hero>div{display:grid;gap:.55rem;min-width:0}
+.citas-ui .citas-hero .citas-titulo{font-size:clamp(1.8rem,6.5vw,3rem);font-weight:800;color:var(--ct-text);line-height:1;letter-spacing:-.05em}
+.citas-ui .citas-hero p{color:#684b37;font-size:.88rem;line-height:1.45}
+.citas-ui .citas-hero img{width:100%;max-height:195px;height:auto;object-fit:contain}
+.citas-ui .citas-kicker{font:800 .65rem/1.2 Figtree,system-ui,sans-serif;letter-spacing:.115em;color:var(--ct-accent)}
+.citas-ui .citas-bloque,.citas-ui .citas-lista{display:grid;gap:.75rem;min-width:0}
+.citas-ui .citas-bloque h2,.citas-ui .citas-section-head h2{font-size:clamp(1.2rem,4vw,1.6rem)}
+.citas-ui .citas-section-head{display:flex;align-items:center;justify-content:space-between;gap:.55rem;flex-wrap:wrap}
+.citas-ui .citas-resumen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.citas-ui .citas-stat{display:grid;justify-items:start;gap:.25rem;text-align:left;padding:.72rem .6rem;border:1px solid var(--ct-border);border-radius:15px;background:var(--mimo-surface);color:var(--mimo-text);min-width:0;box-shadow:none}
+.citas-ui .citas-stat[aria-pressed=true]{border-color:var(--mimo-primary);background:var(--mimo-surface);color:var(--mimo-text)}
+.citas-ui .citas-stat-icon{display:grid;place-items:center;width:29px;height:29px;border-radius:10px;background:#fce3ca;color:#99450d;font-size:1.15rem;font-weight:800}
+.citas-ui .citas-stat:nth-child(2) .citas-stat-icon{background:#f8dcd2;color:#9c3f35}
+.citas-ui .citas-stat:nth-child(3) .citas-stat-icon{background:#e0eadb;color:#4b6744}
+.citas-ui .citas-stat strong{font-size:1.5rem;line-height:1;color:var(--mimo-text)}
+.citas-ui .citas-stat small{font-size:.72rem;line-height:1.2;color:var(--mimo-muted);overflow-wrap:anywhere}
+.citas-ui .citas-proxima{display:grid;gap:.75rem;padding:1rem;border:1px solid #c9d9bd;border-radius:20px;background:#e6efdf;color:#354b31}
+.citas-ui .citas-proxima .citas-kicker{color:#49653d}
+.citas-ui .citas-proxima .turnos-nota{color:#49613f}
+.citas-ui .citas-proxima .citas-link{color:#375735}
+.citas-ui .citas-proxima-cab,.citas-ui .citas-evento-cab{display:flex;align-items:center;justify-content:space-between;gap:.35rem;flex-wrap:wrap}
+.citas-ui .citas-proxima-datos{display:flex;align-items:center;gap:.75rem;min-width:0}
+.citas-ui .citas-proxima-datos>div:last-child{display:grid;gap:.3rem;min-width:0}
+.citas-ui .citas-proxima h3{font-size:1.2rem;font-weight:800}
+.citas-ui .citas-proxima p{font-size:.83rem;line-height:1.4}
+.citas-ui .citas-fecha{display:grid;place-content:center;justify-items:center;gap:.14rem;flex:none;width:53px;min-height:63px;border-radius:13px;background:#f9e4cc;color:#794315}
+.citas-ui .citas-fecha strong{font:800 1.65rem/1 'Bricolage Grotesque',Figtree,sans-serif;color:inherit}
+.citas-ui .citas-fecha small{font-size:.72rem;font-weight:700;text-transform:uppercase;color:inherit}
+.citas-ui .citas-proxima .citas-fecha{background:#f7faf0;color:#41603c}
+.citas-ui .citas-servicios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
+.citas-ui .citas-servicio{position:relative;display:grid;gap:.4rem;align-content:start;justify-items:start;padding:.8rem .65rem;min-width:0;min-height:125px;border-radius:16px;background:#f8e3cf;color:#6f3b19;border:1px solid #ead1b9;text-decoration:none}
+.citas-ui .citas-servicio[data-tipo=peluqueria]{background:#e5ecda;color:#405a38;border-color:#d0ddc5}
+.citas-ui .citas-servicio[data-tipo=paseador]{background:#f4ddd6;color:#824b3c;border-color:#e9c7bd}
+.citas-ui .citas-servicio-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#fff9efb8;color:inherit;font-size:1.5rem;font-weight:800}
+.citas-ui .citas-servicio strong{font-size:clamp(.8rem,3vw,1.05rem);overflow-wrap:anywhere;line-height:1.2;color:inherit}
+.citas-ui .citas-servicio small{font-size:.7rem;line-height:1.3;color:inherit}
+.citas-ui .citas-servicio-flecha{position:absolute;right:.5rem;top:.5rem;font-size:1rem;font-weight:700}
+.citas-ui .citas-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;padding:4px;background:var(--mimo-soft);border:1px solid var(--ct-border);border-radius:13px}
+.citas-ui .citas-tabs button{min-width:0;min-height:40px;padding:.45rem .15rem;border:0;border-radius:9px;background:transparent;color:var(--mimo-muted);font:700 .76rem Figtree,system-ui,sans-serif;box-shadow:none;white-space:normal;overflow-wrap:anywhere}
+.citas-ui .citas-tabs button[aria-pressed=true]{background:var(--mimo-surface);color:var(--mimo-primary);box-shadow:0 1px 5px #0001}
+.citas-ui .citas-filtros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.citas-ui .citas-filtros select{width:100%;min-width:0;font-size:.8rem;border-radius:11px;padding:.6rem}
+.citas-ui .citas-evento{display:grid;grid-template-columns:53px minmax(0,1fr);gap:.75rem;align-items:start;min-width:0;border:1px solid var(--ct-border);border-radius:17px;background:var(--mimo-surface);padding:.85rem;color:var(--mimo-text);box-shadow:0 4px 12px #25170808}
+.citas-ui .citas-evento[data-tipo=peluqueria] .citas-fecha{background:#e6efdf;color:#41603c}
+.citas-ui .citas-evento[data-tipo=paseador] .citas-fecha{background:#f4ddd6;color:#824b3c}
+.citas-ui .citas-evento-cuerpo{display:grid;gap:.42rem;min-width:0}
+.citas-ui .citas-tipo{font-size:.7rem;font-weight:800;color:var(--mimo-muted)}
+.citas-ui .citas-evento h3{font-size:1.05rem;font-weight:800;color:var(--mimo-text)}
+.citas-ui .citas-meta{font-size:.78rem;line-height:1.45;color:var(--mimo-muted)}
+.citas-ui .citas-estado{display:inline-flex;max-width:100%;align-items:center;font:700 .69rem/1.2 Figtree,system-ui,sans-serif;padding:.28rem .55rem;border-radius:999px;background:#e9e7e3;color:#5d5750;white-space:normal}
+.citas-ui .citas-estado[data-estado=confirmado],.citas-ui .citas-estado[data-estado=reservado],.citas-ui .citas-estado[data-estado=completado],.citas-ui .citas-estado[data-estado=atendido]{background:#dcebd8;color:#385d34}
+.citas-ui .citas-estado[data-estado=pendiente]{background:#fff0d5;color:#805713}
+.citas-ui .citas-estado[data-estado=cancelado],.citas-ui .citas-estado[data-estado=rechazado],.citas-ui .citas-estado[data-estado=vencido]{background:#f7ddd6;color:#8a4136}
+.citas-ui .citas-demo{font-size:.71rem;color:var(--mimo-muted)}
+.citas-ui .citas-proxima .citas-demo{color:#49613f}
+.citas-ui .citas-demo-aviso{padding:.75rem;border-radius:13px;border:1px solid var(--ct-border);background:var(--mimo-soft);font-size:.8rem;line-height:1.5;color:var(--mimo-muted)}
+.citas-ui .citas-acciones{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.citas-ui .citas-acciones :is(.chip,.turnos-boton){font-size:.75rem;min-height:36px;padding:.35rem .6rem;border-radius:9px}
+.citas-ui .citas-link{justify-self:start;display:inline-flex;align-items:center;min-height:32px;color:var(--mimo-primary);background:transparent;border:0;padding:.2rem 0;text-decoration:none;font:700 .8rem/1.4 Figtree,system-ui,sans-serif;text-align:left;box-shadow:none;overflow-wrap:anywhere}
+.citas-ui .citas-vacio{display:grid;justify-items:center;text-align:center;gap:.5rem;padding:1.1rem;background:var(--mimo-surface);border:1px dashed var(--ct-border);border-radius:17px}
+.citas-ui .citas-vacio>span{font-size:2rem;background:var(--mimo-soft);color:var(--mimo-primary);width:50px;height:50px;display:grid;place-items:center;border-radius:16px}
+.citas-ui .citas-vacio h3{font-size:1.05rem}
+.citas-ui .citas-calendario,.citas-ui .turnos-calendario,.citas-ui .turnos-tarjeta,.citas-ui .turno-demo-card,.citas-ui .citas-panel,.citas-ui .citas-semana{border:1px solid var(--ct-border);border-radius:18px;background:var(--mimo-surface);padding:1rem;box-shadow:0 4px 12px #25170808;color:var(--mimo-text);min-width:0}
+.citas-ui .turnos-tarjeta,.citas-ui .turno-demo-card,.citas-ui .citas-panel,.citas-ui .citas-semana{display:grid;gap:.75rem}
+.citas-ui .turnos-dias>.turnos-boton{border-radius:10px;min-height:39px;font-size:.85rem;border-color:transparent;background:var(--mimo-soft)}
+.citas-ui .turnos-dias>.turnos-boton:disabled{opacity:.45}
+.citas-ui .turnos-dias>.turnos-boton.citas-hoy{border-color:var(--mimo-primary)}
+.citas-ui .turnos-dias>.turnos-boton.turnos-elegido,.citas-ui .turnos-horas>.turnos-boton[aria-pressed=true]{background:var(--mimo-primary);color:var(--mimo-on-primary,#fff);border-color:var(--mimo-primary)}
+.citas-ui .turnos-horas{grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:.4rem}
+.citas-ui .turnos-horas>.turnos-boton{border-radius:11px;font-size:.82rem;padding:.45rem .2rem}
+.citas-ui .citas-opciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.citas-ui .citas-opcion{min-width:0;display:grid;gap:.35rem;justify-items:start;text-align:left;padding:.75rem;background:var(--mimo-surface);color:var(--mimo-text);border:1px solid var(--ct-border);border-radius:12px;min-height:72px}
+.citas-ui .citas-opcion strong{font-size:.85rem;line-height:1.3;overflow-wrap:anywhere}
+.citas-ui .citas-opcion small{font-size:.72rem;color:var(--mimo-muted)}
+.citas-ui .citas-opcion[aria-pressed=true]{background:var(--mimo-soft);border-color:var(--mimo-primary);color:var(--mimo-text);box-shadow:inset 0 0 0 1px var(--mimo-primary)}
+.citas-ui .citas-servicio-pagina>div{display:grid;gap:.85rem}
+.citas-ui .citas-semana .citas-section-head h3{text-transform:capitalize;font-size:1.05rem}
+.citas-ui .citas-nav-dia{border-radius:10px;min-width:40px;min-height:40px;padding:0;border:1px solid var(--ct-border);background:var(--mimo-soft);color:var(--mimo-text);font-size:1.5rem}
+.citas-ui .citas-semana-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.25rem}
+.citas-ui .citas-semana-dias button{min-width:0;display:grid;justify-items:center;gap:.35rem;padding:.55rem .1rem;border:1px solid transparent;border-radius:11px;background:var(--mimo-soft);color:var(--mimo-text);min-height:68px}
+.citas-ui .citas-semana-dias button small{font-size:.65rem;color:inherit;text-transform:capitalize}
+.citas-ui .citas-semana-dias button strong{font-size:1rem}
+.citas-ui .citas-semana-dias .citas-dia-hoy{border-color:var(--mimo-primary)}
+.citas-ui .citas-semana-dias button[aria-pressed=true]{background:var(--mimo-primary);color:var(--mimo-on-primary,#fff)}
+.citas-ui .citas-punto{height:6px;width:6px;border-radius:50%;background:transparent}
+.citas-ui .citas-punto.tiene-evento{background:var(--mimo-primary)}
+.citas-ui .citas-semana-dias button[aria-pressed=true] .tiene-evento{background:currentColor}
+.citas-ui .citas-cta{border:0;border-radius:11px;min-height:41px;padding:.55rem .75rem;background:#43623e;color:white;font:700 .8rem Figtree,system-ui,sans-serif}
+.citas-ui .citas-info{padding:.8rem;border:1px solid var(--ct-border);border-radius:13px;background:var(--mimo-surface);color:var(--mimo-muted);font-size:.8rem}
+.citas-ui .citas-info summary{cursor:pointer;font-weight:700}
+.citas-ui .citas-info p{margin-top:.55rem}
+:root[data-tema=oscuro] .citas-ui .citas-hero{background:linear-gradient(120deg,#38261d,#543522);border-color:#795134;--ct-text:#fff0de;--ct-accent:#ffc38f}
+:root[data-tema=oscuro] .citas-ui .citas-hero p{color:#efd0b5}
+:root[data-tema=oscuro] .citas-ui .citas-proxima{background:#293a2a;color:#e4efd9;border-color:#4d6449}
+:root[data-tema=oscuro] .citas-ui .citas-proxima :is(.citas-kicker,.citas-link,.citas-demo,.turnos-nota){color:#c1d6b7}
+@media(min-width:720px){.citas-ui .citas-hero{padding:1.5rem 2rem;min-height:200px}.citas-ui .citas-servicio{min-height:145px;padding:1rem}.citas-ui .citas-servicio strong{font-size:1.2rem}.citas-ui .citas-servicio small{font-size:.85rem}.citas-ui .citas-opciones{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+@media(max-width:355px){.citas-ui .citas-servicios{grid-template-columns:1fr}.citas-ui .citas-servicio{min-height:0;grid-template-columns:38px 1fr;align-items:center}.citas-ui .citas-servicio-icon{grid-row:span 2}.citas-ui .citas-stat{padding:.55rem .4rem}.citas-ui .citas-tabs button{font-size:.69rem}.citas-ui .citas-semana{padding:.6rem}.citas-ui .citas-evento{padding:.65rem;gap:.5rem}}

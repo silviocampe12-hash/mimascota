@@ -30,6 +30,12 @@ const btn=(t,fn,cls='',props={})=>h('button',{type:'button',class:'turnos-boton 
 const cambio=()=>window.dispatchEvent(new Event('mimo-turnos-cambio'));
 const puedeCancelar=t=>t.estado==='reservado'&&Date.parse(t.inicio)>Date.now();
 const label=(t,c)=>h('label',{class:'turnos-campo'},t,c);
+const estadoVisual=s=>({reservado:'Confirmado',confirmado:'Confirmado',pendiente:'Pendiente',cancelado:'Cancelado',rechazado:'Rechazado',vencido:'Vencido',completado:'Completado',atendido:'Atendido'})[s]||s||'Sin confirmar';
+const distintivo=s=>h('span',{class:'citas-estado','data-estado':s||'desconocido'},estadoVisual(s));
+const tipoVisual=t=>({veterinaria:'Veterinaria',peluqueria:'Peluquería',paseador:'Paseadores'})[t]||t||'Turno';
+const iconoTipo=t=>({veterinaria:'✚',peluqueria:'✂',paseador:'🐾'})[t]||'◷';
+const fechaVisual=s=>h('div',{class:'citas-fecha'},h('strong',{},String(s||'').slice(8,10)||'—'),h('small',{},/^\d{4}-\d{2}-\d{2}$/.test(s||'')?new Intl.DateTimeFormat('es-AR',{month:'short',timeZone:'UTC'}).format(fechaUTC(s)).replace('.',''):''));
+const portada=(titulo,sub)=>h('header',{class:'citas-hero'},h('div',{},h('span',{class:'citas-kicker'},'CUIDADOS Y BIENESTAR'),h('h2',{class:'citas-titulo'},titulo),h('p',{},sub)),h('img',{src:'./img/cuidados/calendario.svg',alt:'',decoding:'async'}));
 const alertaTexto=a=>avisos[a.clase]||'Aviso de turno';
 const elegirMascota=(nombre='')=>{const pets=cargarMascotas();return pets.length?h('select',{name:'mascota',required:true},...pets.map(p=>h('option',{value:p.id,selected:p.id===nombre||p.nombre===nombre},p.nombre))):h('select',{name:'mascota',required:true},h('option',{value:''},'Registrá primero una mascota'));};
 const mascotaPorId=id=>cargarMascotas().find(m=>m.id===id);
@@ -48,13 +54,13 @@ function calendario(fecha,mes,seleccionar,mover,gestor=false){
  for(let i=0;i<offset;i++)g.append(h('span',{'aria-hidden':'true'}));
  for(let i=1;i<=total;i++){
   const s=iso(new Date(Date.UTC(mes.getUTCFullYear(),mes.getUTCMonth(),i,12)));
-  g.append(btn(String(i),()=>seleccionar(s),s===fecha?'turnos-elegido':'',{disabled:s<desde||s>hasta,'aria-pressed':s===fecha,'aria-label':s}));
+  g.append(btn(String(i),()=>seleccionar(s),s===fecha?'turnos-elegido':s===hoy()?'citas-hoy':'',{disabled:s<desde||s>hasta,'aria-pressed':s===fecha,'aria-label':s}));
  }
  c.append(g);return c;
 }
 export function turneroPerfil(perfil='demo',tipoFijo='veterinaria'){
  if(!document.querySelector('link[href*="turnos.css"]'))document.head.append(h('link',{rel:'stylesheet',href:'./turnos.css?v=23'}));
- const demo=perfil==='demo', root=h('section',{class:'turnos-modulo'});
+ const demo=perfil==='demo', root=h('section',{class:'turnos-modulo citas-ui citas-reservar'});
  let tipo=tipoFijo||'veterinaria', fecha=hoy(), mes=fechaUTC(fecha), duracion=1, seleccion=null, datos=null, version=0, nombreMascota='', servicio='', cargando=false;
  const msg=h('p',{class:'turnos-estado',role:'status','aria-live':'polite'}), cuerpo=h('div',{}), tabs=h('div',{class:'turnos-pestanas',role:'group','aria-label':'Tipo de agenda'});
  function parametros(){return {perfil,tipo,fecha};}
@@ -88,7 +94,7 @@ export function turneroPerfil(perfil='demo',tipoFijo='veterinaria'){
    bloques.push(card(h('h3',{},'Horarios disponibles'),nota('Duración: '+d.minutos+' minutos · horario argentino'),(d.slots||[]).length?h('div',{class:'turnos-horas'},...d.slots.map(s=>btn(timeFmt.format(new Date(s)),()=>{seleccion=s;pintar();},seleccion===s?'turnos-elegido':'',{'aria-pressed':seleccion===s}))):nota('No hay disponibilidad para esta fecha.')));
    if(seleccion!==null&&disponible(seleccion))bloques.push(card(h('h3',{},'Confirmar reserva'),nota(cuando(seleccion)),form('Reservar',async fd=>{const pet=mascotaPorId(fd.get('mascota'));if(!pet)throw Error('Registrá una mascota.');const serv=fd.get('servicio');const reserva=await rpc('reservar',{...parametros(),inicio:seleccion,mascota:pet.nombre,servicio:serv});try{await reflejarTurnoAgenda({id:reserva.id,mascotaId:pet.id,mascotaNombre:pet.nombre,tipo:'veterinaria',servicio:serv,fecha,hora:timeFmt.format(new Date(seleccion)),estado:'reservado',demo});}catch(e){msg.textContent='Turno registrado, pero no se pudo reflejar en la agenda: '+e.message;}await cargar();cambio();seleccion=null;nombreMascota='';servicio='';pintar();},label('Mascota',elegirMascota(nombreMascota)),label('Servicio',h('select',{name:'servicio',required:true,onchange:e=>servicio=e.currentTarget.value},...d.servicios.map(s=>h('option',{value:s,selected:s===servicio},s)))))));
   }else bloques.push(nota('No recibe reservas públicas en este momento.'));
-  bloques.push(card(h('h3',{},d.gestor?'Reservas del día':'Mis reservas'),...(d.turnos||[]).map(t=>h('div',{class:'turnos-reserva'},fila(h('strong',{},franja(t)),h('span',{class:'turnos-etiqueta'},estados[t.estado]||t.estado)),h('p',{},t.mascota+' · '+t.servicio),t.estado==='reservado'&&(d.gestor||puedeCancelar(t))?btn('Cancelar',ejecutar(null,msg,async()=>{if(confirm('¿Cancelar reserva?'))await recargar('cancelar',{id:t.id});}),'turnos-peligro'):null,d.gestor&&t.estado==='reservado'&&Date.parse(t.inicio)>Date.now()?form('Reprogramar',fd=>recargar('reprogramar',{id:t.id,inicio:fd.get('inicio')}),label('Nuevo horario',input('inicio','datetime-local',local(t.inicio),{required:true}))):null,d.gestor&&t.estado==='reservado'&&Date.parse(t.inicio)<=Date.now()?btn('Marcar atendido',ejecutar(null,msg,()=>recargar('atender',{id:t.id}))):null))));
+  bloques.push(card(h('h3',{},d.gestor?'Reservas del día':'Mis reservas'),...(d.turnos||[]).map(t=>h('div',{class:'turnos-reserva'},fila(h('strong',{},franja(t)),distintivo(t.estado)),h('p',{},t.mascota+' · '+t.servicio),t.estado==='reservado'&&(d.gestor||puedeCancelar(t))?btn('Cancelar',ejecutar(null,msg,async()=>{if(confirm('¿Cancelar reserva?'))await recargar('cancelar',{id:t.id});}),'turnos-peligro'):null,d.gestor&&t.estado==='reservado'&&Date.parse(t.inicio)>Date.now()?form('Reprogramar',fd=>recargar('reprogramar',{id:t.id,inicio:fd.get('inicio')}),label('Nuevo horario',input('inicio','datetime-local',local(t.inicio),{required:true}))):null,d.gestor&&t.estado==='reservado'&&Date.parse(t.inicio)<=Date.now()?btn('Marcar atendido',ejecutar(null,msg,()=>recargar('atender',{id:t.id}))):null))));
   cuerpo.replaceChildren(...bloques);
  }
  function pintar(){
@@ -126,31 +132,37 @@ export function turneroPerfil(perfil='demo',tipoFijo='veterinaria'){
     controles.push(fila(dd,btn('Guardar duración',ejecutar(null,msg,async()=>{await extra('duracion',{id:t.id,duracion:Number(dd.value)});await cargar();cambio();msg.textContent='Duración actualizada.';}))));
    }
    if(d.gestor&&t.estado==='reservado'&&Date.parse(t.inicio)<=Date.now())controles.push(btn('Marcar atendido',ejecutar(null,msg,async()=>{await rpc('atender',{...parametros(),id:t.id});await cargar();cambio();msg.textContent='Turno atendido.';})));
-   return h('div',{class:'turnos-reserva'},fila(h('strong',{},franja(t)),h('span',{class:'turnos-etiqueta'},estados[t.estado]||t.estado)),h('p',{},t.mascota+' · '+t.servicio),fila(...controles));
+   return h('div',{class:'turnos-reserva'},fila(h('strong',{},franja(t)),distintivo(t.estado)),h('p',{},t.mascota+' · '+t.servicio),fila(...controles));
   }))));
   cuerpo.replaceChildren(...bloques);
  }
- root.append(h('h2',{},'Turnos'),nota(demo?'Agenda de demostración · No corresponde a una atención real.':'Reservá un horario de atención. No es un servicio de urgencias.'),tabs,msg,cuerpo);
+ root.append(portada('Elegí tu turno','Un momento para cuidar a tu mascota.'),nota(demo?'Agenda de demostración · No corresponde a una atención real.':'Reservá un horario de atención. No es un servicio de urgencias.'),tabs,msg,cuerpo);
  cargar();const reloj=setInterval(()=>{if(!root.isConnected){clearInterval(reloj);return;}if(!document.hidden&&!cargando&&!root.querySelector('button[type=submit]:disabled')&&!root.contains(document.activeElement))cargar(true);},30000);return root;
 }
 export const panelTurnos=turneroPerfil;
 export function misTurnosVista(){
- const root=h('section',{class:'turnos-modulo turnos-pagina'}),estado=h('p',{class:'turnos-estado',role:'status','aria-live':'polite'}),listado=h('div',{},nota('Cargando…'));
+ const root=h('section',{class:'turnos-modulo turnos-pagina citas-ui citas-centro'}),estado=h('p',{class:'turnos-estado',role:'status','aria-live':'polite'}),listado=h('div',{class:'citas-lista'},nota('Cargando…')),resumen=h('div',{class:'citas-resumen'}),destacado=h('div',{class:'citas-destacado'});
  let sec=0,registros=[],fallos=[],grupo='proximos',pet='',servicio='';
  const convert=t=>({id:t.id,tipo:t.tipo,mascotaNombre:t.mascota,servicio:t.servicio,fecha:dateFmt.format(new Date(t.inicio)),hora:timeFmt.format(new Date(t.inicio)),estado:t.estado,demo:t.perfil==='demo',lugar:t.nombre,raw:t});
  const filtroMascota=h('select',{'aria-label':'Mascota',onchange:e=>{pet=e.currentTarget.value;pintar();}},h('option',{value:''},'Todas las mascotas'),...cargarMascotas().map(m=>h('option',{value:m.nombre},m.nombre)));
  const filtroServicio=h('select',{'aria-label':'Servicio',onchange:e=>{servicio=e.currentTarget.value;pintar();}},...Object.entries({'':'Todos los servicios',veterinaria:'Veterinaria',paseador:'Paseadores',peluqueria:'Peluquería'}).map(([v,t])=>h('option',{value:v},t)));
  const filtros=[['proximos','Próximos'],['pendiente','Pendientes'],['historial','Historial'],['todos','Todos']];
- const tabs=fila(...filtros.map(([v,t])=>btn(t,()=>{grupo=v;pintar();},'',{'aria-pressed':String(grupo===v)})));
+ const tabs=h('div',{class:'citas-tabs',role:'group','aria-label':'Filtrar reservas'},...filtros.map(([v,t])=>btn(t,()=>{grupo=v;pintar();},'',{'aria-pressed':String(grupo===v)})));
  const cerrado=t=>['cancelado','rechazado','vencido','completado','atendido'].includes(t.estado)||t.fecha<hoy();
  function pintar(){
   [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(filtros[i][0]===grupo)));
   const xs=registros.filter(t=>(!pet||t.mascotaNombre===pet)&&(!servicio||t.tipo===servicio)&&(grupo==='todos'||grupo==='pendiente'&&t.estado==='pendiente'||grupo==='historial'&&cerrado(t)||grupo==='proximos'&&!cerrado(t))).sort((a,b)=>grupo==='historial'?(b.fecha+b.hora).localeCompare(a.fecha+a.hora):(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+  const pertinentes=registros.filter(t=>(!pet||t.mascotaNombre===pet)&&(!servicio||t.tipo===servicio));
+  const proximos=pertinentes.filter(t=>!cerrado(t)).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora)),pendientes=proximos.filter(t=>t.estado==='pendiente');
+  resumen.replaceChildren(...[['proximos',proximos.length,'Próximos','◷'],['pendiente',pendientes.length,'Pendientes','…'],['historial',pertinentes.filter(cerrado).length,'Historial','✓']].map(([v,n,t,i])=>h('button',{type:'button',class:'citas-stat','aria-pressed':String(grupo===v),onclick:()=>{grupo=v;pintar();}},h('span',{class:'citas-stat-icon','aria-hidden':'true'},i),h('strong',{},String(n)),h('small',{},t))));
+  const proximo=proximos[0];
+  destacado.replaceChildren(proximo?h('section',{class:'citas-proxima'},h('div',{class:'citas-proxima-cab'},h('span',{class:'citas-kicker'},'PRÓXIMO TURNO'),distintivo(proximo.estado)),h('div',{class:'citas-proxima-datos'},fechaVisual(proximo.fecha),h('div',{},h('h3',{},proximo.servicio||tipoVisual(proximo.tipo)),h('p',{},[proximo.mascotaNombre,proximo.hora,proximo.lugar].filter(Boolean).join(' · ')),proximo.demo?h('small',{class:'citas-demo'},'Simulación · no es una reserva real'):null)),h('button',{type:'button',class:'citas-link',onclick:()=>{grupo='proximos';pintar();listado.scrollIntoView({block:'start'});}},'Ver próximas reservas →')):h('section',{class:'citas-proxima citas-proxima-vacia'},h('span',{class:'citas-kicker'},'TU PRÓXIMO TURNO'),h('h3',{},'Un buen momento para cuidarlos'),nota(fallos.length?'No se pudieron consultar todas las reservas.':'No hay reservas próximas para los filtros seleccionados. Elegí un servicio para comenzar.')));
   listado.replaceChildren(...fallos.map(nota),...(xs.length?xs.map(t=>{
    const raw=t.raw,mascota=cargarMascotas().find(m=>m.id===t.mascotaId||(m.agenda||[]).some(a=>a.turnoId===t.id));
    const reparar=!mascota&&raw?btn('Vincular agenda',ejecutar(null,estado,async()=>{await reflejarTurnoAgenda(t);estado.textContent='Agenda sincronizada.';pintar();})):null;
-   return card(fila(h('strong',{},t.servicio||etiquetas[t.tipo]||t.tipo),h('span',{class:'turnos-etiqueta'},estados[t.estado]||({pendiente:'Pendiente',confirmado:'Confirmado',rechazado:'Rechazado',vencido:'Vencido',completado:'Completado'})[t.estado]||t.estado)),nota([t.mascotaNombre,t.lugar||etiquetas[t.tipo]||t.tipo,t.fecha+' '+t.hora].filter(Boolean).join(' · ')),t.demo?nota('Simulación: no es una reserva profesional real.'):null,fila(mascota?h('a',{href:enlaceAgendaMascota(mascota.id),class:'turnos-boton'},'Ver agenda'):null,reparar,raw&&puedeCancelar(raw)?btn('Cancelar',ejecutar(null,estado,async()=>{if(!confirm('¿Cancelar esta reserva?'))return;await rpc('cancelar',{perfil:raw.perfil,tipo:raw.tipo,fecha:t.fecha,id:t.id});await cargar();cambio();}),'turnos-peligro'):null,!raw?h('a',{href:t.tipo==='paseador'?'#turnero-paseador':'#turnero-peluqueria',class:'turnos-boton'},'Gestionar prueba'):null));
-  }):[nota('No hay reservas para estos filtros.')]));
+   return h('article',{class:'citas-evento','data-tipo':t.tipo},fechaVisual(t.fecha),h('div',{class:'citas-evento-cuerpo'},h('div',{class:'citas-evento-cab'},h('span',{class:'citas-tipo'},iconoTipo(t.tipo)+' '+tipoVisual(t.tipo)),distintivo(t.estado)),h('h3',{},t.servicio||tipoVisual(t.tipo)),h('p',{class:'citas-meta'},[t.hora,t.mascotaNombre,t.lugar].filter(Boolean).join(' · ')),t.demo?h('small',{class:'citas-demo'},'Simulación · no es una reserva real'):null,h('div',{class:'citas-acciones'},mascota?h('a',{href:enlaceAgendaMascota(mascota.id),class:'citas-link'},'Ver agenda →'):null,reparar,raw&&puedeCancelar(raw)?btn('Cancelar',ejecutar(null,estado,async()=>{if(!confirm('¿Cancelar esta reserva?'))return;await rpc('cancelar',{perfil:raw.perfil,tipo:raw.tipo,fecha:t.fecha,id:t.id});await cargar();cambio();}),'turnos-peligro'):null,!raw?h('a',{href:t.tipo==='paseador'?'#turnero-paseador':'#turnero-peluqueria',class:'citas-link'},'Gestionar prueba →'):null)));
+  }):[h('div',{class:'citas-vacio'},h('span',{'aria-hidden':'true'},'◷'),h('h3',{},'Sin reservas en esta vista'),nota('Podés cambiar los filtros o elegir un servicio.'))]));
+
  }
  async function cargar(){
   const g=++sec;estado.textContent='Consultando reservas…';
@@ -159,7 +171,8 @@ export function misTurnosVista(){
   try{await reconciliarTurnosAgenda(registros);estado.textContent='';}catch(e){estado.textContent='Las reservas se conservan. No se pudo sincronizar la agenda: '+e.message;}
   if(g===sec&&root.isConnected)pintar();
  }
- root.append(h('h1',{},'Turnos'),nota('Elegí un servicio o consultá todas tus reservas.'),h('div',{class:'mimo-centro-grid'},...[['#profesionales','🩺 Veterinaria','Directorio y reservas'],['#turnero-peluqueria','✂️ Peluquería','Simulación de reservas'],['#turnero-paseador','🐕 Paseadores','Simulación de reservas']].map(([href,t,d])=>h('a',{href},h('strong',{},t),h('small',{},d)))),h('h2',{},'Mis reservas'),tabs,fila(filtroMascota,filtroServicio),fila(btn('Actualizar',cargar),h('a',{href:'#avisos',class:'turnos-boton'},'Ver notificaciones')),estado,listado);
+ const serviciosVisual=h('div',{class:'citas-servicios'},...[['#profesionales','Veterinaria','Consultas y controles','veterinaria'],['#turnero-peluqueria','Peluquería','Baño y corte · prueba','peluqueria'],['#turnero-paseador','Paseadores','Individual o grupal · prueba','paseador']].map(([href,t,d,k])=>h('a',{href,class:'citas-servicio','data-tipo':k},h('span',{class:'citas-servicio-icon','aria-hidden':'true'},iconoTipo(k)),h('strong',{},t),h('small',{},d),h('span',{class:'citas-servicio-flecha','aria-hidden':'true'},'↗'))));
+ root.append(portada('Turnos','Todo el cuidado de tus mascotas, en un solo lugar.'),resumen,destacado,h('section',{class:'citas-bloque'},h('h2',{},'Reservá un servicio'),serviciosVisual),h('section',{class:'citas-bloque'},h('div',{class:'citas-section-head'},h('h2',{},'Mis reservas'),btn('Actualizar',cargar,'citas-secundario')),tabs,h('div',{class:'citas-filtros'},filtroMascota,filtroServicio),h('a',{href:'#avisos',class:'citas-link'},'Ver notificaciones →'),estado,listado));
  Promise.resolve().then(cargar);return root;
 }
 

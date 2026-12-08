@@ -99,7 +99,7 @@ function ejecutar(msg,fn){
 }
 export function turneroServicios(tipo='paseador'){
  if(!TITULOS[tipo])throw Error('Tipo de turnero inválido');
- const root=h('section',{class:'mimo-pila turnos-modulo turno-demo-pagina'});
+ const root=h('section',{class:'mimo-pila turnos-modulo turno-demo-pagina citas-ui citas-servicio-pagina'});
  const mensaje=h('p',{class:'turnos-estado',role:'status','aria-live':'polite'});
  const contenido=h('div',{},nota('Cargando agenda de prueba…'));
  let modelo=null,fecha=fechaZona(),seleccionServicio=SERVICIOS[tipo][0].id,seleccionHora='',mascotaElegida='',panel='reserva';
@@ -113,8 +113,8 @@ export function turneroServicios(tipo='paseador'){
   const horas=horasDisponibles(modelo,tipo,serv,fecha);
   if(!horas.includes(seleccionHora))seleccionHora=horas[0]||'';
   const reservas=modelo.contenido.reservas.filter(r=>r.tipo===tipo).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
-  const header=card(h('h1',{},'Turnero de '+TITULOS[tipo].toLowerCase()),nota(subtitulo),nota('PRUEBA ABIERTA: cualquier cuenta de MIMOS puede probar reservas y gestión de su propia agenda ficticia. Más adelante se aplicarán los permisos y la verificación de cada profesional. Ningún turno de esta pantalla reserva atención real.'));
-  const tabs=fila(boton('Reservar (prueba)',()=>{panel='reserva';render();},panel==='reserva'?'btn':'chip'),boton('Agenda profesional (prueba)',()=>{panel='gestion';render();},panel==='gestion'?'btn':'chip'));
+  const header=h('div',{class:'citas-bloque'},h('header',{class:'citas-hero'},h('div',{},h('span',{class:'citas-kicker'},'TURNERO DE PRUEBA'),h('h2',{class:'citas-titulo'},TITULOS[tipo]),h('p',{},subtitulo)),h('img',{src:'./img/cuidados/'+tipo+'.svg',alt:''})),h('p',{class:'citas-demo-aviso'},'PRUEBA ABIERTA: cualquier cuenta de MIMOS puede probar reservas y gestión de su propia agenda ficticia. Más adelante se aplicarán los permisos y la verificación de cada profesional. Ningún turno de esta pantalla reserva atención real.'));
+  const tabs=h('div',{class:'citas-tabs',role:'group','aria-label':'Modo de prueba'},boton('Reservar',()=>{panel='reserva';render();},'chip',{'aria-pressed':String(panel==='reserva')}),boton('Agenda profesional',()=>{panel='gestion';render();},'chip',{'aria-pressed':String(panel==='gestion')}));
   const cuerpo=panel==='reserva'?vistaReserva(mascotas,serv,horas,reservas):vistaGestion(cfg,reservas);
   contenido.replaceChildren(header,tabs,cuerpo,card(h('h3',{},'Mis reservas de prueba'),...(!reservas.length?[nota('Todavía no hay solicitudes. Probalas sin crear citas reales.')]:reservas.map(r=>resumenReserva(r,true)))));
  }
@@ -125,7 +125,7 @@ export function turneroServicios(tipo='paseador'){
   if(usuarioVista&&['pendiente','confirmado'].includes(est))botones.push(boton('Cancelar',ejecutar(mensaje,()=>estadoReserva(r.id,'cancelado')),'chip'));
   if(!usuarioVista&&est==='pendiente')botones.push(boton('Confirmar',ejecutar(mensaje,()=>estadoReserva(r.id,'confirmado')),'btn'),boton('Rechazar',ejecutar(mensaje,()=>estadoReserva(r.id,'rechazado'))));
   if(!usuarioVista&&est==='confirmado')botones.push(boton('Marcar completado',ejecutar(mensaje,()=>estadoReserva(r.id,'completado'))));
-  return card(h('strong',{},r.mascotaNombre+' · '+s.nombre),nota(r.fecha+' · '+r.hora+' · '+est.toUpperCase()),usuarioVista?h('a',{href:enlaceAgendaMascota(r.mascotaId),class:'chip'},'Ver agenda de mascota'):null,fila(...botones));
+  return h('article',{class:'citas-evento','data-tipo':tipo},h('div',{class:'citas-fecha'},h('strong',{},r.fecha.slice(8,10)),h('small',{},new Intl.DateTimeFormat('es-AR',{month:'short',timeZone:'UTC'}).format(new Date(r.fecha+'T12:00:00Z')).replace('.',''))),h('div',{class:'citas-evento-cuerpo'},h('div',{class:'citas-evento-cab'},h('span',{class:'citas-tipo'},'PRUEBA'),h('span',{class:'citas-estado','data-estado':est},({confirmado:'Confirmado',pendiente:'Pendiente',cancelado:'Cancelado',rechazado:'Rechazado',vencido:'Vencido',completado:'Completado'})[est]||est)),h('h3',{},s.nombre),nota(r.hora+' · '+r.mascotaNombre),usuarioVista?h('a',{href:enlaceAgendaMascota(r.mascotaId),class:'citas-link'},'Ver agenda →'):null,fila(...botones)));
  }
  function vistaReserva(mascotas,s,horas,reservas){
   if(!mascotas.length)return card(h('h3',{},'Primero registrá tu mascota'),nota('Para que la reserva aparezca en la agenda privada, elegí una mascota real de tu cuenta.'),h('a',{href:'#mascota',class:'btn'},'Ir a Mis mascotas'));
@@ -133,10 +133,10 @@ export function turneroServicios(tipo='paseador'){
   const prev=elegida?h('div',{class:'turno-demo-mascota'},miniaturaMascota(elegida),h('span',{},elegida.nombre)):null;
   return card(h('h2',{},'Elegí un turno'),prev,
    campo('Mascota',h('select',{onchange:e=>{mascotaElegida=e.currentTarget.value;render();},'aria-label':'Mascota'},...opciones(mascotas,mascotaElegida))),
-   campo('Servicio',h('select',{onchange:e=>{seleccionServicio=e.currentTarget.value;render();},'aria-label':'Servicio'},...opciones(modelo.contenido.perfiles[tipo].servicios,seleccionServicio))),
+   h('h3',{},'Elegí el servicio'),h('div',{class:'citas-opciones',role:'group','aria-label':'Servicio'},...modelo.contenido.perfiles[tipo].servicios.map(x=>h('button',{type:'button',class:'citas-opcion','aria-pressed':String(x.id===seleccionServicio),onclick:()=>{seleccionServicio=x.id;render();}},h('strong',{},x.nombre),h('small',{},x.minutos+' min · '+x.cupos+' cupo(s)')))),
    nota('Duración: '+s.minutos+' min · Cupos: '+s.cupos+' · Confirmación '+(s.modo==='auto'?'automática':'manual')),
    campo('Fecha',h('input',{type:'date',value:fecha,min:fechaZona(),onchange:e=>{fecha=e.currentTarget.value;render();}})),
-   campo('Hora disponible',h('select',{onchange:e=>seleccionHora=e.currentTarget.value,'aria-label':'Hora'},...(!horas.length?[h('option',{value:''},'Sin disponibilidad')]:horas.map(hh=>h('option',{value:hh,selected:hh===seleccionHora},hh))))),
+   h('h3',{},'Horarios disponibles'),horas.length?h('div',{class:'turnos-horas citas-horarios',role:'group','aria-label':'Hora disponible'},...horas.map(hh=>h('button',{type:'button',class:'turnos-boton','aria-pressed':String(hh===seleccionHora),onclick:e=>{seleccionHora=hh;for(const b of e.currentTarget.parentElement.children)b.setAttribute('aria-pressed',String(b.textContent===hh));}},hh))):nota('Sin disponibilidad para esta fecha.'),
    nota(s.modo==='manual'?'La solicitud de prueba retendrá provisoriamente un cupo durante 12 horas.':'La reserva se confirma de inmediato, solo dentro de esta simulación.'),
    boton(s.modo==='auto'?'Simular reserva confirmada':'Enviar solicitud de prueba',ejecutar(mensaje,()=>reservar(s)), 'btn',{disabled:!seleccionHora||!mascotaElegida}));
  }
