@@ -615,3 +615,20 @@ nav.mimo-nav #menu-mascotas .mimo-mascotas-agregar:is(:hover,:focus-visible){bor
 nav.mimo-nav #menu-mascotas .mimo-menu-mascotas-lista{border:0;margin:0;padding:0}
 nav.mimo-nav #menu-mascotas .mimo-mascotas-comunitarias{border-top:1px solid var(--mimo-menu-borde);margin-top:.7rem;padding-top:.55rem}
 nav.mimo-nav #menu-mascotas .mimo-mascotas-comunitarias .mimo-panel-opcion{margin-bottom:0}
+
+/* Navegación v87: fondo visible hasta el borde, sin placa bajo los iconos. */
+body.mimo-menu-activo nav.mimo-nav{background:transparent!important;border:0;box-shadow:none}
+body.mimo-menu-activo nav.mimo-nav>.mimo-bottom{background:transparent!important;border:0;box-shadow:none;grid-template-columns:repeat(7,minmax(0,1fr))}
+body.mimo-menu-activo nav.mimo-nav>.mimo-bottom>:is(a,button):not(.mimo-urgencias){background:transparent!important;text-shadow:0 1px 3px var(--mimo-bg),0 0 6px var(--mimo-bg)}
+body.mimo-menu-activo nav.mimo-nav>.mimo-bottom>:is(a,button) svg{filter:drop-shadow(0 1px 1px var(--mimo-bg))}
+#vista>.social-comunidad>.social-fondo{top:var(--mimo-top-height,4.25rem);bottom:0;height:calc(100% - var(--mimo-top-height,4.25rem));width:100%;object-fit:cover}
+#vista>.social-comunidad>.mimo-comunidad-barra{position:sticky;top:var(--mimo-top-height,4.25rem);z-index:50;display:flex;align-items:center;flex-wrap:nowrap;gap:clamp(.2rem,2vw,.65rem);min-width:0;min-height:48px;padding:.2rem 0;margin:0;background:transparent!important;border:0;box-shadow:none}
+#vista .mimo-comunidad-barra>:is(a,button),#vista .mimo-comunidad-barra .social-filtrar{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;min-height:44px;min-width:44px;background:transparent!important;border:0!important;box-shadow:none;color:var(--mimo-primary);font-weight:700;text-decoration:none;white-space:nowrap;text-shadow:0 1px 3px var(--mimo-bg),0 0 5px var(--mimo-bg);padding:.3rem}
+#vista .mimo-comunidad-barra svg{flex:none;filter:drop-shadow(0 1px 1px var(--mimo-bg))}
+#vista .mimo-comunidad-barra .mimo-comunidad-publicar{min-width:0;font-size:.9rem}
+#vista .mimo-comunidad-barra .mimo-comunidad-publicar svg{width:25px;height:25px}
+#vista .mimo-comunidad-barra .mimo-comunidad-icono{width:44px;flex:none}
+#vista .mimo-comunidad-barra .social-filtro-desplegable{margin-left:auto;display:block;position:relative;flex:none}
+#vista .mimo-comunidad-barra .social-filtro-panel{position:absolute;right:0;top:calc(100% + .25rem);width:min(310px,calc(100vw - 2rem));z-index:51;max-height:min(65dvh,440px);overflow:auto;background:var(--mimo-surface);box-shadow:0 8px 24px #0003}
+#vista .mimo-comunidad-barra :is(a,button):focus-visible{outline:2px solid var(--mimo-primary);outline-offset:1px}
+@media(max-width:350px){#vista>.social-comunidad>.mimo-comunidad-barra{gap:.12rem}#vista .mimo-comunidad-barra .mimo-comunidad-publicar,#vista .mimo-comunidad-barra .social-filtrar{font-size:.78rem}#vista .mimo-comunidad-barra .mimo-comunidad-icono{width:40px;min-width:40px}}

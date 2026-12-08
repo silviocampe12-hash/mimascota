@@ -110,11 +110,11 @@
       <div class="mimo-mascotas-comunitarias"><a href="${route('perritos')}">Huellitas Comunitarias</a></div>
     </section>
     <div class="mimo-bottom">
-      <a class="mimo-publicar-inferior" data-nav="publicar" href="${route('publicar/nueva')}" aria-label="Crear publicación"><span class="mimo-publicar-signo" aria-hidden="true">＋</span><span>Publicar</span></a>
       <a data-nav="inicio" href="${route('inicio')}" aria-label="Ir a Inicio">${svg('home')}<span>Inicio</span></a>
       <button type="button" data-menu="mascotas" aria-controls="menu-mascotas" aria-expanded="false" aria-label="Mis mascotas">${svg('paw')}<span>Mascotas</span></button>
       <a data-nav="turnos" href="${route('turnos')}" aria-label="Ir a Turnos">${svg('calendar')}<span>Turnos</span></a>
       <a data-nav="comunidad" href="${route('social')}" aria-label="Ir a Comunidad">${svg('community')}<span>Comunidad</span></a>
+      <a data-nav="catalogos" href="${route('catalogo')}" aria-label="Ir a Catálogos">${svg('bag')}<span>Catálogos</span></a>
       <button type="button" data-menu="explorar" aria-controls="menu-explorar" aria-expanded="false" aria-label="Explorar">${svg('explore')}<span>Explorar</span></button>
       <button type="button" class="mimo-urgencias" data-menu="urgencias" aria-controls="menu-urgencias" aria-expanded="false" aria-label="Alertas y urgencias">
         <span class="mimo-sos-marca" aria-hidden="true">SOS</span><span class="mimo-sos-label">Alertas</span>
@@ -219,14 +219,14 @@
         hash==='paseos'?'mascotas':
         ['turnos','turnero-paseador','turnero-peluqueria'].includes(hash)?'turnos':
         ['social','publicar'].includes(hash)?'comunidad':
+        ['catalogo','tienda'].includes(hash)?'catalogos':
         ['urgencias','perdidos','fauna','rescate'].includes(hash)?'urgencias':
-        ['mapa','catalogo','tienda','biblioteca','profesionales','proteccion','perritos','ayuda','rescatistas','adopciones'].includes(hash)?'explorar':''
+        ['mapa','biblioteca','profesionales','proteccion','perritos','ayuda','rescatistas','adopciones'].includes(hash)?'explorar':''
       :page==='social-v13.html'
         ? view==='eventos'?'explorar':view==='mascota'?'mascotas':view==='mensajes'?'comunidad':''
         :'';
     for (const a of nav.querySelectorAll('[data-nav]')) {
-      if (a.dataset.nav==='publicar' && isHome && hash==='publicar') a.setAttribute('aria-current','page');
-      else if(a.dataset.nav===category && a.dataset.nav!=='publicar')a.setAttribute('aria-current','page');
+      if(a.dataset.nav===category)a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     }
     for (const b of triggers) b.dataset.current=String(b.dataset.menu===category);

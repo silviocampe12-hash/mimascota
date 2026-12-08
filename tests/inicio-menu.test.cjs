@@ -61,24 +61,26 @@ test('Los tres documentos comparten una navegación de siete accesos', () => {
 test('HTML carga el mismo menú y la misma paleta', () => {
   for(const p of ['index.html','social-v13.html','invitaciones.html']){
     const c=leer(p);
-    assert.match(c,/menu-unificado\.js\?v=84/);
+    assert.match(c,/menu-unificado\.js\?v=87/);
     assert.match(c,/menu-v14\.css\?v=32/);
-    assert.match(c,/paletas\.css\?v=84/);
+    assert.match(c,/paletas\.css\?v=87/);
   }
 });
 
-test('El botón + Publicar es el primer acceso inferior y no está en la cabecera', () => {
+test('Catálogos reemplaza Publicar abajo; acciones de Comunidad arriba',()=>{
  for(const p of ['/mimascota/','/mimascota/social-v13.html','/mimascota/invitaciones.html']){
-  const html=navHtml(p),pie=html.match(/<div class="mimo-bottom">([\s\S]*?)<\/div>/)?.[1];
-  assert.ok(pie);
-  assert.match(pie,/class="mimo-publicar-inferior"/);
-  assert.ok(pie.trim().startsWith('<a class="mimo-publicar-inferior"'));
-  assert.match(pie,/href="(?:\.\/)?#publicar\/nueva"/);
+  const pie=navHtml(p).split('<div class="mimo-bottom">')[1];
+  assert.match(pie,/data-nav="catalogos"/);
+  assert.match(pie,/#catalogo"/);
+  assert.doesNotMatch(pie,/data-nav="publicar"|mimo-publicar-inferior/);
   assert.equal([...pie.matchAll(/<(?:a|button)\b/g)].length,7);
-  const cabecera=html.split('<div class="mimo-bottom">')[0];
-  assert.doesNotMatch(cabecera,/mimo-publicar-inferior|mimo-publicar-visible/);
  }
- assert.match(leer('paletas.css'),/grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
+ const c=leer('comunidad.js');
+ assert.match(c,/mimo-comunidad-barra/);
+ assert.match(c,/mimo-comunidad-publicar/);
+ assert.match(c,/aria-label':'Mensajes'/);
+ assert.doesNotMatch(c,/🐾 Huellitas del barrio/);
+ assert.match(leer('paletas.css'),/position:sticky;top:var\(--mimo-top-height,4.25rem\)/);
 });
 test('El mapa de avistamientos tiene un ícono distinto del mapa general', () => {
  const js=leer('menu-unificado.js');

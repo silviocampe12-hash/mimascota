@@ -281,7 +281,16 @@ export function crearComunidad(render){
       grupo('Tipo de publicación',tiposFeed.map(t=>[t,t]),()=>filtro.tipo,v=>refiltrar('tipo',v)));
     const controles=h('div',{class:'social-filtro-desplegable'},abrir,panel);
     controles.addEventListener('keydown',e=>{if(e.key==='Escape'&&filtrosAbiertos){e.preventDefault();filtrosAbiertos=false;panel.hidden=true;abrir.setAttribute('aria-expanded','false');abrir.focus();}});
-    return h('section',{class:'social-feed social-comunidad','aria-label':'Comunidad'},fondo,h('div',{class:'mimo-comunidad-cabecera'},h('h1',{},'Comunidad'),h('a',{href:'./social-v13.html?vista=buscar',class:'chip'},'Buscar'),h('a',{href:'./social-v13.html?vista=mensajes',class:'chip'},'Mensajes'),h('a',{href:'#publicar/nueva',class:'btn'},'＋ Publicar')),h('a',{href:'#perritos',class:'chip'},'🐾 Huellitas del barrio'),controles,restaurar,area);
+    function iconoBarra(trazos){
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:'24',height:'24',fill:'none',stroke:'currentColor','stroke-width':'1.85','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(k,v);
+      for(const d of trazos){const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',d);svg.append(path);}return svg;
+    }
+    const barra=h('div',{class:'mimo-comunidad-cabecera mimo-comunidad-barra',role:'toolbar','aria-label':'Acciones de Comunidad'},
+      h('a',{href:'#publicar/nueva',class:'mimo-comunidad-publicar','aria-label':'Crear publicación'},iconoBarra(['M12 4v16M4 12h16']),h('span',{},'Publicar')),
+      h('a',{href:'./social-v13.html?vista=buscar',class:'mimo-comunidad-icono','aria-label':'Buscar personas y mascotas',title:'Buscar'},iconoBarra(['M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0'])),
+      h('a',{href:'./social-v13.html?vista=mensajes',class:'mimo-comunidad-icono','aria-label':'Mensajes',title:'Mensajes'},iconoBarra(['M20 11.5a8 8 0 0 1-8 8 8 8 0 0 1-3.5-.8L4 20l1.3-4.5A8 8 0 1 1 20 11.5Z','M8 11h8M8 14h5'])),controles);
+    return h('section',{class:'social-feed social-comunidad','aria-label':'Comunidad'},fondo,barra,restaurar,area);
   }
   return {vista,publicar,nuevaPublicacion,limpiar};
 }

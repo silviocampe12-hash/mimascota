@@ -79,7 +79,7 @@ const vistas = {
   admin,
 
   catalogo: () => vistas.tienda(),
-  tienda: () => h('section',{},h('h1',{},'Tienda y catálogo'),h('p',{class:'pronto'},'Catálogo histórico de prueba. No se venden productos ni se toman pedidos.'),h('div',{class:'grilla'},estado.productos.map(p=>h('article',{class:'tarjeta'},h('p',{class:'suave'},'Ejemplo / registro histórico'),h('h3',{},p.nombre),h('p',{},pesos.format(p.precio)))))),
+  tienda: () => h('section',{},h('h2',{class:'mimo-titulo-aviso'},'Catálogos'),h('p',{class:'pronto'},'Catálogo histórico de prueba. No se venden productos ni se toman pedidos.'),h('div',{class:'grilla'},estado.productos.map(p=>h('article',{class:'tarjeta'},h('p',{class:'suave'},'Ejemplo / registro histórico'),h('h3',{},p.nombre),h('p',{},pesos.format(p.precio)))))),
 
   perdidos: () => rescates.vista('perdidos'),
   'perdidos-local': ayuda.perdidos,
