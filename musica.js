@@ -90,7 +90,8 @@ export function selectorMusica(inicial=null){
  }
  const buscar=h('input',{type:'search',placeholder:'Buscar música o estilo',maxlength:80,'aria-label':'Buscar música',oninput:e=>{query=e.currentTarget.value;pintarLista();}});
  const filtros=h('select',{'aria-label':'Categoría musical',onchange:e=>{filtro=e.currentTarget.value;pintarLista();}},...['Todas','Favoritas',...new Set(PISTAS.map(p=>p.estilo))].map(x=>h('option',{value:x},x)));
- root.append(summary,estado,buscar,filtros,lista,ajustes);pintar();return {elemento:root,valor:()=>valor};
+ const biblioteca=h('div',{class:'mimo-musica-externa'},h('strong',{},'Biblioteca externa · Pixabay'),h('a',{class:'chip',href:'./music/',target:'_blank',rel:'noopener noreferrer'},'Explorar música en Pixabay ↗'),h('p',{class:'suave'},'El catálogo se consulta en Pixabay. Las pistas externas aún no se pueden seleccionar ni publicar desde Mimos.'));
+ root.append(summary,estado,biblioteca,buscar,filtros,lista,ajustes);pintar();return {elemento:root,valor:()=>valor};
 }
 export function controlMusica(x){
  const s=normalizarMusica(x);if(!s)return null;
