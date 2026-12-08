@@ -1,9 +1,9 @@
 import {sb,resultado} from './supabase.js?v=11';
-import {perfilVisible} from './usuario.js?v=24';
+import {perfilVisible} from './usuario.js?v=80';
 import { almacen } from './almacenamiento.js?v=15';
 // Mimo: avisos, rescates y perfil personal. Prototipo local sin permisos reales.
 import { h } from './seguridad.js?v=15';
-import { cargarMascotas, nuevoId, fechaLocal } from './mascotas.js?v=15';
+import { cargarMascotas, nuevoId, fechaLocal } from './mascotas.js?v=80';
 import { validarArchivo, guardarArchivo, leerArchivo, borrarArchivo } from './multimedia.js?v=15';
 const opcionesAyuda = ['Adopción','Hogar provisorio','Apadrinamiento','Insumos','Traslado'];
 const key = 'mimo_ayuda_v1';

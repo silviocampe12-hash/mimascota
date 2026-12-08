@@ -1,7 +1,7 @@
 // Pantalla de Inicio y acceso a Paseos.
 // Solo lee los registros privados ya disponibles en la cuenta: no guarda ni publica datos.
 import { h } from './seguridad.js?v=15';
-import { cargarMascotas, fechaLocal, obtenerMascotaSeleccionadaId } from './mascotas.js?v=55';
+import { cargarMascotas, fechaLocal, obtenerMascotaSeleccionadaId } from './mascotas.js?v=80';
 import { miniaturaMascota } from './foto-mascota.js?v=48';
 
 const nodo = (etiqueta, clase, ...hijos) => h(etiqueta, clase ? {class:clase} : {}, ...hijos);

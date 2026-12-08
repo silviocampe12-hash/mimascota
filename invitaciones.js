@@ -1,4 +1,4 @@
-import {vetRpc,panelVeterinario} from './veterinarios.js?v=58';
+import {vetRpc,panelVeterinario} from './veterinarios.js?v=80';
 import { sb, resultado, REDIRECT_URL } from './supabase.js?v=11';
 import { h } from './seguridad.js?v=15';
 import {panelGestion,misGrupos,rpcPerfiles} from './perfiles-v17.js?v=47';

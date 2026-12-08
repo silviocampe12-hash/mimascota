@@ -1,7 +1,7 @@
 // Centro de avisos: reutiliza las autorizaciones y los registros de lectura existentes.
 import {h} from './seguridad.js?v=15';
 import {sb,resultado} from './supabase.js?v=11';
-import {calcularAvisos} from './avisos-mascotas.js?v=30';
+import {calcularAvisos} from './avisos-mascotas.js?v=80';
 import {misNotificacionesRescates,marcarNotificacionRescate} from './rescate-api.js?v=2';
 const arr=x=>Array.isArray(x)?x:[];
 const turnos=(accion,datos={})=>resultado(sb.rpc('mimo_turnos_extra',{accion,datos}));

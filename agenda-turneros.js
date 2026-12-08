@@ -1,11 +1,11 @@
 // Registro seguro de turnos en la agenda privada de una mascota.
 // Los turnos de prueba se marcan explícitamente y nunca se presentan como atención real.
-import {cargarMascotas,guardarMascotas} from './mascotas.js?v=54';
+import {cargarMascotas,guardarMascotas} from './mascotas.js?v=80';
 
 function reflejar(mascotas,t,{soloVinculados=false}={}){
  const id='mimo-turno-'+t.id,ligadas=mascotas.filter(m=>(m.agenda||[]).some(a=>a.id===id||a.turnoId===t.id));
  const porNombre=mascotas.filter(m=>m.nombre.toLowerCase()===String(t.mascotaNombre||'').toLowerCase());
- const mascota=ligadas.length===1?ligadas[0]:ligadas.length>1?null:soloVinculados?null:mascotas.find(m=>m.id===t.mascotaId)||(porNombre.length===1?porNombre[0]:null);
+ const mascota=ligadas.length===1?ligadas[0]:ligadas.length>1?null:soloVinculados?null:(t.mascotaId?mascotas.find(m=>m.id===t.mascotaId):porNombre.length===1?porNombre[0]:null);
  if(!mascota)return null;
  const tipo=t.tipo==='paseador'?'Paseo':t.tipo==='peluqueria'?'Peluquería':'Consulta';
  const estado=({pendiente:'Pendiente de aprobación',confirmado:'Confirmado',reservado:'Confirmado',rechazado:'Rechazado',cancelado:'Cancelado',vencido:'Vencido',completado:'Completado',atendido:'Completado'})[t.estado]||'Pendiente';

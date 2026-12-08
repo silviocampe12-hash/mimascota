@@ -1,17 +1,17 @@
-import {selectorMusica,controlMusica,musicaDisponible,guardarMusica,detenerMusica} from './musica.js?v=1';
-import { esAdmin } from './sesion.js?v=63';
+import {selectorMusica,controlMusica,musicaDisponible,guardarMusica,detenerMusica} from './musica.js?v=80';
+import { esAdmin } from './sesion.js?v=80';
 import { datosMascotaPublica,rpcPerfiles } from './perfiles-v17.js?v=47';
 import {audienciaPredeterminada,opcionesAudiencia,audienciaValida} from './audiencia-publicaciones.js?v=52';
 import { almacen,cuentaAlmacen } from './almacenamiento.js?v=15';
-import { obtenerMascotaSeleccionadaId } from './mascotas.js?v=55';
-import { nombreMascotaLink,fuentePublicaciones,subirMediaPublicacion,leerMediaPublicacion,guardarPublicacionNube,borrarPublicacionNube,moderarPublicacion,esVideoPublicacion,menuPublicacionPropia } from './mascota-social.js?v=53';
+import { obtenerMascotaSeleccionadaId } from './mascotas.js?v=80';
+import { nombreMascotaLink,fuentePublicaciones,subirMediaPublicacion,leerMediaPublicacion,guardarPublicacionNube,borrarPublicacionNube,moderarPublicacion,esVideoPublicacion,menuPublicacionPropia } from './mascota-social.js?v=80';
 // Comunidad y perfiles consumen la misma fuente de publicaciones; las interacciones conservan su almacenamiento local.
 import { h } from './seguridad.js?v=15';
 import { POSTS } from './datos.js';
-import { avatar, huella, nuevoId } from './mascotas.js?v=55';
-import { perfilVisible } from './usuario.js?v=24';
+import { avatar, huella, nuevoId } from './mascotas.js?v=80';
+import { perfilVisible } from './usuario.js?v=80';
 import { miniaturaMascota } from './foto-mascota.js?v=48';
-import {leerFeedPerritos} from './perritos-comunitarios.js?v=1';
+import {leerFeedPerritos} from './perritos-comunitarios.js?v=80';
 import { preferenciasComunidad } from './preferencias-comunidad.js?v=53';
 import { validarArchivo, guardarArchivo, leerArchivo, borrarArchivo } from './multimedia.js?v=15';
 const KEY='mimo_comunidad_v1';

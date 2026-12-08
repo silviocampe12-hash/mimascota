@@ -2,7 +2,7 @@ import {sb,resultado} from './supabase.js?v=11';
 // La misma foto pública encuadrada se utiliza en Mis mascotas y en la ficha pública.
 import {h} from './seguridad.js?v=15';
 import {rpcPerfiles} from './perfiles-v17.js?v=47';
-import {avatar} from './mascotas.js?v=54';
+import {avatar} from './mascotas.js?v=80';
 import {leerArchivo} from './multimedia.js?v=15';
 const valido=s=>typeof s==='string'&&s.length<=180000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(s);
 const SIZE=320;
