@@ -1,3 +1,4 @@
+import {leerMusicas,selectorMusica,guardarMusica,controlMusica,detenerMusica} from './musica.js?v=1';
 import {opcionesAudiencia,audienciaValida} from './audiencia-publicaciones.js?v=52';
 // Perfil social de mascotas: publicaciones autorizadas y archivos separados de la información clínica.
 import {h} from './seguridad.js?v=15';
@@ -61,10 +62,11 @@ export async function borrarPublicacionNube(p){
 }
 export async function leerPublicacionesNube(accion='mios',datos={}){
  const items=accion==='feed_local'?await resultado(sb.rpc('mimo_feed_local_v1')):await rpc(accion,datos);
+ const musica=await leerMusicas(lista(items));
  return lista(items).map(p=>{
   const galeria=p.propio&&String(p.id).startsWith('gal-')&&p.media?.[0]?.id;
   // Mantener la clave histórica de las interacciones de la galería.
-  return {...p,origen:galeria?'galeria':undefined,postId:p.id,id:galeria?'gal:'+p.mascotaId+':'+p.media[0].id:p.propio?p.id:'nube:'+p.propietario+':'+p.id,remote:true,autorId:p.propietario+':'+p.mascotaId,mascota:p.autor,visibilidad:p.audiencia==='solo_yo'?'Privada':'Comunidad',media:lista(p.media).map(m=>({...m,ruta:ruta(p.propietario,p.id,m.id)}))};
+  return {...p,musica:musica.get(p.propietario+':'+p.id)||null,origen:galeria?'galeria':undefined,postId:p.id,id:galeria?'gal:'+p.mascotaId+':'+p.media[0].id:p.propio?p.id:'nube:'+p.propietario+':'+p.id,remote:true,autorId:p.propietario+':'+p.mascotaId,mascota:p.autor,visibilidad:p.audiencia==='solo_yo'?'Privada':'Comunidad',media:lista(p.media).map(m=>({...m,ruta:ruta(p.propietario,p.id,m.id)}))};
  });
 }
 export async function sincronizarPublicacionAnterior(p,{existente,restaurar=false}={}){
@@ -208,10 +210,13 @@ export function menuPublicacionPropia(p,actualizar){
   const msg=h('p',{role:'status'}),dialog=h('dialog',{class:'mascota-media-dialog mimo-post-dialog','aria-label':accion});
   const cerrar=()=>dialog.close();
   const texto=h('textarea',{rows:4,maxlength:2000,name:'texto','aria-label':'Texto de la publicación'},p.texto||'');
+  const selector=accion==='Cambiar música'?selectorMusica(p.musica):null;
+  if(selector)selector.elemento.open=true;
   const vis=h('select',{name:'audiencia','aria-label':'Visibilidad'},opcionesAudiencia.map(([v,t])=>h('option',{value:v,selected:v===audienciaAnterior(p)},t)));
   const guardar=btn(accion==='Borrar'?'Borrar publicación':'Guardar',async()=>{guardar.disabled=true;try{
     const actual=await publicacionGestionable(p);
     if(accion==='Borrar'){await borrarPublicacionNube(actual);}
+    else if(accion==='Cambiar música'){if(!lista(actual.media).length)throw Error('Solo se puede añadir música a fotos o videos.');await guardarMusica(clavePost(actual),selector.valor());}
     else{
       const body=accion==='Editar'?texto.value.trim():actual.texto||'',aud=accion==='Cambiar visibilidad'?vis.value:audienciaAnterior(actual);
       if(!audienciaValida(aud)||(!lista(actual.media).length&&!body))throw Error('Completá el texto y la visibilidad.');
@@ -219,16 +224,16 @@ export function menuPublicacionPropia(p,actualizar){
     }
   }catch(e){msg.textContent=e.message;guardar.disabled=false;return;}
     cerrar();try{await actualizar();}catch(e){alert('Cambio guardado. Volvé a abrir el perfil para actualizar la vista.');}});
-  dialog.append(h('h2',{},accion),accion==='Editar'?h('label',{class:'mimo-campo'},'Texto',texto):accion==='Cambiar visibilidad'?h('label',{class:'mimo-campo'},'Quién puede ver esta publicación',vis):nota('Se quitará la publicación y sus adjuntos compartidos. La galería privada no se elimina.'),msg,h('div',{class:'mimo-post-dialog-acciones'},guardar,btn('Cancelar',cerrar)));
-  dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
+  dialog.append(h('h2',{},accion),accion==='Editar'?h('label',{class:'mimo-campo'},'Texto',texto):accion==='Cambiar visibilidad'?h('label',{class:'mimo-campo'},'Quién puede ver esta publicación',vis):accion==='Cambiar música'?selector.elemento:nota('Se quitará la publicación y sus adjuntos compartidos. La galería privada no se elimina.'),msg,h('div',{class:'mimo-post-dialog-acciones'},guardar,btn('Cancelar',cerrar)));
+  dialog.addEventListener('close',()=>{detenerMusica();dialog.remove();},{once:true});document.body.append(dialog);dialog.showModal();
  };
- for(const accion of ['Editar','Cambiar visibilidad','Borrar'])opciones.append(btn(accion,()=>actuar(accion)));
+ for(const accion of ['Editar','Cambiar visibilidad',...(lista(p.media).length?['Cambiar música']:[]),'Borrar'])opciones.append(btn(accion,()=>actuar(accion)));
  menu.append(opciones);return menu;
 }
 
 function abrirMedia(item,actualizar){
- const dialog=h('dialog',{class:'mascota-media-dialog','aria-label':'Ver archivo'},h('div',{class:'mascota-media-dialog-head'},h('strong',{},item.autor||'Foto o video'),btn('Cerrar',()=>{if(typeof dialog.close==='function')dialog.close();else dialog.remove();},{'aria-label':'Cerrar archivo'})),mediaNode(item.media,{video:true}),item.texto?h('p',{},item.texto):null,item.post?resumenInteracciones(item.post):null,item.etiqueta?nota(item.etiqueta):null,item.post?.propio&&actualizar?menuPublicacionPropia(item.post,async()=>{if(dialog.open)dialog.close();await actualizar();}):null);
- dialog.addEventListener('close',()=>dialog.remove(),{once:true});document.body.append(dialog);if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
+ const dialog=h('dialog',{class:'mascota-media-dialog','aria-label':'Ver archivo'},h('div',{class:'mascota-media-dialog-head'},h('strong',{},item.autor||'Foto o video'),btn('Cerrar',()=>{if(typeof dialog.close==='function')dialog.close();else dialog.remove();},{'aria-label':'Cerrar archivo'})),mediaNode(item.media,{video:true}),controlMusica(item.post?.musica),item.texto?h('p',{},item.texto):null,item.post?resumenInteracciones(item.post):null,item.etiqueta?nota(item.etiqueta):null,item.post?.propio&&actualizar?menuPublicacionPropia(item.post,async()=>{if(dialog.open)dialog.close();await actualizar();}):null);
+ dialog.addEventListener('close',()=>{detenerMusica();dialog.remove();},{once:true});document.body.append(dialog);if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
 }
 function grilla(items,reels=false,actualizar=null){
  if(!items.length)return nota(reels?'Todavía no hay reels.':'Todavía no hay fotos.');

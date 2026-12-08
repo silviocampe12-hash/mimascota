@@ -53,7 +53,7 @@ test('Los tres documentos comparten una navegación de siete accesos', () => {
     const triggers=[...html.matchAll(/data-menu="([^"]+)"/g)].map(m=>m[1]);
     assert.ok(triggers.every(x=>panels.includes(x)), 'panel sin destino en '+p);
     assert.match(pie,/data-nav="inicio"/);
-    assert.match(pie,/data-nav="paseos"/);
+    assert.match(pie,/data-nav="turnos"/);
     assert.match(pie,/mimo-urgencias/);
   }
   assert.match(leer('menu-v14.css'),/grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/);
@@ -61,9 +61,9 @@ test('Los tres documentos comparten una navegación de siete accesos', () => {
 test('HTML carga el mismo menú y la misma paleta', () => {
   for(const p of ['index.html','social-v13.html','invitaciones.html']){
     const c=leer(p);
-    assert.match(c,/menu-unificado\.js\?v=56/);
+    assert.match(c,/menu-unificado\.js\?v=80/);
     assert.match(c,/menu-v14\.css\?v=32/);
-    assert.match(c,/paletas\.css\?v=59/);
+    assert.match(c,/paletas\.css\?v=80/);
   }
 });
 
@@ -156,15 +156,13 @@ test('El menú superior tiene exactamente tres grupos sin Inicio duplicado', () 
   }
   assert.doesNotMatch(panel,/<a[^>]*>Inicio<\/a>/);
   const enlaces=[...panel.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(m=>({href:m[1],nombre:m[2]}));
-  assert.equal(enlaces.length,10);
+  assert.equal(enlaces.length,7);
   const buscados=[
    ['Buscar personas y mascotas','./social-v13.html?vista=buscar'],
    ['Mensajes','./social-v13.html?vista=mensajes'],
-   ['Adopción y ayuda',pagina.endsWith('/')?'#ayuda':'./#ayuda'],
-   ['Rescatistas y protectoras',pagina.endsWith('/')?'#rescatistas':'./#rescatistas'],
-   ['Perfiles institucionales','./invitaciones.html'],
+   ['Protección animal',pagina.endsWith('/')?'#proteccion':'./#proteccion'],
+   ['Gestión profesional e institucional','./invitaciones.html'],
    ['Mi perfil',pagina.endsWith('/')?'#persona':'./#persona'],
-   ['Mis turnos',pagina.endsWith('/')?'#turnos':'./#turnos'],
    ['Configuración',pagina.endsWith('/')?'#configuracion':'./#configuracion'],
    ['Administración',pagina.endsWith('/')?'#admin':'./#admin']
   ];

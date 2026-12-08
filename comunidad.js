@@ -1,3 +1,4 @@
+import {selectorMusica,controlMusica,musicaDisponible,guardarMusica,detenerMusica} from './musica.js?v=1';
 import { esAdmin } from './sesion.js?v=63';
 import { datosMascotaPublica,rpcPerfiles } from './perfiles-v17.js?v=47';
 import {audienciaPredeterminada,opcionesAudiencia,audienciaValida} from './audiencia-publicaciones.js?v=52';
@@ -170,6 +171,7 @@ export function crearComunidad(render){
     const inicial=p?(audienciaValida(p.audiencia)?p.audiencia:p.visibilidad==='Comunidad'?'publico':'solo_yo'):audienciaPredeterminada();
     const selectorVisibilidad=h('select',{name:'audiencia',required:true},opcionesAudiencia.map(([v,t])=>option(v,inicial,t)));
     const campoVisibilidad=label('Visibilidad de esta publicación',selectorVisibilidad);
+    const musica=selectorMusica(p?.musica||null);
     const textoInput=h('textarea',{name:'texto',rows:3,maxlength:2000,'aria-label':'Texto de la publicación'},p?.texto||'');
     const f=h('form',{class:'social-editor',onsubmit:intentar(async e=>{
       e.preventDefault();const form=e.currentTarget,b=form.querySelector('button[type=submit]');if(b.disabled)return;
@@ -177,6 +179,8 @@ export function crearComunidad(render){
       try{
         const d=new FormData(form),body=texto(d.get('texto')),seleccionados=[...files];
         let t=p?.formato||detectarFormato(seleccionados);
+        const seleccionMusical=musica.valor();if(seleccionMusical&&t==='Texto')throw Error('La música acompaña fotos o videos.');
+        if(seleccionMusical&&!await musicaDisponible())throw Error('La música todavía no está habilitada en el servidor. Quitá la selección para publicar sin música.');
         if(t==='Texto'&&!body)throw Error('Escribí algo o adjuntá una foto o un video.');
         const m=fuentes().mascotas.find(x=>x.id===d.get('mascota'));if(!m)throw Error('Seleccioná una mascota registrada.');
         if(!p&&t==='Video')t=await revisarVideo(seleccionados[0]);
@@ -184,12 +188,12 @@ export function crearComunidad(render){
         const audiencia=d.get('audiencia');if(!audienciaValida(audiencia))throw Error('Seleccioná una visibilidad válida.');
         const post={id:p?.postId||p?.id||nuevoPostId,autorId:'local',propio:true,mascotaId:m.id,formato:t,texto:body,media:p?.media||nuevos,fecha:p?.fecha||new Date().toISOString(),
           audiencia,visibilidad:audiencia==='solo_yo'?'Privada':'Comunidad',comentarios:preferenciasComunidad().comentarios};
-        if(!p||p.remote){await guardarPublicacionNube(post);}else{cambiar('posts',cargarComunidad().posts.map(x=>x.id===p.id?post:x));}persistido=true;editId=null;compositorAbierto=false;filtro={seguidos:'Todos',tipo:'Todos'};q='';location.hash=audiencia==='solo_yo'||!preferenciasComunidad().mostrar?'mascota/'+encodeURIComponent(m.id):'social';
+        if(!p||p.remote){await guardarPublicacionNube(post);if(seleccionMusical||p?.musica){try{await guardarMusica(post.id,seleccionMusical);}catch(e){alert('La publicación quedó guardada, pero no se pudo guardar su música. Podés volver a intentarlo desde sus opciones. '+e.message);}}}else{cambiar('posts',cargarComunidad().posts.map(x=>x.id===p.id?post:x));}persistido=true;detenerMusica();editId=null;compositorAbierto=false;filtro={seguidos:'Todos',tipo:'Todos'};q='';location.hash=audiencia==='solo_yo'||!preferenciasComunidad().mostrar?'mascota/'+encodeURIComponent(m.id):'social';
       }catch(err){// No borrar adjuntos de nube ante una respuesta de guardado ambigua.
         throw err;}finally{b.disabled=false;}
     })},h('div',{class:'social-compositor'},textoInput,p?null:boton),p?null:menu,galeria,camara,grabar,adjuntos,
       p&&p.media.length?nota('Podés editar el texto y las opciones. Los archivos adjuntos se conservan.'):null,
-      campoMascota,campoVisibilidad,
+      musica.elemento,campoMascota,campoVisibilidad,
       fila(h('button',{type:'submit',class:'btn'},p?'Guardar cambios':'Publicar'),btn('Cancelar',()=>{editId=null;compositorAbierto=false;location.hash='social';})));
     return card(h('h2',{},p?'Editar publicación':'Crear publicación'),f);
   }
@@ -204,7 +208,7 @@ export function crearComunidad(render){
   }
   function publicacion(p,ctx){
     const acciones=()=>{if(p.comunitario)return h('div',{class:'social-interacciones'},h('a',{href:'#perritos/'+encodeURIComponent(p.perritoSlug),class:'chip'},'Ver ficha comunitaria'),nota('Interacciones comunitarias disponibles en una próxima versión.'));const liked=estado.likes.includes(p.id),saved=estado.guardados.includes(p.id),count=estado.comentarios.filter(x=>x.post===p.id).length;return h('div',{class:'social-interacciones'},h('button',{type:'button',class:'me-gusta','aria-pressed':String(liked),onclick:toggle('likes',p.id),'aria-label':'Dar o quitar huellita'},huella(p.avatarPet?.tipo||p.avatarPet?.especie||'perro'),String((p.baseLikes||0)+(liked?1:0))),btn(`Comentarios (${count})`,()=>{comentando=comentando===p.id?null:p.id;actualizarLocal();},{'aria-expanded':String(comentando===p.id)}),btn(saved?'★':'☆',toggle('guardados',p.id),{class:'social-accion social-favorito','aria-label':saved?'Quitar de favoritos':'Añadir a favoritos',title:saved?'Quitar de favoritos':'Añadir a favoritos','aria-pressed':String(saved)}),p.propio?menuPublicacionPropia(p,()=>{const y=window.scrollY;render();requestAnimationFrame(()=>window.scrollTo(0,y));}):h('details',{class:'social-menu'},h('summary',{'aria-label':'Más opciones'},'⋮'),fila(p.remote&&esAdmin()?btn('Eliminar como administrador',quitar(p)):null,btn('Ocultar',toggle('ocultos',p.id)),btn('Denunciar',reportar(p)))));};
-    const articulo=card(autor(p),p.media.length?h('div',{class:p.formato==='Fotos'&&p.media.length>1?'social-fotos':'social-contenido'},p.media.map(m=>medio(m,p.formato==='Reel'))):null,p.texto?.trim()?h('p',{class:p.media.length?'social-texto social-pie':'social-texto'},p.texto):null,p.origen==='galeria'?h('a',{href:'#mascota'},'Gestionar desde Mi mascota'):null,acciones(),comentando===p.id?comentarios(p,ctx):null);
+    const articulo=card(autor(p),controlMusica(p.musica),p.media.length?h('div',{class:p.formato==='Fotos'&&p.media.length>1?'social-fotos':'social-contenido'},p.media.map(m=>medio(m,p.formato==='Reel'))):null,p.texto?.trim()?h('p',{class:p.media.length?'social-texto social-pie':'social-texto'},p.texto):null,p.origen==='galeria'?h('a',{href:'#mascota'},'Gestionar desde Mi mascota'):null,acciones(),comentando===p.id?comentarios(p,ctx):null);
     articulo.actualizar=(forzarComentario=false)=>{
       articulo.querySelector('.social-interacciones')?.replaceWith(acciones());
       const seguir=articulo.querySelector('.social-seguir');
