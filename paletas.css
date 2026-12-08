@@ -702,3 +702,42 @@ nav.mimo-nav #menu-perfil .mimo-accesos-rapidos .mimo-fondo-rapido{
 :root[data-mimo-fondo="si"][data-tema="oscuro"] #vista .mimo-comunidad-barra :is(.mimo-comunidad-icono,.mimo-comunidad-publicar,.social-filtrar){
  color:var(--mimo-accent)!important
 }
+
+/* v90: fondo de mayor resolución; vidrio suave solo en las barras.
+   Se conserva el área de scroll recortada entre las barras de v89. */
+:root[data-mimo-fondo="si"]{
+ --mimo-fondo-velo:rgba(255,248,235,.18);
+ --mimo-fondo-barra-velo:rgba(255,248,235,.22);
+ --mimo-fondo-imagen:image-set(url("./img/fondos/claro.avif?v=90") type("image/avif") 1x,url("./img/fondos/claro.jpg?v=89") type("image/jpeg") 1x);
+}
+:root[data-mimo-fondo="si"][data-tema="oscuro"]{
+ --mimo-fondo-velo:rgba(16,14,12,.08);
+ --mimo-fondo-barra-velo:rgba(16,14,12,.18);
+ --mimo-fondo-imagen:image-set(url("./img/fondos/oscuro.avif?v=90") type("image/avif") 1x,url("./img/fondos/oscuro.jpg?v=89") type("image/jpeg") 1x);
+}
+/* Si image-set con type no está soportado, conservar el JPEG original. */
+@supports not (background-image:image-set(url("x.avif") type("image/avif") 1x)){
+ :root[data-mimo-fondo="si"]{--mimo-fondo-imagen:url("./img/fondos/claro.jpg?v=89")}
+ :root[data-mimo-fondo="si"][data-tema="oscuro"]{--mimo-fondo-imagen:url("./img/fondos/oscuro.jpg?v=89")}
+}
+/* El filtro se aplica a una capa independiente, no al banner ni a los botones.
+   Así no cambia el bloque de referencia de los menús posicionados. */
+:root[data-mimo-fondo="si"] body.mimo-menu-activo nav.mimo-nav::before,
+:root[data-mimo-fondo="si"] body.mimo-menu-activo nav.mimo-nav .mimo-top::before,
+:root[data-mimo-fondo="si"] body.mimo-comunidad-activa #vista>.social-comunidad>.mimo-comunidad-barra::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:var(--mimo-fondo-barra-velo);
+ -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+}
+:root[data-mimo-fondo="si"] body.mimo-comunidad-activa #vista>.social-comunidad>.mimo-comunidad-barra{
+ isolation:isolate;
+}
+/* Mantener contraste del texto de navegación sin colorear el fondo central. */
+:root[data-mimo-fondo="si"]:not([data-tema="oscuro"]) body.mimo-menu-activo nav.mimo-nav>.mimo-bottom>:is(a,button):not(.mimo-urgencias),
+:root[data-mimo-fondo="si"]:not([data-tema="oscuro"]) #vista .mimo-comunidad-barra :is(.mimo-comunidad-publicar,.mimo-comunidad-icono,.social-filtrar){
+ color:#512b13!important;text-shadow:0 1px 3px #fff8eb,0 0 5px #fff8eb;
+}
+:root[data-mimo-fondo="si"]:not([data-tema="oscuro"]) nav.mimo-nav>.mimo-bottom>a[aria-current="page"],
+:root[data-mimo-fondo="si"]:not([data-tema="oscuro"]) nav.mimo-nav>.mimo-bottom>button[data-current="true"]{
+ color:#873900!important;
+}
