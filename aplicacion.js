@@ -20,7 +20,7 @@ import { esAdmin, verificar, salir } from './sesion.js?v=80'
 import { crearEspeciales } from './perfiles-especiales.js?v=60'
 
 import { misTurnosVista } from './turnos.js?v=80'
-import {vistaPerritosComunitarios,limpiarPerritosComunitarios} from './perritos-comunitarios.js?v=80'
+import {vistaPerritosComunitarios,limpiarPerritosComunitarios} from './perritos-comunitarios.js?v=82'
 import {turneroServicios} from './turneros-servicios.js?v=80'
 
 import { limpiarMediosSociales } from './mascota-social.js?v=80'

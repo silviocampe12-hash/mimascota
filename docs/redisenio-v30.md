@@ -7,3 +7,5 @@ Pendientes de validación: pruebas de navegador autenticado en móvil/escritorio
 Referencias de módulos actualizadas a ?v=80 para que el estado de sesión y las vistas nuevas no se carguen como instancias separadas. Las pruebas históricas de navegación se adaptaron a los destinos nuevos. La sintaxis JS se revisó y las seis pistas generaron cabeceras y muestras PCM válidas en una comprobación aislada; esto no reemplaza las pruebas completas de navegador y del servidor.
 
 Corrección publicitaria: se restauraron exactamente los tres banners y la rotación original; los accesos de tema y notificaciones están al comienzo del menú para no superponer los anuncios. No modificar la cabecera publicitaria sin autorización.
+
+Huellitas v30 (revisión visual): diseño editorial con portada ilustrada, estadísticas de la ciudad, fichas de dos columnas en móvil, necesidades destacadas, novedades, mapa y ficha individual rediseñados. Las ilustraciones son originales y decorativas, no fotografías ni retratos reales. No se altera la base de datos, los banners ni las demás pantallas.

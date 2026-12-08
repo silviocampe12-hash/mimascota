@@ -11,7 +11,7 @@ import { POSTS } from './datos.js';
 import { avatar, huella, nuevoId } from './mascotas.js?v=80';
 import { perfilVisible } from './usuario.js?v=80';
 import { miniaturaMascota } from './foto-mascota.js?v=48';
-import {leerFeedPerritos} from './perritos-comunitarios.js?v=80';
+import {leerFeedPerritos} from './perritos-comunitarios.js?v=82';
 import { preferenciasComunidad } from './preferencias-comunidad.js?v=53';
 import { validarArchivo, guardarArchivo, leerArchivo, borrarArchivo } from './multimedia.js?v=15';
 const KEY='mimo_comunidad_v1';
