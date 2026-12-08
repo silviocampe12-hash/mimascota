@@ -1,12 +1,10 @@
-# Biblioteca musical de Mimos — Pixabay
+# Biblioteca de Mimos · selección Free Music Archive
 
-Acceso oficial: https://pixabay.com/es/music/
+Catálogo inicial de cuatro pistas CC0 1.0 de Monplaisir, verificadas individualmente en FMA el 8/12/2026. Los archivos MP3 de origen se identificaron mediante las fichas de Wikimedia Commons. La música se reproduce desde la fuente pública; no se copian archivos ni se usa una API de búsqueda global. Las pistas y sus duraciones tienen una lista fija en musica.js y en el SQL de servidor. Si la fuente cambia o deja de servir audio, revisar y alojar una copia autorizada propia. El uso de la licencia CC0 no garantiza la disponibilidad del servidor ni ausencia de derechos de terceros.
 
-Licencia: https://pixabay.com/service/terms/ (sección 5).
-API pública: https://pixabay.com/api/docs/
+- Free To Use 1 — Monplaisir — [Licencia y origen](https://freemusicarchive.org/music/Monplaisir/Free_To_Use/Monplaisir_-_Free_To_Use_-_01_Free_To_Use_1/)
+- No need to — Monplaisir — [Licencia y origen](https://freemusicarchive.org/music/Monplaisir/Fifty_seconds_of_rain/Monplaisir_-_Fifty_seconds_of_rain_-_01_No_need_to/)
+- Close to you — Monplaisir — [Licencia y origen](https://freemusicarchive.org/music/Monplaisir/Fifty_seconds_of_rain/Monplaisir_-_Fifty_seconds_of_rain_-_02_Close_to_you/)
+- Level 2 — Monplaisir — [Licencia y origen](https://freemusicarchive.org/music/Monplaisir/Ride_Out_OST/Monplaisir_-_Ride_Out_OST_-_02_Level_2/)
 
-Revisado el 8 de diciembre de 2026. La API documentada ofrece imágenes y videos, no búsqueda de audio. No descargar ni copiar masivamente pistas; no alojar archivos de Pixabay como biblioteca redistribuible sin autorización específica. El permiso para incorporar música en una obra creativa no implica autorización para ofrecer la pista aislada a terceros.
-
-Esta carpeta contiene el acceso a la biblioteca oficial, no archivos de audio. Para habilitar una biblioteca dentro de Mimos se necesita autorización para ese modelo de uso, catálogo de pistas y derechos verificables. Registrar título, autor, URL de origen, licencia, fecha y comprobante de autorización antes de incorporar cada pista. No utilizar URLs temporales ni automatizar extracción.
-
-El catálogo instrumental original de Mimos y su persistencia no se modifican. Las pistas externas no se ofrecen como seleccionables.
+La migración `docs/musica-servidor-v30.sql` es un borrador no aplicado; para publicar con música debe validarse y habilitarse en Supabase. No se cambia la base de datos de producción.

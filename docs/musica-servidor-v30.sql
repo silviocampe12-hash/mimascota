@@ -4,12 +4,12 @@ begin;
 create table if not exists mimo_mascota_social_privado.musica_publicacion (
  propietario uuid not null,
  id text not null,
- pista text not null check(pista in ('mimo-alegria','mimo-juntos','mimo-aventura','mimo-calma','mimo-celebra','mimo-recuerdo')),
+ pista text not null check(pista in ('mimo-alegria','mimo-juntos','mimo-aventura','mimo-calma','mimo-celebra','mimo-recuerdo','fma-free-to-use-1','fma-no-need-to','fma-close-to-you','fma-level-2')),
  inicio integer not null check(inicio>=0),
  duracion integer not null check(duracion between 10 and 30),
  volumen integer not null check(volumen between 0 and 100),
  original integer not null check(original between 0 and 100),
- check(inicio+duracion<=60),
+ check(inicio+duracion<=case pista when 'fma-free-to-use-1' then 192 when 'fma-no-need-to' then 121 when 'fma-close-to-you' then 136 when 'fma-level-2' then 54 else 60 end),
  primary key(propietario,id),
  foreign key(propietario,id) references mimo_mascota_social_privado.publicaciones(propietario,id) on delete cascade
 );
