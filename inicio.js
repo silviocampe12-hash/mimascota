@@ -16,7 +16,7 @@ function leerMascotas() {
   try { return {mascotas:cargarMascotas(),error:null}; }
   catch (error) { return {mascotas:[],error:error.message||'No se pudieron cargar los datos'}; }
 }
-function ficha(m,seccion='Fotos') {
+function ficha(m,seccion='Datos') {
   return './?mascota='+encodeURIComponent(m.id)+'&seccion='+encodeURIComponent(seccion)+'#mascota';
 }
 const diaValido = valor => /^\d{4}-\d{2}-\d{2}$/.test(valor||'');

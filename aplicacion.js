@@ -1,9 +1,10 @@
+import {vistaAvisos} from './avisos-centro.js?v=1';
 import {directorioVeterinario} from './veterinarios.js?v=59';
 import {aparienciaVista} from './apariencia.js?v=42';
 import {configuracionVista} from './configuracion.js?v=3';
 // Mimo · router, estado y vistas
 import { h, limpiar, numero, leer, guardar } from './seguridad.js?v=15'
-import { VETS, PRODUCTOS } from './datos.js'
+import { PRODUCTOS } from './datos.js'
 import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=58'
 import { crearVistaGuardias } from './guardias.js?v=58'
 import { crearAyuda } from './ayuda.js?v=54'
@@ -51,9 +52,8 @@ const chips = (lista, actual, alElegir) => h('div', { class: 'fila' }, lista.map
 const centro=(titulo,descripcion,items)=>h('section',{class:'mimo-pila'},h('h1',{},titulo),h('p',{class:'suave'},descripcion),h('div',{class:'mimo-centro-grid'},items.map(([ruta,nombre,detalle])=>h('a',{href:ruta},h('strong',{},nombre),h('small',{},detalle)))));
 const vistas = {
   proteccion:()=>centro('Protección animal','Conocé y ayudá a los animales de tu comunidad.',[
-    ['#perdidos','Perdidos y encontrados','Búsquedas y hallazgos'],['#ayuda','Rescates','Animales que necesitan ayuda'],['#perritos','Huellitas del barrio','Mascotas comunitarias'],['#rescatistas','Protectoras y rescatistas','Organizaciones y voluntariado'],['./social-v13.html?vista=eventos','Eventos y campañas','Jornadas abiertas y actividades'],['#rescate/mapa','Avistamientos','Mapa de búsquedas']]),
-  avisos:()=>centro('Notificaciones','Consultá tus avisos por categoría.',[
-    ['#turnos','Turnos','Reservas y avisos'],['#inicio','Cuidados','Agenda y salud'],['#rescate/notificaciones','Protección animal','Novedades de casos'],['./social-v13.html?vista=mensajes','Mensajes','Conversaciones']]),
+    ['#perdidos','Perdidos y encontrados','Búsquedas y hallazgos'],['#ayuda','Rescates','Animales que necesitan ayuda'],['#adopciones','Adopciones','Avisos de búsqueda de hogar responsable'],['#perritos','Huellitas del barrio','Mascotas comunitarias'],['#rescatistas','Protectoras y rescatistas','Organizaciones y voluntariado'],['./social-v13.html?vista=eventos','Eventos y campañas','Jornadas abiertas y actividades'],['#rescate/mapa','Avistamientos','Mapa de búsquedas']]),
+  avisos:vistaAvisos,
   inicio: vistaInicio,
   paseos: vistaPaseos,
   social: comunidad.vista,
@@ -64,8 +64,8 @@ const vistas = {
   mapa: () => h('section', {},
     h('h1', {}, 'Mapa'),
     h('p', { class: 'suave', id:'mapa-zona',role:'status' }, 'Centrando el mapa en tu ciudad…'),
-    chips(['Todos', 'Veterinaria', 'Tienda', 'Peluquería', 'Parque'], estado.filtroMapa, (f) => { estado.filtroMapa = f; render() }),
-    h('div', { id: 'mapa', role: 'application', 'aria-label': 'Mapa de lugares para mascotas' })),
+    h('div',{class:'fila'},h('a',{href:'#mapa',class:'chip','aria-current':'page'},'Veterinarias'),h('a',{href:'#rescate/mapa',class:'chip'},'Avistamientos'),h('a',{href:'#perritos',class:'chip'},'Mascotas comunitarias')),
+    h('div', { id: 'mapa', role: 'application', 'aria-label': 'Mapa de lugares para mascotas' }),h('div',{id:'mapa-direcciones'})),
 
   mascota: perfiles.vista,
   turnos: misTurnosVista,
@@ -78,27 +78,14 @@ const vistas = {
   rescatistas: especiales.rescatistas,
   admin,
 
-  catalogo: () => {
-    const marcas = [...new Set(estado.productos.map((p) => p.marca))]
-    const lista = estado.productos.filter((p) => estado.marca === 'Todas' || p.marca === estado.marca)
-    return h('section', {},
-      h('h1', {}, 'Catálogo'),
-      chips(['Todas', ...marcas], estado.marca, (x) => { estado.marca = x; render() }),
-      h('div', { class: 'grilla', style: { marginTop: '1.2rem' } }, lista.map((p) => h('article', { class: 'tarjeta' }, h('p', { class: 'suave' }, p.marca), h('h3', {}, p.nombre), h('p', {}, pesos.format(p.precio))))),
-      h('h2', { style: { marginTop: '2rem' } }, 'Sumar producto'),
-      formulario((d) => agregar('productos', { marca: limpiar(d.marca, 30), nombre: limpiar(d.nombre, 50), precio: numero(d.precio, 0, 9999999) }),
-        campo('marca', 'Marca'), campo('nombre', 'Producto'), campo('precio', 'Precio', { type: 'number', min: 0 })))
-  },
-
-  tienda: () => h('section', {},
-    h('h1', {}, 'Tienda'),
-    h('p', { class: 'pronto' }, 'Estamos armando la tienda. Por ahora podés mirar qué va a tener.'),
-    h('div', { class: 'grilla' }, estado.productos.slice(0, 6).map((p) => h('article', { class: 'tarjeta' }, h('h3', {}, p.nombre), h('p', {}, pesos.format(p.precio)), h('button', { class: 'btn', disabled: true }, 'Disponible pronto'))))),
+  catalogo: () => vistas.tienda(),
+  tienda: () => h('section',{},h('h1',{},'Tienda y catálogo'),h('p',{class:'pronto'},'Catálogo histórico de prueba. No se venden productos ni se toman pedidos.'),h('div',{class:'grilla'},estado.productos.map(p=>h('article',{class:'tarjeta'},h('p',{class:'suave'},'Ejemplo / registro histórico'),h('h3',{},p.nombre),h('p',{},pesos.format(p.precio)))))),
 
   perdidos: () => rescates.vista('perdidos'),
   'perdidos-local': ayuda.perdidos,
   fauna: ayuda.fauna,
   ayuda: () => rescates.vista('ayuda'),
+  adopciones: () => rescates.vista('adopciones'),
   'ayuda-local': ayuda.rescates,
   rescate: () => rescates.vista('rescate'),
   persona: persona.vista,
@@ -121,17 +108,14 @@ const iniciarMapa = async () => {
     if(!c){aviso.textContent='No encontramos tu ciudad. Revisá el país, provincia y ciudad en Mi perfil.';return;}
     if(!movido)actual.setView(c,13);
     aviso.textContent=zona.ciudad+' · '+zona.provincia+' · '+zona.nombrePais;
-    // Los puntos ficticios solo pertenecen a Córdoba capital; nunca se trasladan.
     const normal=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-    if(zona.pais==='AR'&&normal(zona.provincia)==='cordoba'&&normal(zona.ciudad)==='cordoba'){
-      aviso.textContent+=' · Los puntos son ejemplos ficticios, no datos de emergencia.';
-      VETS.filter(v=>estado.filtroMapa==='Todos'||v.tipo===estado.filtroMapa).forEach(v=>L.marker([v.lat,v.lng]).addTo(actual).bindPopup(h('div',{},h('strong',{},v.nombre),h('br'),v.tipo+' · Ejemplo ficticio')));
-    }
     if(['Todos','Veterinaria'].includes(estado.filtroMapa)){
       try{const fichas=await directorioVeterinario();if(mapa!==actual||!el.isConnected)return;
         const clinicas=fichas.map(x=>x.clinica?.datos).filter(d=>d&&d.lat!==''&&d.lng!==''&&d.lat!=null&&d.lng!=null&&Number.isFinite(Number(d.lat))&&Number.isFinite(Number(d.lng))&&Math.abs(Number(d.lat))<=90&&Math.abs(Number(d.lng))<=180&&d.pais===zona.pais&&normal(d.provincia)===normal(zona.provincia)&&normal(d.localidad)===normal(zona.ciudad));
         for(const d of clinicas)L.marker([Number(d.lat),Number(d.lng)]).addTo(actual).bindPopup(h('div',{},h('strong',{},d.nombre),h('p',{},d.direccion),h('a',{href:'#profesionales'},'Directorio veterinario')));
-        if(!clinicas.length)aviso.textContent+=' · Sin clínicas aprobadas con ubicación en esta ciudad.';
+        if(!clinicas.length)aviso.textContent+=' · Sin clínicas aprobadas con coordenadas en esta ciudad.';
+        const nuevos=fichas.filter(x=>x.registroNuevo&&x.estado==='verificado').flatMap(x=>(x.consultorios||[]).filter(c=>normal(c.ciudad)===normal(zona.ciudad)&&normal(c.provincia)===normal(zona.provincia)).map(c=>({nombre:c.nombre,calle:c.calle,ciudad:c.ciudad,provincia:c.provincia})));
+        const dir=document.getElementById('mapa-direcciones');if(dir&&nuevos.length)dir.replaceChildren(h('h2',{},'Direcciones de consultorios verificados'),h('p',{class:'suave'},'Sin coordenadas confirmadas: consultá la dirección pública.'),...nuevos.map(c=>h('article',{class:'tarjeta'},h('strong',{},c.nombre),h('p',{},[c.calle,c.ciudad,c.provincia].join(', ')),h('a',{href:'https://www.openstreetmap.org/search?query='+encodeURIComponent([c.calle,c.ciudad,c.provincia,zona.nombrePais].join(', ')),target:'_blank',rel:'noopener noreferrer'},'Buscar dirección en el mapa'))));
       }catch(e){if(mapa===actual&&el.isConnected)aviso.textContent+=' · No se pudo consultar el directorio verificado.';}
     }
   }catch(e){if(mapa===actual&&el.isConnected)aviso.textContent='No se pudo localizar tu ciudad. Revisá la conexión o desplazá el mapa manualmente.';}

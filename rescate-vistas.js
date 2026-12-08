@@ -25,7 +25,7 @@ export function crearVistasRescate(){
  const ir=hash=>{if(location.hash!==hash)location.hash=hash;else window.dispatchEvent(new Event('hashchange'));}; 
  function salirVista(){limpieza();limpieza=()=>{};mapaLimpieza();mapaLimpieza=()=>{};if(timer){clearInterval(timer);timer=null;}}
  const barra=()=>h('nav',{class:'rescate-barra','aria-label':'Búsquedas comunitarias'},enlace('Búsquedas','#perdidos'),
-   enlace('Rescates','#ayuda'),enlace('📍 Mapa de avistamientos',mapLink),enlace('Siguiendo','#rescate/seguimientos'),
+   enlace('Rescates','#ayuda'),enlace('Adopciones','#adopciones'),enlace('📍 Mapa de avistamientos',mapLink),enlace('Siguiendo','#rescate/seguimientos'),
    enlace('Avisos internos','#rescate/notificaciones'),esAdmin()?enlace('Moderación','#rescate/moderacion'):null);
  function vista(origen='ayuda'){
   salirVista();
@@ -35,10 +35,10 @@ export function crearVistasRescate(){
   root.append(barra());
   let componente;
   if(padre==='rescate'&&accion==='crear'){
-    const f=crearFormularioRescate(()=>ir('#ayuda'),(caso,errores)=>{
+    const adopcion=id==='adopcion';const f=crearFormularioRescate(()=>ir(adopcion?'#adopciones':'#ayuda'),(caso,errores)=>{
       if(errores.length)alert('Aviso publicado, pero algunas fotos no pudieron cargarse. Se pueden reintentar más adelante.');
       ir(casoLink(caso.id));
-    });
+    },{adopcion});
     componente=f.elemento;limpieza=f.limpiar;
   }else if(padre==='rescate'&&accion==='caso'&&id){
     const f=fichaRescate(id,ir);componente=f.elemento;limpieza=f.limpiar;
@@ -53,11 +53,11 @@ export function crearVistasRescate(){
  }
  const vivo=root=>root===activo&&root.isConnected;
  function listado(root,origen){
-  const perdidos=origen==='perdidos';
+  const perdidos=origen==='perdidos',adopcion=origen==='adopciones';
   const panel=h('section',{class:'rescate-stack'},h('header',{class:'rescate-cabecera'},
-   h('h1',{},perdidos?'Perdidos y encontrados':'Rescate y ayuda comunitaria'),
-   nota('Publicaciones entre cuentas reales de MIMOS. Los registros de demostración siguen separados.'),
-   fila(btn('＋ Informar un animal',()=>ir('#rescate/crear'),true),enlace('Mapa de búsquedas',mapLink))),
+   h('h1',{},perdidos?'Perdidos y encontrados':adopcion?'Adopciones responsables':'Rescate y ayuda comunitaria'),
+   nota(adopcion?'Avisos de animales a salvo que buscan hogar. Consultá al responsable: Mimos no verifica por sí solo la aptitud ni autoriza una adopción.':'Publicaciones entre cuentas reales de MIMOS. Los registros de demostración siguen separados.'),
+   fila(btn(adopcion?'＋ Publicar búsqueda de hogar':'＋ Informar un animal',()=>ir(adopcion?'#rescate/crear/adopcion':'#rescate/crear'),true),enlace('Mapa de búsquedas',mapLink))),
    h('label',{class:'rescate-campo'},'Filtrar búsquedas',h('input',{name:'filtrar',type:'search',placeholder:'Animal, localidad o ayuda'})),
    h('div',{class:'rescate-lista'},nota('Consultando avisos…')),
    h('details',{class:'rescate-local'},h('summary',{},'Abrir mis avisos locales anteriores (de prueba)'),
@@ -67,7 +67,7 @@ export function crearVistasRescate(){
   let registros=[],offset=0,acabado=false,cargando=false;
   const pintar=()=>{
    const q=texto(buscar.value).toLocaleLowerCase('es');
-   const items=registros.filter(x=>(!perdidos||['perdido','encontrado'].includes(x.tipo))&&
+   const items=registros.filter(x=>(!perdidos||['perdido','encontrado'].includes(x.tipo))&&(!adopcion||x.tipo==='rescate'&&x.necesidad==='Adopción responsable'&&x.estado!=='cerrado')&&
      [x.especie,x.necesidad,x.localidad_publica].join(' ').toLocaleLowerCase('es').includes(q));
    lista.replaceChildren(...(items.length?items.map(x=>tarjeta(
      fila(h('strong',{},x.especie),h('span',{class:'rescate-estado'},estados[x.estado]||x.estado)),

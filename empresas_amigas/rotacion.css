@@ -53,3 +53,7 @@ nav.mimo-nav .mimo-top .mimo-perfil-anchor>button.mimo-hamburguesa{
   51%{color:#efffec}
   84.333333%{color:#fce5ef}
 }
+
+/* v30: solo empresa amiga real; sin anuncios ficticios ni ciclos vacíos. */
+nav.mimo-nav .mimo-top .mimo-anuncio-dulce-suenos{animation:none!important;transform:none;opacity:1}
+nav.mimo-nav .mimo-top .mimo-perfil-anchor>button.mimo-hamburguesa{animation:none!important;color:var(--mimo-primary)}

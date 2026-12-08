@@ -1,7 +1,7 @@
 // Turneros de Mimos: agenda y avisos, sin acceso directo a las tablas privadas.
 import {leerPreferenciasAvisos,horarioSilencioso} from './preferencias-avisos.js?v=2';
-import {misReservasServiciosVista} from './turneros-servicios.js?v=1';
-import {reflejarTurnoAgenda} from './agenda-turneros.js?v=1';
+import {listarReservasServicios} from './turneros-servicios.js?v=1';
+import {reflejarTurnoAgenda,reconciliarTurnosAgenda,enlaceAgendaMascota} from './agenda-turneros.js?v=1';
 import {cargarMascotas} from './mascotas.js?v=54';
 import { h } from './seguridad.js?v=15';
 import { sb, resultado } from './supabase.js?v=11';
@@ -135,19 +135,34 @@ export function turneroPerfil(perfil='demo',tipoFijo='veterinaria'){
 }
 export const panelTurnos=turneroPerfil;
 export function misTurnosVista(){
- const root=h('section',{class:'turnos-modulo turnos-pagina'}), estado=h('p',{class:'turnos-estado',role:'status','aria-live':'polite'}), listado=h('div',{},globalThis.MimoAnimales.indicador(nota('Cargando…')));
- let sec=0;
- async function cargar(){
-  const g=++sec;
-  try{
-   const [ts,as]=await Promise.all([extra('mis_turnos'),extra('avisos')]);if(g!==sec)return;
-   const cards=ts.map(t=>card(fila(h('strong',{},t.nombre),h('span',{class:'turnos-etiqueta'},estados[t.estado]||t.estado)),h('p',{},etiquetas[t.tipo]+' · '+t.servicio),h('p',{},t.mascota+' · '+cuando(t.inicio)+' a '+timeFmt.format(new Date(t.fin))),btn('Actualizar agenda de mascota',ejecutar(null,estado,async()=>{await reflejarTurnoAgenda({id:t.id,tipo:t.tipo,mascotaNombre:t.mascota,servicio:t.servicio,fecha:dateFmt.format(new Date(t.inicio)),hora:timeFmt.format(new Date(t.inicio)),estado:t.estado,demo:t.perfil==='demo'});estado.textContent='Agenda sincronizada.';})),puedeCancelar(t)?btn('Cancelar turno',ejecutar(null,estado,async()=>{if(!confirm('¿Cancelar esta reserva?'))return;await rpc('cancelar',{perfil:t.perfil,tipo:t.tipo,fecha:dateFmt.format(new Date(t.inicio)),id:t.id});let aviso='';try{await reflejarTurnoAgenda({id:t.id,tipo:t.tipo,mascotaNombre:t.mascota,servicio:t.servicio,fecha:dateFmt.format(new Date(t.inicio)),hora:timeFmt.format(new Date(t.inicio)),estado:'cancelado',demo:t.perfil==='demo'});}catch(e){aviso=' No se pudo sincronizar la agenda: '+e.message;}await cargar();cambio();estado.textContent='Turno cancelado.'+aviso;}),'turnos-peligro'):null));
-   const nots=as.map(a=>card(fila(h('strong',{},alertaTexto(a)),h('span',{class:'turnos-etiqueta'},a.leido_en?'Leído':'Nuevo')),h('p',{},a.nombre+' · '+a.mascota+' · '+a.servicio),nota(cuando(a.inicio)),a.leido_en?null:btn('Marcar leído',ejecutar(null,estado,async()=>{await extra('leer_aviso',{id:a.id,clase:a.clase});await cargar();cambio();}))));
-   listado.replaceChildren(h('h2',{},'Mis reservas'),...(cards.length?cards:[nota('Todavía no reservaste ningún turno.')]),h('h2',{},'Avisos de turnos'),nota('Se muestran la confirmación, el aviso 30 minutos antes y el inicio. Historial de los últimos 7 días.'),...(nots.length?nots:[nota('No hay avisos disponibles.')]));
-  }catch(e){if(g===sec)listado.replaceChildren(nota('No se pudo consultar: '+e.message));}
+ const root=h('section',{class:'turnos-modulo turnos-pagina'}),estado=h('p',{class:'turnos-estado',role:'status','aria-live':'polite'}),listado=h('div',{},nota('Cargando…'));
+ let sec=0,registros=[],fallos=[],grupo='proximos',pet='',servicio='';
+ const convert=t=>({id:t.id,tipo:t.tipo,mascotaNombre:t.mascota,servicio:t.servicio,fecha:dateFmt.format(new Date(t.inicio)),hora:timeFmt.format(new Date(t.inicio)),estado:t.estado,demo:t.perfil==='demo',lugar:t.nombre,raw:t});
+ const filtroMascota=h('select',{'aria-label':'Mascota',onchange:e=>{pet=e.currentTarget.value;pintar();}},h('option',{value:''},'Todas las mascotas'),...cargarMascotas().map(m=>h('option',{value:m.nombre},m.nombre)));
+ const filtroServicio=h('select',{'aria-label':'Servicio',onchange:e=>{servicio=e.currentTarget.value;pintar();}},...Object.entries({'':'Todos los servicios',veterinaria:'Veterinaria',paseador:'Paseadores',peluqueria:'Peluquería'}).map(([v,t])=>h('option',{value:v},t)));
+ const filtros=[['proximos','Próximos'],['pendiente','Pendientes'],['historial','Historial'],['todos','Todos']];
+ const tabs=fila(...filtros.map(([v,t])=>btn(t,()=>{grupo=v;pintar();},'',{'aria-pressed':String(grupo===v)})));
+ const cerrado=t=>['cancelado','rechazado','vencido','completado','atendido'].includes(t.estado)||t.fecha<hoy();
+ function pintar(){
+  [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(filtros[i][0]===grupo)));
+  const xs=registros.filter(t=>(!pet||t.mascotaNombre===pet)&&(!servicio||t.tipo===servicio)&&(grupo==='todos'||grupo==='pendiente'&&t.estado==='pendiente'||grupo==='historial'&&cerrado(t)||grupo==='proximos'&&!cerrado(t))).sort((a,b)=>grupo==='historial'?(b.fecha+b.hora).localeCompare(a.fecha+a.hora):(a.fecha+a.hora).localeCompare(b.fecha+b.hora));
+  listado.replaceChildren(...fallos.map(nota),...(xs.length?xs.map(t=>{
+   const raw=t.raw,mascota=cargarMascotas().find(m=>m.id===t.mascotaId||(m.agenda||[]).some(a=>a.turnoId===t.id));
+   const reparar=!mascota&&raw?btn('Vincular agenda',ejecutar(null,estado,async()=>{await reflejarTurnoAgenda(t);estado.textContent='Agenda sincronizada.';pintar();})):null;
+   return card(fila(h('strong',{},t.servicio||etiquetas[t.tipo]||t.tipo),h('span',{class:'turnos-etiqueta'},estados[t.estado]||({pendiente:'Pendiente',confirmado:'Confirmado',rechazado:'Rechazado',vencido:'Vencido',completado:'Completado'})[t.estado]||t.estado)),nota([t.mascotaNombre,t.lugar||etiquetas[t.tipo]||t.tipo,t.fecha+' '+t.hora].filter(Boolean).join(' · ')),t.demo?nota('Simulación: no es una reserva profesional real.'):null,fila(mascota?h('a',{href:enlaceAgendaMascota(mascota.id),class:'turnos-boton'},'Ver agenda'):null,reparar,raw&&puedeCancelar(raw)?btn('Cancelar',ejecutar(null,estado,async()=>{if(!confirm('¿Cancelar esta reserva?'))return;await rpc('cancelar',{perfil:raw.perfil,tipo:raw.tipo,fecha:t.fecha,id:t.id});await cargar();cambio();}),'turnos-peligro'):null,!raw?h('a',{href:t.tipo==='paseador'?'#turnero-paseador':'#turnero-peluqueria',class:'turnos-boton'},'Gestionar prueba'):null));
+  }):[nota('No hay reservas para estos filtros.')]));
  }
- root.append(h('h1',{},'Turnos'),nota('Elegí un servicio o consultá tus reservas.'),h('div',{class:'mimo-centro-grid'},...[['#profesionales','🩺 Veterinaria','Directorio y reservas'],['#turnero-peluqueria','✂️ Peluquería','Simulación de reservas'],['#turnero-paseador','🐕 Paseadores','Simulación de reservas']].map(([href,t,d])=>h('a',{href},h('strong',{},t),h('small',{},d)))),btn('Actualizar',cargar),estado,listado,misReservasServiciosVista());cargar();return root;
+ async function cargar(){
+  const g=++sec;estado.textContent='Consultando reservas…';
+  const [real,demo]=await Promise.allSettled([extra('mis_turnos'),listarReservasServicios()]);if(g!==sec||!root.isConnected)return;
+  registros=[];fallos=[];if(real.status==='fulfilled')registros.push(...(real.value||[]).map(convert));else fallos.push('Turnos veterinarios: '+real.reason?.message);if(demo.status==='fulfilled')registros.push(...demo.value);else fallos.push('Turneros de prueba: '+demo.reason?.message);
+  try{await reconciliarTurnosAgenda(registros);estado.textContent='';}catch(e){estado.textContent='Las reservas se conservan. No se pudo sincronizar la agenda: '+e.message;}
+  if(g===sec&&root.isConnected)pintar();
+ }
+ root.append(h('h1',{},'Turnos'),nota('Elegí un servicio o consultá todas tus reservas.'),h('div',{class:'mimo-centro-grid'},...[['#profesionales','🩺 Veterinaria','Directorio y reservas'],['#turnero-peluqueria','✂️ Peluquería','Simulación de reservas'],['#turnero-paseador','🐕 Paseadores','Simulación de reservas']].map(([href,t,d])=>h('a',{href},h('strong',{},t),h('small',{},d)))),h('h2',{},'Mis reservas'),tabs,fila(filtroMascota,filtroServicio),fila(btn('Actualizar',cargar),h('a',{href:'#avisos',class:'turnos-boton'},'Ver notificaciones')),estado,listado);
+ Promise.resolve().then(cargar);return root;
 }
+
 export function iniciarAvisosTurnos(){
  const box=h('aside',{class:'turnos-aviso-global',hidden:true,'aria-live':'polite','aria-label':'Notificaciones de turnos'});
  document.body.append(box);
@@ -169,7 +184,7 @@ export function iniciarAvisosTurnos(){
    const a=ns.find(n=>!n.leido_en&&!vistos.has(claveDe(n)));if(!a)return;
    const clave=claveDe(a);visible=clave;
    box.replaceChildren(h('strong',{},alertaTexto(a)),h('p',{},a.mascota+' · '+a.servicio+' · '+cuando(a.inicio)),fila(h('a',{href:'./#turnos',class:'turnos-boton',onclick:()=>{aceptar(a,clave,g);}},'Mis turnos'),btn('Aceptar',()=>aceptar(a,clave,g))));box.hidden=false;
-   ocultarTimer=setTimeout(()=>aceptar(a,clave,g),6000);
+   ocultarTimer=setTimeout(()=>{vistos.add(clave);ocultar();},6000);
   }catch(e){if(g===revision)ocultar();}finally{ocupado=false;}
  }
  if(!sb)return;

@@ -6,7 +6,7 @@ import {crearCaso,subirFotoRescate} from './rescate-api.js?v=2';
 const situaciones=[['peligro','Está herido o en peligro'],['perdido_abandonado','Parece perdido o abandonado'],['a_salvo_necesita_ayuda','Está a salvo, pero necesita ayuda'],['no_se','No lo sé']];
 const custodias=[['en_el_lugar','Sigue en el lugar'],['conmigo','Está conmigo'],['con_tercero','Está con otra persona'],['desconocida','No sé dónde está']];
 const especies=['Perro','Gato','Ave','Conejo','Tortuga','Serpiente','Animal silvestre','No identificado','Otro'];
-const necesidades=['Atención veterinaria','Traslado','Resguardo temporal','Agua y alimento','Ayuda para buscar','Encontrar a su familia','Otra ayuda'];
+const necesidades=['Atención veterinaria','Traslado','Resguardo temporal','Agua y alimento','Ayuda para buscar','Encontrar a su familia','Adopción responsable','Otra ayuda'];
 const base=()=>({tipo:'rescate',situacion:'',custodia:'',localidad:'',zona:'',zonaDesconocida:false,ubicacion_privada:'',especie:'',otro:'',metodo:'foto',tamano:'',color:'',pelaje:'',sexo:'',edad:'',senas:'',necesidad:'',otraAyuda:'',apodo:'',mascotaId:'',consentimiento:false,autorizaFotos:false});
 const texto=x=>String(x??'').trim();
 const etiqueta=(t,x,on,opts={})=>h('label',{class:'rescate-campo'},h('span',{},t),opts.area?
@@ -16,15 +16,15 @@ const etiqueta=(t,x,on,opts={})=>h('label',{class:'rescate-campo'},h('span',{},t
 const conjunto=(options,value,on)=>h('div',{class:'rescate-opciones'},...options.map(([v,label])=>h('button',{type:'button',class:'rescate-opcion','aria-pressed':String(value===v),onclick:()=>on(v)},label)));
 const boton=(label,fn,primary=false)=>h('button',{type:'button',class:'rescate-boton'+(primary?' rescate-principal':''),onclick:fn},label);
 const nota=x=>h('p',{class:'rescate-ayuda'},x);
-const key=()=> 'mimos_rescates_borrador_'+(cuentaActual()?.id||'sin-cuenta');
-const rescatar=()=>{try{const a=JSON.parse(sessionStorage.getItem(key())||'null');if(a&&Date.now()-a.time<86400000)return {...base(),...a.data,consentimiento:false};}catch{}return base();};
-const conservar=data=>{try{sessionStorage.setItem(key(),JSON.stringify({time:Date.now(),data:{...data,consentimiento:false}}))}catch{}};
-export function crearFormularioRescate(onVolver,onGuardado){
- let paso=0,d=rescatar(),archivos=[],ocupado=false,error='',actual=null;
+const key=(adopcion=false)=> 'mimos_rescates_borrador_'+(cuentaActual()?.id||'sin-cuenta')+(adopcion?'_adopcion':'');
+const rescatar=(adopcion=false)=>{try{const a=JSON.parse(sessionStorage.getItem(key(adopcion))||'null');if(a&&Date.now()-a.time<86400000)return {...base(),...a.data,consentimiento:false};}catch{}return adopcion?{...base(),necesidad:'Adopción responsable',situacion:'a_salvo_necesita_ayuda',custodia:'conmigo'}:base();};
+const conservar=(data,adopcion=false)=>{try{sessionStorage.setItem(key(adopcion),JSON.stringify({time:Date.now(),data:{...data,consentimiento:false}}))}catch{}};
+export function crearFormularioRescate(onVolver,onGuardado,{adopcion=false}={}){
+ let paso=0,d=rescatar(adopcion),archivos=[],ocupado=false,error='',actual=null;
  const root=h('section',{class:'rescate-formulario'});
  const fotos=[];
  const liberar=()=>{for(const url of fotos)URL.revokeObjectURL(url);fotos.length=0;};
- const set=(k,v)=>{d[k]=v;conservar(d);};
+ const set=(k,v)=>{d[k]=v;conservar(d,adopcion);};
  const seguir=()=>{if(!d.localidad||d.localidad.trim().length<2)throw Error('Indicá la localidad o elegí ubicación desconocida.');
   if(!texto(d.especie==='Otro'?d.otro:d.especie))throw Error('Identificá el animal como puedas.');
   if(!texto(d.necesidad==='Otra ayuda'?d.otraAyuda:d.necesidad))throw Error('Indicá qué ayuda necesita.');
@@ -73,7 +73,7 @@ export function crearFormularioRescate(onVolver,onGuardado){
   }
   if(paso===2&&!texto(d.especie==='Otro'?d.otro:d.especie))throw Error('Indicá qué animal observaste.');
   if(paso===3&&!texto(d.necesidad==='Otra ayuda'?d.otraAyuda:d.necesidad))throw Error('Elegí la ayuda principal.');
-  if(paso===4){seguir();if(!d.consentimiento)throw Error('Revisá y autorizá la información pública.');}
+  if(paso===4){seguir();if(d.necesidad==='Adopción responsable'&&(d.tipo!=='rescate'||d.situacion!=='a_salvo_necesita_ayuda'||d.custodia!=='conmigo'))throw Error('Para buscar un hogar, el animal debe estar a salvo y bajo tu cuidado autorizado. Si está perdido, buscá primero a su familia.');if(adopcion&&d.necesidad!=='Adopción responsable')throw Error('Seleccioná Adopción responsable o abrí un aviso de rescate común.');if(!d.consentimiento)throw Error('Revisá y autorizá la información pública.');}
  }
  function dibujar(){
   liberar(); // Cerrar las URL de vistas previas anteriores.
@@ -131,7 +131,7 @@ export function crearFormularioRescate(onVolver,onGuardado){
     d.metodo==='foto'?fotosRevision():nota(Object.values({tamano:d.tamano,color:d.color,pelaje:d.pelaje,sexo:d.sexo,edad:d.edad,senas:d.senas}).filter(Boolean).join(' · ')||'Sin descripción adicional'),
     d.metodo==='foto'&&archivos.length?nota(d.autorizaFotos?'Se autorizó revisión y eventual publicación de las fotografías.':'Las fotografías quedarán privadas; no se autorizó su publicación.'):null),
    h('label',{class:'rescate-checkbox'},h('input',{type:'checkbox',checked:d.consentimiento,
-     onchange:e=>set('consentimiento',e.target.checked)}),'Confirmo que informo de buena fe y autorizo publicar solo la información visible.'),
+     onchange:e=>set('consentimiento',e.target.checked)}),d.necesidad==='Adopción responsable'?'Confirmo que tengo autorización para buscarle un hogar, que no estoy publicando un animal perdido y que autorizo la información visible.':'Confirmo que informo de buena fe y autorizo publicar solo la información visible.'),
    nota('Revisá que no hayas escrito nombres, domicilios o datos de terceros en los campos públicos.'));
   const acciones=h('div',{class:'rescate-acciones'},
    boton(paso===0?'Cancelar':'Anterior',()=>{error='';if(paso){paso--;dibujar();}else onVolver();}),
@@ -150,7 +150,7 @@ export function crearFormularioRescate(onVolver,onGuardado){
       try{await subirFotoRescate(caso.id,file,{autoriza_publicacion:d.autorizaFotos===true})}
       catch(e){errores.push(e.message);}
      }
-     sessionStorage.removeItem(key());liberar();archivos=[];
+     sessionStorage.removeItem(key(adopcion));liberar();archivos=[];
      onGuardado(caso,errores);
     }catch(e){error=e.message;ocupado=false;dibujar();}
    },true));

@@ -219,3 +219,5 @@ export function misReservasServiciosVista(){
  }).catch(e=>cont.replaceChildren(nota('No se pudieron cargar: '+e.message)));
  return root;
 }
+
+export async function listarReservasServicios(){const m=await leer();return m.contenido.reservas.map(r=>solapa(r,r.tipo,servicioDe(m,r.tipo,r.servicioId)||{nombre:'Servicio'}));}

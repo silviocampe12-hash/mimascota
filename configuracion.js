@@ -135,7 +135,7 @@ function notificaciones(){
   nota('El horario silencioso se interpreta en la zona horaria de este dispositivo; al finalizar, podrán aparecer avisos todavía pendientes.'),
   enviar('Guardar avisos'));
  return h('div',{class:'mimo-config-columna'},nota('Activá o desactivá los banners que aparecen mientras usás MIMOS. Esta preferencia se guarda por cuenta y dispositivo.'),form,estado,
-  nota('Todavía no existen notificaciones push con la aplicación cerrada, ni banners generales de mensajes o actividad social. Los registros y avisos pendientes de Mis turnos no se eliminan al desactivar un banner.'));
+  nota('Los avisos personales y de turnos son internos, sin push con la aplicación cerrada. Los casos de rescate tienen configuración push separada. Las conversaciones se consultan desde Notificaciones. Los registros y avisos pendientes de Mis turnos no se eliminan al desactivar un banner.'));
 }
 function aparienciaAccesible(){
  const estado=aviso();
