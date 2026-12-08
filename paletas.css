@@ -664,3 +664,41 @@ body.mimo-comunidad-activa #vista>.social-comunidad>.social-fondo{
  height:calc(100dvh - var(--mimo-top-height,4.25rem));width:100%;object-fit:cover;pointer-events:none;
 }
 @media(max-width:560px){body.mimo-comunidad-activa #vista>.social-comunidad>.mimo-comunidad-publicaciones{scrollbar-gutter:auto}}
+
+/* v89 · Fondos de Mimos y área de desplazamiento independiente en todas las pantallas. */
+:root[data-mimo-fondo="si"]{--mimo-fondo-imagen:url("./img/fondos/claro.jpg?v=89");--mimo-fondo-velo:rgba(255,248,235,.54)}
+:root[data-mimo-fondo="si"][data-tema="oscuro"]{--mimo-fondo-imagen:url("./img/fondos/oscuro.jpg?v=89");--mimo-fondo-velo:rgba(16,14,12,.27)}
+:root[data-mimo-fondo="si"] body.mimo-menu-activo{
+ background-image:linear-gradient(var(--mimo-fondo-velo),var(--mimo-fondo-velo)),var(--mimo-fondo-imagen);
+ background-size:cover;background-position:center;background-repeat:no-repeat;
+}
+body.mimo-menu-activo{
+ box-sizing:border-box;position:relative;height:100dvh;min-height:0;overflow:hidden;
+ padding:0!important;margin:0;
+}
+body.mimo-menu-activo>main{
+ position:fixed!important;inset:var(--mimo-top-height,4.25rem) 0 var(--mimo-bottom-height,4.85rem)!important;
+ width:100%;max-width:68rem;height:auto!important;min-height:0;box-sizing:border-box;
+ overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:thin;
+ padding:4px clamp(.65rem,2.5vw,1.5rem) 8px!important;margin:0 auto!important;
+ scroll-padding-block:8px;background:transparent;
+}
+body.mimo-menu-activo.mimo-comunidad-activa #vista{overflow:hidden;padding-block:0!important}
+body.mimo-menu-activo nav.mimo-nav .mimo-top{
+ background:transparent!important;border:0;box-shadow:none;
+}
+body.mimo-menu-activo nav.mimo-nav>.mimo-bottom{background:transparent!important;border:0;box-shadow:none}
+body.mimo-menu-activo nav.mimo-nav .mimo-hamburguesa{background:transparent!important}
+body.mimo-comunidad-activa #vista>.social-comunidad>.mimo-comunidad-barra{padding:0;margin:0;min-height:44px}
+body.mimo-comunidad-activa #vista>.social-comunidad{gap:2px}
+body.mimo-comunidad-activa #vista>.social-comunidad>.mimo-comunidad-publicaciones{padding-top:2px}
+nav.mimo-nav #menu-perfil .mimo-accesos-rapidos .mimo-fondo-rapido{
+ width:44px;min-height:44px;justify-content:center;padding:0;border:1px solid var(--mimo-border);
+ border-radius:.65rem;background:var(--mimo-surface);color:var(--mimo-primary)
+}
+.mimo-fondo-rapido[aria-pressed="true"] .mimo-fondo-tachado{display:none}
+.mimo-fondo-rapido[aria-pressed="false"] .mimo-fondo-tachado{display:block}
+:root[data-mimo-fondo="si"][data-tema="oscuro"] nav.mimo-nav .mimo-bottom>:is(a,button):not(.mimo-urgencias),
+:root[data-mimo-fondo="si"][data-tema="oscuro"] #vista .mimo-comunidad-barra :is(.mimo-comunidad-icono,.mimo-comunidad-publicar,.social-filtrar){
+ color:var(--mimo-accent)!important
+}

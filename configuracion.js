@@ -2,7 +2,7 @@
 // Los archivos privados y los datos de otras cuentas nunca se consultan para generar la vista.
 import {h} from './seguridad.js?v=15';
 import {sb,resultado,REDIRECT_URL} from './supabase.js?v=11';
-import {cuentaActual} from './sesion.js?v=88';
+import {cuentaActual} from './sesion.js?v=89';
 import {audienciaPredeterminada,guardarAudienciaPredeterminada,opcionesAudiencia} from './audiencia-publicaciones.js?v=52';
 import {cargarPreferenciasComunidad} from './preferencias-comunidad.js?v=53';
 import {leerPreferenciasAvisos,guardarPreferenciasAvisos} from './preferencias-avisos.js?v=2';
@@ -151,7 +151,7 @@ function aparienciaAccesible(){
   selector('Tamaño de texto','texto',[['normal','Normal'],['grande','Texto ampliado']],['normal','grande'].includes(tema)?tema:'normal'),
   selector('Movimiento y animaciones','movimiento',[['sistema','Seguir preferencia del dispositivo'],['reducido','Reducir animaciones']],['sistema','reducido'].includes(movimiento)?movimiento:'sistema'),
   enviar('Aplicar accesibilidad'));
- return h('div',{class:'mimo-config-columna'},link('#apariencia','Modo claro/oscuro e imagen de fondo de Comunidad'),
+ return h('div',{class:'mimo-config-columna'},link('#apariencia','Modo claro/oscuro y fondo de Mimos'),
   h('h3',{},'Accesibilidad'),form,estado,
   nota('El tamaño del texto y las animaciones se ajustan en este navegador. No se sincronizan entre dispositivos.'));
 }

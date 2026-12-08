@@ -22,11 +22,20 @@
   document.documentElement.dataset.mimoTexto=texto==='grande'?'grande':'normal';
   document.documentElement.dataset.mimoMovimiento=movimiento==='reducido'?'reducido':'sistema';
  }
- aplicarTema(tema);aplicarAccesibilidad();
+ const fondoKey='mimo_fondo_global_v1';
+ function aplicarFondo(activo){
+  document.documentElement.dataset.mimoFondo=activo?'si':'no';
+  try{localStorage.setItem(fondoKey,activo?'si':'no');}catch{}
+  window.dispatchEvent(new CustomEvent('mimo-fondo-aplicado',{detail:activo}));
+ }
+ let fondo=true;try{fondo=localStorage.getItem(fondoKey)!=='no';}catch{}
+ aplicarTema(tema);aplicarAccesibilidad();aplicarFondo(fondo);
+ window.addEventListener('mimo-fondo-cambiar',e=>aplicarFondo(e.detail===true));
  window.addEventListener('mimo-tema-cambiar',e=>aplicarTema(e.detail));
  window.addEventListener('mimo-accesibilidad-cambiar',aplicarAccesibilidad);
  window.addEventListener('storage',e=>{
   if(e.key===temaKey)aplicarTema(e.newValue);
+  if(e.key===fondoKey)aplicarFondo(e.newValue!=='no');
   if(e.key===textoKey||e.key===movKey)aplicarAccesibilidad();
  });
 })();

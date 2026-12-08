@@ -1,5 +1,5 @@
 import {selectorMusica,controlMusica,musicaDisponible,guardarMusica,detenerMusica} from './musica.js?v=86';
-import { esAdmin } from './sesion.js?v=88';
+import { esAdmin } from './sesion.js?v=89';
 import { datosMascotaPublica,rpcPerfiles } from './perfiles-v17.js?v=47';
 import {audienciaPredeterminada,opcionesAudiencia,audienciaValida} from './audiencia-publicaciones.js?v=52';
 import { almacen,cuentaAlmacen } from './almacenamiento.js?v=15';
@@ -11,7 +11,7 @@ import { POSTS } from './datos.js';
 import { avatar, huella, nuevoId } from './mascotas.js?v=80';
 import { perfilVisible } from './usuario.js?v=80';
 import { miniaturaMascota } from './foto-mascota.js?v=48';
-import {leerFeedPerritos} from './perritos-comunitarios.js?v=88';
+import {leerFeedPerritos} from './perritos-comunitarios.js?v=89';
 import { preferenciasComunidad } from './preferencias-comunidad.js?v=53';
 import { validarArchivo, guardarArchivo, leerArchivo, borrarArchivo } from './multimedia.js?v=15';
 const KEY='mimo_comunidad_v1';
@@ -231,9 +231,6 @@ export function crearComunidad(render){
     const ctx=fuentes();
 
     const area=h('div',{class:'social-feed'},globalThis.MimoAnimales.indicador(nota('Consultando publicaciones…')));
-    const fondo=h('img',{class:'social-fondo',alt:'','aria-hidden':'true'}),fondoKey='mimo_comunidad_fondo_v1';
-    function aplicarFondo(){let v='';try{v=almacen.getItem(fondoKey)||'';}catch{}if(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v)){fondo.src=v;fondo.hidden=false;}else{fondo.hidden=true;fondo.removeAttribute('src');}}
-    aplicarFondo();
     let items=[],listo=false,avisoFeed=null;const tarjetas=new Map();
     const restaurar=btn('Restaurar publicaciones ocultas',intentar(()=>{cambiar('ocultos',[]);actualizarLocal();}));restaurar.hidden=!estado.ocultos.length;
     function pintarLocal(id,forzar=false,eliminado=false){
@@ -291,7 +288,7 @@ export function crearComunidad(render){
       h('a',{href:'./social-v13.html?vista=buscar',class:'mimo-comunidad-icono','aria-label':'Buscar personas y mascotas',title:'Buscar'},iconoBarra(['M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0'])),
       h('a',{href:'./social-v13.html?vista=mensajes',class:'mimo-comunidad-icono','aria-label':'Mensajes',title:'Mensajes'},iconoBarra(['M20 11.5a8 8 0 0 1-8 8 8 8 0 0 1-3.5-.8L4 20l1.3-4.5A8 8 0 1 1 20 11.5Z','M8 11h8M8 14h5'])),controles);
     const scroll=h('div',{class:'mimo-comunidad-publicaciones',role:'region','aria-label':'Publicaciones',tabindex:'0'},restaurar,area);
-    return h('section',{class:'social-feed social-comunidad','aria-label':'Comunidad'},fondo,barra,scroll);
+    return h('section',{class:'social-feed social-comunidad','aria-label':'Comunidad'},barra,scroll);
   }
   return {vista,publicar,nuevaPublicacion,limpiar};
 }

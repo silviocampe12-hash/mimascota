@@ -65,6 +65,7 @@
           <div class="mimo-accesos-rapidos" role="group" aria-label="Accesos rápidos">
       <button type="button" class="mimo-tema-rapido" aria-label="Cambiar a modo oscuro" title="Cambiar tema">☾</button>
       <a class="mimo-aviso-rapido" href="${route('avisos')}" aria-label="Notificaciones" title="Notificaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a>
+      <button type="button" class="mimo-fondo-rapido" aria-label="Desactivar fondo" title="Desactivar fondo" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 4-5 5 6"/><path class="mimo-fondo-tachado" d="M3 3 21 21"/></svg></button>
           </div>
           <div class="mimo-menu-seccion" role="group" aria-labelledby="mimo-grupo-comunidad">
             <h3 class="mimo-menu-grupo" id="mimo-grupo-comunidad">Comunidad y contactos</h3>
@@ -139,15 +140,20 @@
   function medirBarras(){
     if(nav.hidden||!topBar||!bottomBar)return;
     const root=document.documentElement;
-    const top=Math.ceil(topBar.getBoundingClientRect().height);
-    const bottom=Math.ceil(nav.getBoundingClientRect().height);
+    const top=Math.ceil(topBar.getBoundingClientRect().bottom);
+    const bottom=Math.ceil(document.documentElement.clientHeight-bottomBar.getBoundingClientRect().top);
     if(top>0)root.style.setProperty('--mimo-top-height',top+'px');
     if(bottom>0)root.style.setProperty('--mimo-bottom-height',bottom+'px');
   }
   if(typeof ResizeObserver==='function'){const obs=new ResizeObserver(medirBarras);obs.observe(topBar);obs.observe(bottomBar);}
   window.addEventListener('resize',medirBarras,{passive:true});
   window.visualViewport?.addEventListener('resize',medirBarras,{passive:true});
-  medirBarras();
+  function medirDespues(){medirBarras();requestAnimationFrame(medirBarras);}
+  window.addEventListener('load',medirDespues,{once:true});
+  window.addEventListener('mimo-navegacion',medirDespues);
+  window.addEventListener('mimo-accesibilidad-cambiar',medirDespues);
+  document.fonts?.ready.then(medirDespues);
+  medirDespues();
   const panels = [...nav.querySelectorAll('[data-panel]')];
   const triggers = [...nav.querySelectorAll('[data-menu]')];
   const overlay=nav.querySelector('.mimo-menu-overlay');
@@ -234,7 +240,7 @@
   }
   function visibility(){
     document.body.classList.toggle('mimo-menu-activo',!nav.hidden);
-    if(nav.hidden){closeMenus();}else medirBarras();
+    if(nav.hidden){closeMenus();}else medirDespues();
   }
   if (!nav.classList.contains('dock')) {
     const old = document.getElementById('salir');
@@ -250,6 +256,10 @@
   function actualizarTema(){const oscuro=document.documentElement.dataset.tema==='oscuro';temaBoton.textContent=oscuro?'☀':'☾';temaBoton.setAttribute('aria-label',oscuro?'Cambiar a modo claro':'Cambiar a modo oscuro');temaBoton.setAttribute('aria-pressed',String(oscuro));}
   temaBoton.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('mimo-tema-cambiar',{detail:document.documentElement.dataset.tema==='oscuro'?'claro':'oscuro'})));
   window.addEventListener('mimo-tema-aplicado',actualizarTema);actualizarTema();
+  const fondoBoton=nav.querySelector('.mimo-fondo-rapido');
+  function actualizarFondo(){const activo=document.documentElement.dataset.mimoFondo!=='no';fondoBoton.setAttribute('aria-pressed',String(activo));const label=activo?'Desactivar fondo':'Activar fondo';fondoBoton.title=label;fondoBoton.setAttribute('aria-label',label);}
+  fondoBoton.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('mimo-fondo-cambiar',{detail:document.documentElement.dataset.mimoFondo==='no'})));
+  window.addEventListener('mimo-fondo-aplicado',actualizarFondo);actualizarFondo();
   visibility();
   updateCurrent();
   window.addEventListener('hashchange',()=>{closeMenus();updateCurrent();});
