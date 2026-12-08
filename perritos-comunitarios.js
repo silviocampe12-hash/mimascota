@@ -40,22 +40,27 @@ export async function leerFeedPerritos({ambito='global',ubicacion=null}={}){
 }
 const dato=(etiqueta,valor)=>valor&&String(valor).trim()?h('p',{},h('strong',{},etiqueta+': '),String(valor)):null;
 function miniPerro(p){
- return card(fila(h('span',{class:'perritos-avatar','aria-hidden':'true'},'🐕'),h('div',{},titulo('h3',p.nombre),nota([p.barrio,lugar(p)].filter(Boolean).join(' · ')),p.demo?h('span',{class:'perritos-etiqueta'},'Ejemplo ficticio'):null)),nota(p.historia),dato('Necesita',(p.necesidades||[]).join(', ')),h('a',{href:'#perritos/'+encodeURIComponent(p.slug),class:'btn'},'Ver ficha y novedades'));
+ return h('article',{class:'perritos-card perritos-tarjeta'},h('div',{class:'perritos-portada'},h('img',{src:'./icons/loading/perro.svg',alt:'Ilustración de perro',loading:'lazy'}),p.demo?h('span',{class:'perritos-etiqueta'},'Ejemplo ficticio'):null),h('div',{class:'perritos-tarjeta-cuerpo'},titulo('h3',p.nombre),nota([p.barrio,lugar(p)].filter(Boolean).join(' · ')),h('p',{class:'perritos-resumen'},p.historia||'Historia pendiente'),(p.necesidades||[]).length?h('div',{class:'perritos-fila'},...(p.necesidades||[]).map(n=>h('span',{class:'perritos-etiqueta'},n))):null,h('a',{href:'#perritos/'+encodeURIComponent(p.slug),class:'btn'},'Conocer su historia')));
 }
 function fichaPerro(p,posts,recargar){
  const ultimos=posts.filter(n=>n.perrito_id===p.id);
- const datos=card(fila(h('span',{class:'perritos-avatar grande','aria-hidden':'true'},'🐶'),h('div',{},titulo('h1',p.nombre),nota(p.comunidad||[p.ciudad,p.barrio].join(' · ')),p.demo?h('span',{class:'perritos-etiqueta'},'Historia ficticia de demostración'):null)),
+ const identidad=card(fila(h('span',{class:'perritos-avatar grande','aria-hidden':'true'},'🐶'),h('div',{},titulo('h1',p.nombre),nota(p.comunidad||[p.ciudad,p.barrio].join(' · ')),p.demo?h('span',{class:'perritos-etiqueta'},'Historia ficticia de demostración'):null)),
   p.apodos?dato('También conocido como',p.apodos):null,
   titulo('h2','Identidad'),dato('Edad aproximada',p.edad_aprox),dato('Sexo',p.sexo),dato('Tamaño',p.tamano),dato('Peso aproximado',p.peso_aprox),dato('Pelaje',p.color),
   titulo('h2','Barrio y zona pública'),dato('Ciudad',lugar(p)),dato('Barrio',p.barrio),dato('Zona habitual (aproximada)',p.zona_publica),
   nota('Su comunidad de pertenencia no constituye propiedad legal. Por seguridad no se publica ubicación exacta ni domicilio de cuidadores.'),
   titulo('h2','Historia y comportamiento'),nota(p.historia||'Historia pendiente.'),dato('Comportamiento conocido',p.comportamiento),
-  titulo('h2','Salud y bienestar'),dato('Vacunación',p.vacunacion),dato('Castración',p.castracion),dato('Información de salud',p.salud),
-  titulo('h2','Cuidados organizados'),nota(p.cuidados||'Todavía no se registraron cuidados.'),dato('Necesidades pendientes',(p.necesidades||[]).join(', ')||'Sin necesidades registradas'),
+  );
+ const salud=card(titulo('h2','Salud y bienestar'),dato('Vacunación',p.vacunacion),dato('Castración',p.castracion),dato('Información de salud',p.salud),
   nota('Los datos clínicos desconocidos no deben interpretarse como controles realizados.'));
+ const cuidados=card(titulo('h2','Cuidados organizados'),nota(p.cuidados||'Todavía no se registraron cuidados.'),dato('Necesidades pendientes',(p.necesidades||[]).join(', ')||'Sin necesidades registradas'),
+  nota('Los cuidados requieren coordinación con la comunidad.'));
  const fuentes=card(titulo('h2','Fuentes y documentación'),nota('Enlaces generales de bienestar animal. No constituyen certificados clínicos individuales.'),...(Array.isArray(p.fuentes)?p.fuentes:[]).map(f=>segura(f.url)?h('p',{},h('a',{href:f.url,target:'_blank',rel:'noopener noreferrer'},t(f.titulo,120))):null));
  const historia=card(titulo('h2','Novedades en Comunidad'),...(!ultimos.length?[nota('Todavía no hay publicaciones.')]:ultimos.map(n=>h('div',{class:'perritos-novedad'},h('strong',{},n.titulo),nota(fecha(n.fecha)+(n.demo?' · Ejemplo ficticio':'')),nota(n.texto)))),h('a',{href:'#social',class:'chip'},'Ver Comunidad'));
- const root=h('div',{class:'perritos-pila'},h('a',{href:'#perritos',class:'chip'},'← Volver a perritos comunitarios'),datos,historia,fuentes);
+ const root=h('div',{class:'perritos-pila'},h('a',{href:'#perritos',class:'chip'},'← Huellitas del barrio'),h('h1',{},p.nombre));
+ const contenido=h('div',{class:'perritos-pila'}),secciones=[['Historia',identidad],['Salud',salud],['Cuidados',cuidados],['Novedades',historia]];
+ const tabs=h('div',{class:'perritos-fila',role:'group','aria-label':'Secciones del perfil'},...secciones.map(([nombre,nodo],i)=>btn(nombre,()=>{contenido.replaceChildren(nodo,...(nombre==='Salud'?[fuentes]:[]));for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.textContent===nombre));},{'aria-pressed':String(i===0)})));
+ contenido.append(identidad);root.append(tabs,contenido);
  if(esAdmin()){
   const f=h('form',{class:'perritos-form',onsubmit:async e=>{
    e.preventDefault();const form=e.currentTarget,b=form.querySelector('button[type=submit]');b.disabled=true;
@@ -121,7 +126,7 @@ export function limpiarPerritosComunitarios(){limpiarAnterior();limpiarAnterior=
 export function vistaPerritosComunitarios(){
  const root=h('section',{class:'perritos-pagina mimo-pila'});
  const destino=h('div',{class:'perritos-pila'},nota('Consultando perritos comunitarios…'));root.append(destino);
- let vigente=true,perros=[],posts=[],ciudadActual='',vistaMapa=false,consulta='',barrio='Todos';
+ let vigente=true,perros=[],posts=[],ciudadActual='',vistaMapa=false,consulta='',barrio='Todos',necesitan=false;
  const perfil=perfilVisible().ubicacion;
  const inicial=perfil||DEMO;
  const slug=()=>{try{return decodeURIComponent(location.hash.split('/')[1]||'');}catch{return '';}};
@@ -129,21 +134,23 @@ export function vistaPerritosComunitarios(){
   if(!vigente||!destino.isConnected)return;
   destino.querySelectorAll('.perritos-mapa-contenedor').forEach(el=>{try{el.mimoMapa?.remove();}catch{}});
   const actual=slug();
-  if(actual){const p=perros.find(x=>x.slug===actual);destino.replaceChildren(p?fichaPerro(p,posts,cargar):card(titulo('h2','Perrito no encontrado'),h('a',{href:'#perritos'},'Volver al directorio')));return;}
+  if(actual==='moderacion'){destino.replaceChildren(h('a',{href:'#admin',class:'chip'},'← Administración'),esAdmin()?moderacion(()=>cargar()):nota('Acceso no autorizado.'));return;}
+  if(actual&&actual!=='proponer'){const p=perros.find(x=>x.slug===actual);destino.replaceChildren(p?fichaPerro(p,posts,cargar):card(titulo('h2','Perrito no encontrado'),h('a',{href:'#perritos'},'Volver al directorio')));return;}
   const zonas=new Map(perros.map(p=>[p.ciudad_clave,{pais:p.pais,provincia:p.provincia,ciudad:p.ciudad}]));
   if(perfil)zonas.set(claveCiudad(perfil),{pais:perfil.pais,provincia:perfil.provincia,ciudad:perfil.ciudad});
   zonas.set(claveCiudad(DEMO),DEMO);
   if(!ciudadActual)ciudadActual=claveCiudad(inicial);
   if(!zonas.has(ciudadActual))ciudadActual=claveCiudad(DEMO);
   const zona=zonas.get(ciudadActual),deCiudad=perros.filter(p=>p.ciudad_clave===ciudadActual);
+  if(actual==='proponer'){destino.replaceChildren(h('a',{href:'#perritos',class:'chip'},'← Huellitas del barrio'),formularioPropuesta(zona,()=>{}));return;}
   const barrios=['Todos',...new Set(deCiudad.map(x=>x.barrio).filter(Boolean))];
   if(!barrios.includes(barrio))barrio='Todos';
-  const encontrados=deCiudad.filter(p=>(barrio==='Todos'||p.barrio===barrio)&&normalizarCiudad([p.nombre,p.historia,p.barrio].join(' ')).includes(normalizarCiudad(consulta)));
+  const encontrados=deCiudad.filter(p=>(!necesitan||(p.necesidades||[]).length>0)&&(barrio==='Todos'||p.barrio===barrio)&&normalizarCiudad([p.nombre,p.historia,p.barrio].join(' ')).includes(normalizarCiudad(consulta)));
   const selector=h('select',{value:ciudadActual,'aria-label':'Elegir ciudad',onchange:e=>{ciudadActual=e.currentTarget.value;barrio='Todos';dibujar();}},...[...zonas.entries()].sort((a,b)=>lugar(a[1]).localeCompare(lugar(b[1]),'es')).map(([id,z])=>h('option',{value:id,selected:id===ciudadActual},lugar(z))));
   const selectorBarrio=h('select',{'aria-label':'Filtrar barrio',onchange:e=>{barrio=e.currentTarget.value;dibujar();}},...barrios.map(x=>h('option',{value:x,selected:barrio===x},x)));
-  const buscar=h('input',{type:'search',value:consulta,maxlength:80,placeholder:'Buscar un perrito…','aria-label':'Buscar perrito',oninput:e=>{consulta=e.currentTarget.value;dibujar();}});
-  const encabezado=card(titulo('h1','🐾 Perritos comunitarios'),nota('Cada perrito pertenece simbólicamente a su barrio o ciudad. Perfiles comunitarios con historia, cuidados, necesidades y novedades en Comunidad.'),nota('Las fichas y publicaciones marcadas como ejemplo son ficticias. No representan animales observados ni datos veterinarios reales.'));
-  const filtros=card(titulo('h2','Perritos de tu ciudad'),nota(perfil?'Ciudad sugerida según tu perfil público. Podés cambiarla.':'Ciudad de ejemplo. Elegí otra si está disponible.'),label('Ciudad',selector),label('Barrio',selectorBarrio),label('Buscar',buscar),fila(btn('Listado',()=>{vistaMapa=false;dibujar();},{'aria-pressed':String(!vistaMapa)}),btn('Mapa aproximado',()=>{vistaMapa=true;dibujar();},{'aria-pressed':String(vistaMapa)})));
+  const buscar=h('input',{type:'search',value:consulta,maxlength:80,placeholder:'Buscar un perrito…','aria-label':'Buscar perrito',oninput:e=>{consulta=e.currentTarget.value;const pos=e.currentTarget.selectionStart;dibujar();const siguiente=destino.querySelector('input[type=search]');siguiente?.focus();if(pos!=null)siguiente?.setSelectionRange(pos,pos);}});
+  const encabezado=h('header',{class:'perritos-hero'},h('span',{class:'perritos-kicker'},'MASCOTAS COMUNITARIAS'),titulo('h1','🐾 Huellitas del barrio'),nota('Conocé a los animales que cuida tu comunidad.'),nota('📍 '+lugar(zona)),h('a',{href:'#perritos/proponer',class:'chip'},'＋ Proponer una mascota comunitaria'));
+  const filtros=card(titulo('h2','Perritos de tu ciudad'),nota(perfil?'Ciudad sugerida según tu perfil público. Podés cambiarla.':'Ciudad de ejemplo. Elegí otra si está disponible.'),label('Ciudad',selector),label('Barrio',selectorBarrio),label('Buscar',buscar),fila(btn('Todos',()=>{necesitan=false;dibujar();},{'aria-pressed':String(!necesitan)}),btn('Necesitan ayuda',()=>{necesitan=true;dibujar();},{'aria-pressed':String(necesitan)})),fila(btn('Listado',()=>{vistaMapa=false;dibujar();},{'aria-pressed':String(!vistaMapa)}),btn('Mapa aproximado',()=>{vistaMapa=true;dibujar();},{'aria-pressed':String(vistaMapa)})));
   let contenido;
   if(vistaMapa){
    const caja=h('div',{class:'perritos-mapa-contenedor'},nota('Preparando mapa…'));
@@ -151,8 +158,7 @@ export function vistaPerritosComunitarios(){
    const key=ciudadActual;requestAnimationFrame(()=>{if(vigente&&destino.contains(caja))pintarMapa(caja,zona,deCiudad.length,()=>vigente&&ciudadActual===key);});
   }else contenido=h('div',{class:'perritos-cuadricula'},...(encontrados.length?encontrados.map(miniPerro):[card(nota('No hay perritos publicados para estos filtros.'),nota('Podés proponer un nuevo registro para revisión.'))]));
   const info=card(titulo('h2','Cómo participar'),nota('Podés proponer un perro comunitario, pero la publicación requiere revisión para evitar duplicados y no confundir animales perdidos con animales sin propietario conocido.'),nota('Más adelante habrá gestión de cuidadores y dispositivos GPS autorizados. El seguimiento en tiempo real no está disponible en esta versión.'));
-  const propuesta=formularioPropuesta(zona,()=>{});
-  destino.replaceChildren(...[encabezado,filtros,contenido,info,propuesta,esAdmin()?moderacion(()=>cargar()):null].filter(Boolean));
+  destino.replaceChildren(encabezado,filtros,contenido,h('details',{},h('summary',{},'Cómo participar y criterios de seguridad'),info,nota('Los ejemplos ficticios se identifican en cada ficha.')));
  }
  async function cargar(){
   try{const [d,n]=await Promise.all([leerPerrosComunitarios(),leerNovedadesComunitarias()]);if(!vigente)return;perros=d;posts=n;dibujar();}

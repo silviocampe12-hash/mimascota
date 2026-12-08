@@ -65,13 +65,13 @@ export function vistaInicio() {
   const {mascotas,error}=leerMascotas();
   if(!mascotas.length)return vacio(error);
   const seleccionada=mascotas.find(m=>m.id===obtenerMascotaSeleccionadaId())||mascotas[0];
-  const actividad=actividadesSemana(mascotas),paseos=actividad.filter(a=>a.tipo==='Paseo');
+  const actividad=actividadesSemana(mascotas),paseos=actividad.filter(a=>a.tipo==='Paseo'),mostrarPaseos=paseos.length>0||mascotas.some(m=>/perro/i.test(m.especie||''));
   const minutos=paseos.reduce((n,a)=>n+(Number.isFinite(Number(a.duracion))?Math.max(0,Number(a.duracion)):0),0);
   const pendientes=proximos(mascotas);
   const resumen=nodo('div','inicio-resumen',
-    nodo('article','inicio-resumen-card',h('span',{class:'inicio-resumen-icono','aria-hidden':'true'},'🐕'),
+    mostrarPaseos?nodo('article','inicio-resumen-card',h('span',{class:'inicio-resumen-icono','aria-hidden':'true'},'🐕'),
       h('span',{class:'inicio-resumen-valor'},String(paseos.length)),h('span',{},'Paseos esta semana'),
-      h('small',{},Math.round(minutos)+' minutos registrados')),
+      h('small',{},Math.round(minutos)+' minutos registrados')):null,
     nodo('article','inicio-resumen-card',h('span',{class:'inicio-resumen-icono','aria-hidden':'true'},'📅'),
       h('span',{class:'inicio-resumen-valor'},pendientes.length?'Próximos':'Sin citas'),
       h('span',{},'Agenda y salud'),

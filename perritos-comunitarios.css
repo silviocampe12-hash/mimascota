@@ -20,3 +20,6 @@
 .perritos-mapa-contenedor{min-height:100px}
 .perritos-card a:not(.btn):not(.chip){overflow-wrap:anywhere}
 @media(max-width:540px){.perritos-card{padding:.8rem}.perritos-mapa{height:285px}.perritos-fila>button{flex:1}}
+
+/* v30: Huellitas del barrio */
+.perritos-hero{padding:1.35rem;border-radius:1.25rem;background:var(--mimo-soft);border:1px solid var(--mimo-border);display:grid;gap:.65rem;color:var(--mimo-text)}.perritos-hero h1{margin:0;color:var(--mimo-accent,var(--mimo-primary));font-size:clamp(1.5rem,4vw,2.2rem)}.perritos-kicker{font-size:.75rem;font-weight:800;letter-spacing:.08em}.perritos-hero .chip{justify-self:start}.perritos-tarjeta{padding:0;overflow:hidden;gap:0;background:var(--mimo-surface);border-color:var(--mimo-border)}.perritos-portada{display:grid;place-items:center;position:relative;aspect-ratio:16/9;background:var(--mimo-soft);padding:1rem}.perritos-portada img{height:100%;max-height:150px;width:100%;object-fit:contain}.perritos-portada .perritos-etiqueta{position:absolute;top:.5rem;right:.5rem;background:var(--mimo-surface)}.perritos-tarjeta-cuerpo{display:grid;gap:.6rem;padding:1rem}.perritos-tarjeta-cuerpo h3{font-size:1.25rem}.perritos-resumen{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:0}.perritos-cuadricula{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}

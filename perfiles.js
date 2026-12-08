@@ -192,11 +192,13 @@ export function crearVistaMascotas(render) {
     const sociales=['Fotos','Reels','Publicaciones'], privadas={Datos:ficha,Salud:salud,Agenda:agenda,Actividad:actividad,'Galería privada':galeria};
     const cambiarTab=t=>{tab=t;editId=null;editarPerfil=false;render();};
     const social=sociales.includes(tab);
-    const menuCuidados=H('details',{class:'mascota-cuidados-menu'},H('summary',{'aria-label':'Abrir datos y cuidados de la mascota'},'Cuidados ▾'),H('div',{class:'mascota-cuidados-lista'},...Object.keys(privadas).map(t=>H('button',{type:'button',class:'chip','aria-pressed':String(tab===t),onclick:()=>cambiarTab(t)},t))));
+    const menuCuidados=H('div',{class:'mimo-perfil-tabs',role:'group','aria-label':'Secciones de la mascota'},...[['Datos','Resumen'],['Salud','Salud'],['Agenda','Agenda'],['Fotos','Social']].map(([t,n])=>H('button',{type:'button',class:'chip','aria-pressed':String(t==='Fotos'?social:tab===t||t==='Datos'&&['Actividad','Galería privada'].includes(tab)),onclick:()=>cambiarTab(t)},n)));
     return H('section',{class:'mimo-pila'},
       !m.demo?portadaMascotaPropia(m,render):null,
-      H('div',{class:'mascota-social-cabecera'},H('div',{class:'mascota-foto-col'},retratoPublicoPropio(m,retrato(m)),!m.demo?boton('Cambiar foto de perfil',()=>abrirEncuadrador(m,render),'mascota-cambiar-foto'):null),H('div',{},H('div',{class:'mascota-nombre-fila'},H('h1',{},m.nombre),menuCuidados),H('p',{},[m.especie,edad(m),m.demo?'Ejemplo ficticio':''].filter(Boolean).join(' · ')),m.sobreMi?H('p',{},m.sobreMi):null,!m.demo?contadoresSeguimiento(cuentaAlmacen(),m.id):null)),
-      social?panelSocialMascota(m,{propietario:cuentaAlmacen(),propia:true,pestana:tab}):H('div',{class:'mimo-pila'},boton('Volver al perfil',()=>cambiarTab('Fotos'),'chip'),privadas[tab](m)),
+      H('div',{class:'mascota-social-cabecera'},H('div',{class:'mascota-foto-col'},retratoPublicoPropio(m,retrato(m)),!m.demo?boton('Cambiar foto de perfil',()=>abrirEncuadrador(m,render),'mascota-cambiar-foto'):null),H('div',{},H('div',{class:'mascota-nombre-fila'},H('h1',{},m.nombre)),H('p',{},[m.especie,edad(m),m.demo?'Ejemplo ficticio':''].filter(Boolean).join(' · ')),m.sobreMi?H('p',{},m.sobreMi):null,!m.demo?contadoresSeguimiento(cuentaAlmacen(),m.id):null)),
+      menuCuidados,
+      ['Datos','Actividad','Galería privada'].includes(tab)?H('div',{class:'fila'},...['Datos','Actividad','Galería privada'].map(t=>H('button',{type:'button',class:'chip','aria-pressed':String(tab===t),onclick:()=>cambiarTab(t)},t==='Datos'?'Ficha personal':t))):null,
+      social?panelSocialMascota(m,{propietario:cuentaAlmacen(),propia:true,pestana:tab}):H('div',{class:'mimo-pila'},privadas[tab](m)),
       tab==='Datos'&&!editarPerfil&&!m.demo?editorMascotaPublica(m,cuentaAlmacen()):null,
       tab==='Datos'?H('details',{},H('summary',{},'Opciones del perfil'),boton('Eliminar mascota',()=>quitarMascota(m),'chip')):null,
       null);

@@ -277,7 +277,7 @@ export function crearComunidad(render){
       grupo('Tipo de publicación',tiposFeed.map(t=>[t,t]),()=>filtro.tipo,v=>refiltrar('tipo',v)));
     const controles=h('div',{class:'social-filtro-desplegable'},abrir,panel);
     controles.addEventListener('keydown',e=>{if(e.key==='Escape'&&filtrosAbiertos){e.preventDefault();filtrosAbiertos=false;panel.hidden=true;abrir.setAttribute('aria-expanded','false');abrir.focus();}});
-    return h('section',{class:'social-feed social-comunidad','aria-label':'Comunidad'},fondo,h('a',{href:'#perritos',class:'chip'},'🐾 Perritos comunitarios por ciudad'),controles,restaurar,area);
+    return h('section',{class:'social-feed social-comunidad','aria-label':'Comunidad'},fondo,h('div',{class:'mimo-comunidad-cabecera'},h('h1',{},'Comunidad'),h('a',{href:'./social-v13.html?vista=buscar',class:'chip'},'Buscar'),h('a',{href:'./social-v13.html?vista=mensajes',class:'chip'},'Mensajes'),h('a',{href:'#publicar/nueva',class:'btn'},'＋ Publicar')),h('a',{href:'#perritos',class:'chip'},'🐾 Huellitas del barrio'),controles,restaurar,area);
   }
   return {vista,publicar,nuevaPublicacion,limpiar};
 }
