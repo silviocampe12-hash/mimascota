@@ -48,7 +48,12 @@ const formulario = (alEnviar, ...hijos) => h('form', { onsubmit: (e) => { e.prev
 const chips = (lista, actual, alElegir) => h('div', { class: 'fila' }, lista.map((x) => h('button', { class: 'chip', 'aria-pressed': x === actual, onclick: () => alElegir(x) }, x)))
 
 /* ───────── Vistas ───────── */
+const centro=(titulo,descripcion,items)=>h('section',{class:'mimo-pila'},h('h1',{},titulo),h('p',{class:'suave'},descripcion),h('div',{class:'mimo-centro-grid'},items.map(([ruta,nombre,detalle])=>h('a',{href:ruta},h('strong',{},nombre),h('small',{},detalle)))));
 const vistas = {
+  proteccion:()=>centro('Protección animal','Conocé y ayudá a los animales de tu comunidad.',[
+    ['#perdidos','Perdidos y encontrados','Búsquedas y hallazgos'],['#ayuda','Rescates','Animales que necesitan ayuda'],['#perritos','Huellitas del barrio','Mascotas comunitarias'],['#rescatistas','Protectoras y rescatistas','Organizaciones y voluntariado'],['./social-v13.html?vista=eventos','Eventos y campañas','Jornadas abiertas y actividades'],['#rescate/mapa','Avistamientos','Mapa de búsquedas']]),
+  avisos:()=>centro('Notificaciones','Consultá tus avisos por categoría.',[
+    ['#turnos','Turnos','Reservas y avisos'],['#inicio','Cuidados','Agenda y salud'],['#rescate/notificaciones','Protección animal','Novedades de casos'],['./social-v13.html?vista=mensajes','Mensajes','Conversaciones']]),
   inicio: vistaInicio,
   paseos: vistaPaseos,
   social: comunidad.vista,
@@ -65,8 +70,8 @@ const vistas = {
   mascota: perfiles.vista,
   turnos: misTurnosVista,
   perritos: vistaPerritosComunitarios,
-  'turnero-paseador':()=>turneroServicios('paseador'),
-  'turnero-peluqueria':()=>turneroServicios('peluqueria'),
+  'turnero-paseador':()=>h('section',{class:'mimo-pila'},h('a',{href:'#turnos',class:'chip'},'← Todos los turnos'),turneroServicios('paseador')),
+  'turnero-peluqueria':()=>h('section',{class:'mimo-pila'},h('a',{href:'#turnos',class:'chip'},'← Todos los turnos'),turneroServicios('peluqueria')),
 
   urgencias: () => h('section', {class:'mimo-pila'}, h('a',{class:'chip especial-enlace',href:'#profesionales'},'Directorio de profesionales'), vistaGuardias()),
   profesionales: especiales.veterinarios,

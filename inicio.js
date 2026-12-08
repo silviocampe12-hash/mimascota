@@ -31,7 +31,7 @@ function proximos(mascotas) {
   const hoy=fechaLocal(),registros=[];
   for (const m of mascotas) {
     for (const a of m.agenda||[]) {
-      if(a.completado||!diaValido(a.fecha)||a.fecha<hoy)continue;
+      if(a.completado||['cancelado','rechazado','vencido'].includes(a.turnoEstado)||!diaValido(a.fecha)||a.fecha<hoy)continue;
       registros.push({fecha:a.fecha,hora:a.hora||'',titulo:texto(a.titulo)||texto(a.tipo)||'Actividad',mascota:m.nombre,seccion:'Agenda',id:m.id});
     }
     for (const [categoria,filas] of Object.entries(m.salud||{})) {
@@ -58,9 +58,8 @@ function vacio(error) {
     nodo('section','inicio-enlaces',h('h2',{},'También podés'),
       enlazar('#social','💬','Ver Comunidad','Publicaciones de otras mascotas'),
       enlazar('#profesionales','🩺','Buscar veterinarias','Directorio de profesionales'),
-      enlazar('#turnero-paseador','🐕','Turnero de paseadores','Prueba de reservas'),
-      enlazar('#perritos','🐾','Perritos comunitarios','Conocé y ayudá a los del barrio'),
-      enlazar('#turnero-peluqueria','✂️','Turnero de peluquería','Prueba de reservas')));
+      enlazar('#turnos','📅','Turnos','Veterinaria, paseadores y peluquería'),
+      enlazar('#proteccion','🐾','Protección animal','Conocé y ayudá a los animales de tu ciudad')));
 }
 export function vistaInicio() {
   const {mascotas,error}=leerMascotas();
@@ -86,7 +85,7 @@ export function vistaInicio() {
         h('span',{'aria-hidden':'true'},'›'))):
       [h('p',{class:'inicio-nota'},'No hay próximas fechas registradas. Podés cargarlas en Salud o Agenda.')]));
   return h('section',{class:'inicio-pagina'},
-    cabecera('Buen día 👋','Este es el resumen de tus mascotas, basado en los datos que registraste.'),
+    cabecera((new Date().getHours()<12?'Buen día':new Date().getHours()<20?'Buenas tardes':'Buenas noches')+' 👋','Este es el resumen de tus mascotas, basado en los datos que registraste.'),
     nodo('section','inicio-bloque',h('h2',{},mascotas.length===1?'Tu mascota':'Tus mascotas'),
       nodo('div','inicio-mascotas',...mascotas.map(m=>
         h('a',{class:'inicio-mascota',href:ficha(m)},
@@ -101,16 +100,14 @@ export function vistaInicio() {
       h('h2',{},'Accesos rápidos'),
       nodo('div','inicio-atajos',
         enlazar('#agregar-mascota','🐾','Agregar mascota','Crear otro perfil'),
-        enlazar('#paseos','🐕','Registrar paseo','Elegir mascota y registrar'),
+        enlazar(ficha(seleccionada,'Actividad'),'🐾','Actividad y paseos','Registrar actividad de tu mascota'),
         enlazar(ficha(seleccionada,'Salud'),'🩺','Salud','Vacunas y controles'),
         enlazar(ficha(seleccionada,'Agenda'),'📅','Mi agenda','Turnos y recordatorios'))),
     nodo('section','inicio-bloque',h('h2',{},'Explorar más'),
       nodo('div','inicio-atajos',
         enlazar('#publicar/nueva','📷','Publicar','Compartir en Comunidad'),
-        enlazar('#profesionales','📍','Veterinarias','Buscar profesionales'),
-        enlazar('#perritos','🐾','Perritos comunitarios','Perfiles, mapa y novedades por ciudad'),
-        enlazar('#turnero-paseador','🐕','Paseadores','Solicitudes y cupos de prueba'),
-        enlazar('#turnero-peluqueria','✂️','Peluquería','Reserva y confirmación de prueba'),
+        enlazar('#turnos','📅','Turnos','Reservas e historial'),
+        enlazar('#proteccion','🐾','Protección animal','Rescates y mascotas comunitarias'),
         enlazar('./social-v13.html?vista=mensajes','💬','Mensajes','Ver conversaciones'))));
 }
 export function vistaPaseos() {

@@ -58,6 +58,8 @@
         </div>
       </div>
     </div><div class="mimo-actions">
+      <button type="button" class="mimo-tema-rapido" aria-label="Cambiar a modo oscuro" title="Cambiar tema">☾</button>
+      <a class="mimo-aviso-rapido" href="${route('avisos')}" aria-label="Notificaciones" title="Notificaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a>
       <div class="mimo-perfil-anchor">
         <button type="button" class="mimo-hamburguesa" data-menu="perfil" aria-controls="menu-perfil" aria-expanded="false" aria-label="Abrir menú principal">${svg('menu')}</button>
         <section class="mimo-panel" data-panel="perfil" id="menu-perfil" hidden>
@@ -69,15 +71,12 @@
           </div>
           <div class="mimo-menu-seccion" role="group" aria-labelledby="mimo-grupo-ayuda">
             <h3 class="mimo-menu-grupo" id="mimo-grupo-ayuda">Ayuda y rescate</h3>
-            <a href="${route('ayuda')}">Adopción y ayuda</a>
-            <a href="${route('rescatistas')}">Rescatistas y protectoras</a>
-            <a href="${route('perritos')}">Perritos comunitarios</a>
-            <a href="./invitaciones.html">Perfiles institucionales</a>
+            <a href="${route('proteccion')}">Protección animal</a>
+            <a href="./invitaciones.html">Gestión profesional e institucional</a>
           </div>
           <div class="mimo-menu-seccion" role="group" aria-labelledby="mimo-grupo-cuenta">
             <h3 class="mimo-menu-grupo" id="mimo-grupo-cuenta">Mi cuenta</h3>
             <a href="${route('persona')}">Mi perfil</a>
-            <a href="${route('turnos')}">Mis turnos</a>
             <a href="${route('configuracion')}">Configuración</a>
             <a href="${route('admin')}" id="nav-admin" hidden>Administración</a>
             ${home?'<button type="button" id="cerrar-sesion">Cerrar sesión</button>':'<button type="button" data-salir>Cerrar sesión</button>'}
@@ -88,14 +87,11 @@
     <section class="mimo-panel" data-panel="explorar" id="menu-explorar" hidden>
       <h2>Explorar</h2><button type="button" class="mimo-close" aria-label="Cerrar menú">×</button>
       <a href="${route('mapa')}">Mapa</a>
-      <a href="${route('perritos')}">Perritos comunitarios</a>
+      <a href="${route('proteccion')}">Protección animal</a>
+      <a href="${route('perritos')}">Huellitas del barrio</a>
       <a href="./social-v13.html?vista=eventos">Eventos</a>
       <a href="${route('biblioteca')}">Biblioteca</a>
-      <a href="${route('catalogo')}">Catálogo</a>
-      <a href="${route('tienda')}">Tienda</a>
       <a href="${route('profesionales')}">Directorio veterinario</a>
-      <a href="${route('turnero-paseador')}">Turnero de paseadores</a>
-      <a href="${route('turnero-peluqueria')}">Turnero de peluquería</a>
     </section>
     <section class="mimo-panel" data-panel="urgencias" id="menu-urgencias" hidden>
       <h2>Alertas y urgencias</h2><button type="button" class="mimo-close" aria-label="Cerrar menú">×</button>
@@ -107,14 +103,13 @@
     <section class="mimo-panel" data-panel="mascotas" id="menu-mascotas" hidden>
       <h2>Mis mascotas</h2><button type="button" class="mimo-close" aria-label="Cerrar menú">×</button>
       <a href="${route('agregar-mascota')}">Agregar mascota</a>
-      <a href="${route('eliminar-mascota')}">Eliminar mascota</a>
       <div class="mimo-menu-mascotas-lista" id="mimo-menu-mascotas-lista" aria-live="polite"></div>
     </section>
     <div class="mimo-bottom">
       <a class="mimo-publicar-inferior" data-nav="publicar" href="${route('publicar/nueva')}" aria-label="Crear publicación"><span class="mimo-publicar-signo" aria-hidden="true">＋</span><span>Publicar</span></a>
       <a data-nav="inicio" href="${route('inicio')}" aria-label="Ir a Inicio">${svg('home')}<span>Inicio</span></a>
       <button type="button" data-menu="mascotas" aria-controls="menu-mascotas" aria-expanded="false" aria-label="Mis mascotas">${svg('paw')}<span>Mascotas</span></button>
-      <a data-nav="paseos" href="${route('paseos')}" aria-label="Ir a Paseos">${svg('walk')}<span>Paseos</span></a>
+      <a data-nav="turnos" href="${route('turnos')}" aria-label="Ir a Turnos">${svg('calendar')}<span>Turnos</span></a>
       <a data-nav="comunidad" href="${route('social')}" aria-label="Ir a Comunidad">${svg('community')}<span>Comunidad</span></a>
       <button type="button" data-menu="explorar" aria-controls="menu-explorar" aria-expanded="false" aria-label="Explorar">${svg('explore')}<span>Explorar</span></button>
       <button type="button" class="mimo-urgencias" data-menu="urgencias" aria-controls="menu-urgencias" aria-expanded="false" aria-label="Alertas y urgencias">
@@ -217,10 +212,11 @@
     const category = isHome
       ? (!hash||hash==='inicio')?'inicio':
         ['mascota','agregar-mascota','eliminar-mascota'].includes(hash)?'mascotas':
-        hash==='paseos'?'paseos':
+        hash==='paseos'?'mascotas':
+        ['turnos','turnero-paseador','turnero-peluqueria'].includes(hash)?'turnos':
         ['social','publicar'].includes(hash)?'comunidad':
         ['urgencias','perdidos','fauna','rescate'].includes(hash)?'urgencias':
-        ['mapa','catalogo','tienda','biblioteca','profesionales'].includes(hash)?'explorar':''
+        ['mapa','catalogo','tienda','biblioteca','profesionales','proteccion','perritos','ayuda','rescatistas'].includes(hash)?'explorar':''
       :page==='social-v13.html'
         ? view==='eventos'?'explorar':view==='mascota'?'mascotas':view==='mensajes'?'comunidad':''
         :'';
@@ -246,6 +242,10 @@
     }
   }
   new MutationObserver(visibility).observe(nav,{attributes:true,attributeFilter:['hidden']});
+  const temaBoton=nav.querySelector('.mimo-tema-rapido');
+  function actualizarTema(){const oscuro=document.documentElement.dataset.tema==='oscuro';temaBoton.textContent=oscuro?'☀':'☾';temaBoton.setAttribute('aria-label',oscuro?'Cambiar a modo claro':'Cambiar a modo oscuro');temaBoton.setAttribute('aria-pressed',String(oscuro));}
+  temaBoton.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('mimo-tema-cambiar',{detail:document.documentElement.dataset.tema==='oscuro'?'claro':'oscuro'})));
+  window.addEventListener('mimo-tema-aplicado',actualizarTema);actualizarTema();
   visibility();
   updateCurrent();
   window.addEventListener('hashchange',()=>{closeMenus();updateCurrent();});

@@ -24,7 +24,7 @@ export function calcularAvisos(mascotas,ahora=Date.now()){
  for(const m of lista(mascotas)){
   if(!m||m.demo)continue;
   for(const r of lista(m.agenda)){
-   if(r.completado||r.notificar===false)continue;
+   if(r.completado||r.notificar===false||['cancelado','rechazado','vencido','atendido','completado'].includes(r.turnoEstado)||(r.turnoId&&!r.turnoDemo))continue;
    agregar(m,r.id,texto(r.fecha),texto(r.hora),texto(r.titulo||r.tipo),r.tipo==='Paseo'?'Paseo':'Agenda');
   }
   for(const [k,rs] of Object.entries(m.salud||{}))for(const r of lista(rs))if(r.proximaDosis&&r.notificar!==false)agregar(m,r.id,texto(r.proximaDosis),'',texto(r.nombre||r.motivo||k),'Salud',false);

@@ -146,7 +146,7 @@ export function misTurnosVista(){
    listado.replaceChildren(h('h2',{},'Mis reservas'),...(cards.length?cards:[nota('Todavía no reservaste ningún turno.')]),h('h2',{},'Avisos de turnos'),nota('Se muestran la confirmación, el aviso 30 minutos antes y el inicio. Historial de los últimos 7 días.'),...(nots.length?nots:[nota('No hay avisos disponibles.')]));
   }catch(e){if(g===sec)listado.replaceChildren(nota('No se pudo consultar: '+e.message));}
  }
- root.append(h('h1',{},'Mis turnos'),nota('Reservas y avisos en tu cuenta de Mimos.'),h('a',{href:'#profesionales',class:'turnos-boton'},'Ver directorio veterinario'),btn('Actualizar',cargar),estado,listado,misReservasServiciosVista());cargar();return root;
+ root.append(h('h1',{},'Turnos'),nota('Elegí un servicio o consultá tus reservas.'),h('div',{class:'mimo-centro-grid'},...[['#profesionales','🩺 Veterinaria','Directorio y reservas'],['#turnero-peluqueria','✂️ Peluquería','Simulación de reservas'],['#turnero-paseador','🐕 Paseadores','Simulación de reservas']].map(([href,t,d])=>h('a',{href},h('strong',{},t),h('small',{},d)))),btn('Actualizar',cargar),estado,listado,misReservasServiciosVista());cargar();return root;
 }
 export function iniciarAvisosTurnos(){
  const box=h('aside',{class:'turnos-aviso-global',hidden:true,'aria-live':'polite','aria-label':'Notificaciones de turnos'});

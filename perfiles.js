@@ -89,12 +89,12 @@ function edad(m) {
   return `${anios} ${anios===1?'año':'años'}`;
 }
 export function crearVistaMascotas(render) {
-  let mascotas=[], fallo=null, seleccion=null, tab='Fotos', categoria='vacunas', editId=null, nuevo=false, editarPerfil=false, eliminar=false, registroAlta=null;
-  try { mascotas=cargarMascotas(); seleccion=obtenerMascotaSeleccionadaId(); const q=new URLSearchParams(location.search);if(mascotas.some(m=>m.id===q.get('mascota'))){seleccion=q.get('mascota');guardarMascotaSeleccionadaId(seleccion);tab=['Datos','Salud','Agenda','Actividad','Galería privada','Fotos','Reels','Publicaciones'].includes(q.get('seccion'))?q.get('seccion'):'Fotos';const url=new URL(location.href);url.searchParams.delete('mascota');url.searchParams.delete('seccion');history.replaceState(null,'',url);} } catch(e) { fallo=e; }
+  let mascotas=[], fallo=null, seleccion=null, tab='Datos', categoria='vacunas', editId=null, nuevo=false, editarPerfil=false, eliminar=false, registroAlta=null;
+  try { mascotas=cargarMascotas(); seleccion=obtenerMascotaSeleccionadaId(); const q=new URLSearchParams(location.search);if(mascotas.some(m=>m.id===q.get('mascota'))){seleccion=q.get('mascota');guardarMascotaSeleccionadaId(seleccion);tab=['Datos','Salud','Agenda','Actividad','Galería privada','Fotos','Reels','Publicaciones'].includes(q.get('seccion'))?q.get('seccion'):'Datos';const url=new URL(location.href);url.searchParams.delete('mascota');url.searchParams.delete('seccion');history.replaceState(null,'',url);} } catch(e) { fallo=e; }
   const actual=()=>mascotas.find(m=>m.id===seleccion);
   async function persistir(next) { await guardarMascotas(next); mascotas=next; window.dispatchEvent(new Event('mimo-agenda-cambio'));window.dispatchEvent(new Event('mimo-mascotas-cambio')); }
   async function cambiar(id,fn) { if(!mascotas.some(m=>m.id===id)) throw Error('El perfil ya no existe.'); await persistir(mascotas.map(m=>m.id===id?fn(m):m)); }
-  function elegir(id) { guardarMascotaSeleccionadaId(id); seleccion=id; tab='Fotos'; editId=null; nuevo=false; eliminar=false; editarPerfil=false; render(); }
+  function elegir(id) { guardarMascotaSeleccionadaId(id); seleccion=id; tab='Datos'; editId=null; nuevo=false; eliminar=false; editarPerfil=false; render(); }
   function actualizar(m,datos) { return cambiar(m.id,x=>({...x,...datos})); }
   function ficha(m) {
     if(editarPerfil) return card(H('h2',{},'Editar perfil'),formulario(perfilCampos,m,async d=>{
@@ -142,7 +142,7 @@ export function crearVistaMascotas(render) {
     registroAlta?.limpiar();registroAlta=null;
     if(accion==='eliminar'){eliminar=true;nuevo=false;return;}
     nuevo=false;eliminar=false;
-    if(id&&mascotas.some(m=>m.id===id)){guardarMascotaSeleccionadaId(id);seleccion=id;tab='Fotos';editId=null;editarPerfil=false;}
+    if(id&&mascotas.some(m=>m.id===id)){guardarMascotaSeleccionadaId(id);seleccion=id;tab='Datos';editId=null;editarPerfil=false;}
   }
   async function quitarMascota(m){
     if(!confirm('¿Eliminar a '+m.nombre+' y sus registros? Esta acción no se puede deshacer.'))return;
@@ -181,7 +181,7 @@ export function crearVistaMascotas(render) {
         },
         abrirPerfil:pet=>{
           registroAlta?.limpiar();registroAlta=null;nuevo=false;eliminar=false;
-          guardarMascotaSeleccionadaId(pet.id);seleccion=pet.id;tab='Fotos';
+          guardarMascotaSeleccionadaId(pet.id);seleccion=pet.id;tab='Datos';
           if(location.hash==='#mascota/'+encodeURIComponent(pet.id))render();
           else location.hash='mascota/'+encodeURIComponent(pet.id);
         }
@@ -198,6 +198,7 @@ export function crearVistaMascotas(render) {
       H('div',{class:'mascota-social-cabecera'},H('div',{class:'mascota-foto-col'},retratoPublicoPropio(m,retrato(m)),!m.demo?boton('Cambiar foto de perfil',()=>abrirEncuadrador(m,render),'mascota-cambiar-foto'):null),H('div',{},H('div',{class:'mascota-nombre-fila'},H('h1',{},m.nombre),menuCuidados),H('p',{},[m.especie,edad(m),m.demo?'Ejemplo ficticio':''].filter(Boolean).join(' · ')),m.sobreMi?H('p',{},m.sobreMi):null,!m.demo?contadoresSeguimiento(cuentaAlmacen(),m.id):null)),
       social?panelSocialMascota(m,{propietario:cuentaAlmacen(),propia:true,pestana:tab}):H('div',{class:'mimo-pila'},boton('Volver al perfil',()=>cambiarTab('Fotos'),'chip'),privadas[tab](m)),
       tab==='Datos'&&!editarPerfil&&!m.demo?editorMascotaPublica(m,cuentaAlmacen()):null,
+      tab==='Datos'?H('details',{},H('summary',{},'Opciones del perfil'),boton('Eliminar mascota',()=>quitarMascota(m),'chip')):null,
       null);
   }
   function publicaciones() {
