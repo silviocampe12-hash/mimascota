@@ -41,6 +41,14 @@
       <span class="mimo-brand-recorte"><span class="mimo-brand mimo-logo" role="img" aria-label="Mimos"></span></span>
       <span class="mimo-carrera-publicitaria" aria-hidden="true">${globalThis.MimoAnimales.duo()}</span>
       <div class="mimo-publicidad" role="region" aria-label="Publicidades y empresas amigas de Mimos">
+        <div class="mimo-anuncio mimo-anuncio-uno">
+          <span class="mimo-anuncio-logo mimo-logo-construccion"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 16 18 5l13 11M9 14v16h18V14M15 30V20h6v10M24 9V5h5v9"/><path d="m12 13 12 10m0-10L12 23" class="mimo-logo-detalle"/></svg></span>
+          <span class="mimo-anuncio-copy"><span class="mimo-anuncio-nombre"><strong>Constructora X</strong><small>Demo</small></span><span class="mimo-anuncio-eslogan">Construimos futuro.</span></span>
+        </div>
+        <div class="mimo-anuncio mimo-anuncio-dos">
+          <span class="mimo-anuncio-logo mimo-logo-huella"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 30C7 31 6 22 12 20c3-1 3-5 6-5s3 4 6 5c6 2 5 11-6 10Z"/><ellipse cx="8" cy="13" rx="3" ry="4"/><ellipse cx="16" cy="8" rx="3" ry="4"/><ellipse cx="25" cy="10" rx="3" ry="4"/><ellipse cx="30" cy="18" rx="2.5" ry="3.5"/></svg></span>
+          <span class="mimo-anuncio-copy"><span class="mimo-anuncio-nombre"><strong>Huella Verde</strong><small>Demo</small></span><span class="mimo-anuncio-eslogan">Cuidamos cada huella.</span></span>
+        </div>
         <div class="mimo-anuncio mimo-anuncio-tres mimo-anuncio-dulce-suenos" aria-label="Dulces Sueños, blanquería, empresa amiga">
           <img class="mimo-anuncio-imagen" src="./empresas_amigas/dulce_sueños/banner_dulces_suenos.png" alt="Dulces Sueños - Blanquería" width="1200" height="300" decoding="async" hidden>
           <span class="mimo-anuncio-copy mimo-anuncio-respaldo">
@@ -50,12 +58,14 @@
         </div>
       </div>
     </div><div class="mimo-actions">
-      <button type="button" class="mimo-tema-rapido" aria-label="Cambiar a modo oscuro" title="Cambiar tema">☾</button>
-      <a class="mimo-aviso-rapido" href="${route('avisos')}" aria-label="Notificaciones" title="Notificaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a>
       <div class="mimo-perfil-anchor">
         <button type="button" class="mimo-hamburguesa" data-menu="perfil" aria-controls="menu-perfil" aria-expanded="false" aria-label="Abrir menú principal">${svg('menu')}</button>
         <section class="mimo-panel" data-panel="perfil" id="menu-perfil" hidden>
           <h2>Menú</h2><button type="button" class="mimo-close" aria-label="Cerrar menú">×</button>
+          <div class="mimo-accesos-rapidos" role="group" aria-label="Accesos rápidos">
+      <button type="button" class="mimo-tema-rapido" aria-label="Cambiar a modo oscuro" title="Cambiar tema">☾</button>
+      <a class="mimo-aviso-rapido" href="${route('avisos')}" aria-label="Notificaciones" title="Notificaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a>
+          </div>
           <div class="mimo-menu-seccion" role="group" aria-labelledby="mimo-grupo-comunidad">
             <h3 class="mimo-menu-grupo" id="mimo-grupo-comunidad">Comunidad y contactos</h3>
             <a href="./social-v13.html?vista=buscar">Buscar personas y mascotas</a>
