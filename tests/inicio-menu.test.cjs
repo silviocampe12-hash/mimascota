@@ -63,7 +63,7 @@ test('HTML carga el mismo menú y la misma paleta', () => {
     const c=leer(p);
     assert.match(c,/menu-unificado\.js\?v=87/);
     assert.match(c,/menu-v14\.css\?v=32/);
-    assert.match(c,/paletas\.css\?v=87/);
+    assert.match(c,/paletas\.css\?v=88/);
   }
 });
 
@@ -80,7 +80,8 @@ test('Catálogos reemplaza Publicar abajo; acciones de Comunidad arriba',()=>{
  assert.match(c,/mimo-comunidad-publicar/);
  assert.match(c,/aria-label':'Mensajes'/);
  assert.doesNotMatch(c,/🐾 Huellitas del barrio/);
- assert.match(leer('paletas.css'),/position:sticky;top:var\(--mimo-top-height,4.25rem\)/);
+ assert.match(leer('paletas.css'),/grid-template-rows:auto minmax\(0,1fr\)/);
+ assert.match(c,/class:'mimo-comunidad-publicaciones'/);
 });
 test('El mapa de avistamientos tiene un ícono distinto del mapa general', () => {
  const js=leer('menu-unificado.js');
@@ -223,7 +224,7 @@ test('La versión de desarrollo se muestra en Configuración', () => {
  assert.match(leer('version.js'),/MIMOS_VERSION = 'v30\.0-dev'/);
  assert.match(leer('configuracion.js'),/MIMOS_VERSION/);
  assert.match(leer('configuracion.js'),/version\.js\?v=80/);
- assert.match(leer('index.html'),/app\.js\?v=82/);
+ assert.match(leer('index.html'),/app\.js\?v=88/);
 });
 
 test('Mis mascotas: alta compacta, perfiles primero y Huellitas Comunitarias después',()=>{

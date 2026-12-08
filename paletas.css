@@ -632,3 +632,35 @@ body.mimo-menu-activo nav.mimo-nav>.mimo-bottom>:is(a,button) svg{filter:drop-sh
 #vista .mimo-comunidad-barra .social-filtro-panel{position:absolute;right:0;top:calc(100% + .25rem);width:min(310px,calc(100vw - 2rem));z-index:51;max-height:min(65dvh,440px);overflow:auto;background:var(--mimo-surface);box-shadow:0 8px 24px #0003}
 #vista .mimo-comunidad-barra :is(a,button):focus-visible{outline:2px solid var(--mimo-primary);outline-offset:1px}
 @media(max-width:350px){#vista>.social-comunidad>.mimo-comunidad-barra{gap:.12rem}#vista .mimo-comunidad-barra .mimo-comunidad-publicar,#vista .mimo-comunidad-barra .social-filtrar{font-size:.78rem}#vista .mimo-comunidad-barra .mimo-comunidad-icono{width:40px;min-width:40px}}
+
+/* Comunidad v88: tres regiones separadas; el contenido no pasa bajo las barras. */
+body.mimo-menu-activo.mimo-comunidad-activa{
+ box-sizing:border-box;height:100dvh;min-height:0;overflow:hidden;
+ padding-top:var(--mimo-top-height,4.25rem);padding-bottom:var(--mimo-bottom-height,4.85rem);
+}
+body.mimo-menu-activo.mimo-comunidad-activa #vista{
+ height:100%;min-height:0;box-sizing:border-box;padding-top:0;padding-bottom:0;
+}
+body.mimo-comunidad-activa #vista>.social-comunidad{
+ display:grid;grid-template-rows:auto minmax(0,1fr);gap:2px;align-content:stretch;
+ height:100%;min-height:0;max-width:43rem;padding:0!important;margin:0 auto;
+ background:transparent!important;border:0;box-shadow:none;overflow:visible;
+}
+body.mimo-comunidad-activa #vista>.social-comunidad>.mimo-comunidad-barra{
+ position:relative;top:auto;z-index:50;min-height:44px;height:auto;
+ padding:0 .15rem;margin:0;gap:clamp(.2rem,2vw,.65rem);background:transparent!important;
+}
+body.mimo-comunidad-activa #vista>.social-comunidad>.mimo-comunidad-publicaciones{
+ min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;
+ overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-gutter:stable;
+ padding:3px 2px 6px;outline-offset:-2px;background:transparent;
+}
+body.mimo-comunidad-activa #vista .mimo-comunidad-publicaciones>.social-feed{
+ margin:0 auto;gap:.85rem;min-width:0;
+}
+body.mimo-comunidad-activa #vista .mimo-comunidad-publicaciones>button:not([hidden]){margin-bottom:.4rem}
+body.mimo-comunidad-activa #vista>.social-comunidad>.social-fondo{
+ position:fixed;top:var(--mimo-top-height,4.25rem);bottom:0;left:0;right:0;
+ height:calc(100dvh - var(--mimo-top-height,4.25rem));width:100%;object-fit:cover;pointer-events:none;
+}
+@media(max-width:560px){body.mimo-comunidad-activa #vista>.social-comunidad>.mimo-comunidad-publicaciones{scrollbar-gutter:auto}}

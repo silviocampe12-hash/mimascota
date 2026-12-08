@@ -1,26 +1,26 @@
 import {vistaAvisos} from './avisos-centro.js?v=80';
 import {directorioVeterinario} from './veterinarios.js?v=80';
 import {aparienciaVista} from './apariencia.js?v=80';
-import {configuracionVista} from './configuracion.js?v=80';
+import {configuracionVista} from './configuracion.js?v=88';
 // Mimo · router, estado y vistas
 import { h, limpiar, numero, leer, guardar } from './seguridad.js?v=15'
 import { PRODUCTOS } from './datos.js'
 import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=80'
 import { crearVistaGuardias } from './guardias.js?v=58'
 import { crearAyuda } from './ayuda.js?v=54'
-import { crearVistasRescate } from './rescate-vistas.js?v=80'
+import { crearVistasRescate } from './rescate-vistas.js?v=88'
 import { crearBiblioteca } from './biblioteca.js?v=15'
-import { crearComunidad } from './comunidad.js?v=80'
+import { crearComunidad } from './comunidad.js?v=88'
 import { vistaInicio, vistaPaseos } from './inicio.js?v=80'
 
 import { centroCiudad } from './ubicacion.js?v=32'
 import { crearPersona, mascotasReales, perfilVisible } from './usuario.js?v=80'
-import { accesoRuta, crearAdmin } from './admin.js?v=80'
-import { esAdmin, verificar, salir } from './sesion.js?v=80'
-import { crearEspeciales } from './perfiles-especiales.js?v=60'
+import { accesoRuta, crearAdmin } from './admin.js?v=88'
+import { esAdmin, verificar, salir } from './sesion.js?v=88'
+import { crearEspeciales } from './perfiles-especiales.js?v=88'
 
 import { misTurnosVista } from './turnos.js?v=80'
-import {vistaPerritosComunitarios,limpiarPerritosComunitarios} from './perritos-comunitarios.js?v=82'
+import {vistaPerritosComunitarios,limpiarPerritosComunitarios} from './perritos-comunitarios.js?v=88'
 import {turneroServicios} from './turneros-servicios.js?v=80'
 
 import { limpiarMediosSociales } from './mascota-social.js?v=80'
@@ -145,6 +145,7 @@ function render() {
   const contenido = permitido ? vistas[ruta]() : h('section',{class:'mimo-pila'},
     h('h1',{},ruta==='admin'?'Acceso no autorizado':'Completá tu registro'),h('p',{class:'pronto'},ruta==='admin'?'Esta sección requiere un permiso administrativo.':'Para acceder a esta sección, primero registrá una mascota propia. Los ejemplos no cuentan.'),
     h('div',{class:'fila'},h('a',{class:'btn',href:'#mascota'},'Registrar mascota'),h('a',{class:'chip',href:'#persona'},'Mi perfil')))
+  document.body.classList.toggle('mimo-comunidad-activa',permitido&&ruta==='social'&&contenido.classList.contains('social-comunidad'))
   document.getElementById('vista').replaceChildren(contenido)
   window.dispatchEvent(new Event('mimo-navegacion'))
   if (permitido && ruta === 'mapa') iniciarMapa()

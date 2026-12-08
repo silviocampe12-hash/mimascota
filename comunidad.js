@@ -1,5 +1,5 @@
 import {selectorMusica,controlMusica,musicaDisponible,guardarMusica,detenerMusica} from './musica.js?v=86';
-import { esAdmin } from './sesion.js?v=80';
+import { esAdmin } from './sesion.js?v=88';
 import { datosMascotaPublica,rpcPerfiles } from './perfiles-v17.js?v=47';
 import {audienciaPredeterminada,opcionesAudiencia,audienciaValida} from './audiencia-publicaciones.js?v=52';
 import { almacen,cuentaAlmacen } from './almacenamiento.js?v=15';
@@ -11,7 +11,7 @@ import { POSTS } from './datos.js';
 import { avatar, huella, nuevoId } from './mascotas.js?v=80';
 import { perfilVisible } from './usuario.js?v=80';
 import { miniaturaMascota } from './foto-mascota.js?v=48';
-import {leerFeedPerritos} from './perritos-comunitarios.js?v=82';
+import {leerFeedPerritos} from './perritos-comunitarios.js?v=88';
 import { preferenciasComunidad } from './preferencias-comunidad.js?v=53';
 import { validarArchivo, guardarArchivo, leerArchivo, borrarArchivo } from './multimedia.js?v=15';
 const KEY='mimo_comunidad_v1';
@@ -290,7 +290,8 @@ export function crearComunidad(render){
       h('a',{href:'#publicar/nueva',class:'mimo-comunidad-publicar','aria-label':'Crear publicación'},iconoBarra(['M12 4v16M4 12h16']),h('span',{},'Publicar')),
       h('a',{href:'./social-v13.html?vista=buscar',class:'mimo-comunidad-icono','aria-label':'Buscar personas y mascotas',title:'Buscar'},iconoBarra(['M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0'])),
       h('a',{href:'./social-v13.html?vista=mensajes',class:'mimo-comunidad-icono','aria-label':'Mensajes',title:'Mensajes'},iconoBarra(['M20 11.5a8 8 0 0 1-8 8 8 8 0 0 1-3.5-.8L4 20l1.3-4.5A8 8 0 1 1 20 11.5Z','M8 11h8M8 14h5'])),controles);
-    return h('section',{class:'social-feed social-comunidad','aria-label':'Comunidad'},fondo,barra,restaurar,area);
+    const scroll=h('div',{class:'mimo-comunidad-publicaciones',role:'region','aria-label':'Publicaciones',tabindex:'0'},restaurar,area);
+    return h('section',{class:'social-feed social-comunidad','aria-label':'Comunidad'},fondo,barra,scroll);
   }
   return {vista,publicar,nuevaPublicacion,limpiar};
 }
