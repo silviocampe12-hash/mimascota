@@ -1,4 +1,4 @@
-import {leerMusicas,selectorMusica,guardarMusica,controlMusica,detenerMusica} from './musica.js?v=80';
+import {leerMusicas,selectorMusica,guardarMusica,controlMusica,detenerMusica} from './musica.js?v=86';
 import {opcionesAudiencia,audienciaValida} from './audiencia-publicaciones.js?v=52';
 // Perfil social de mascotas: publicaciones autorizadas y archivos separados de la información clínica.
 import {h} from './seguridad.js?v=15';

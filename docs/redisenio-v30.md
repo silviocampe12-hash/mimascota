@@ -11,3 +11,5 @@ Corrección publicitaria: se restauraron exactamente los tres banners y la rotac
 Huellitas v30 (revisión visual): diseño editorial con portada ilustrada, estadísticas de la ciudad, fichas de dos columnas en móvil, necesidades destacadas, novedades, mapa y ficha individual rediseñados. Las ilustraciones son originales y decorativas, no fotografías ni retratos reales. No se altera la base de datos, los banners ni las demás pantallas.
 
 Turnos y Agenda: nuevo diseño de cuidados, portadas, servicios, estados, próximas reservas, agenda semanal privada con filtros y creación/edición bajo demanda. Se conservan las reservas, RPC, permisos, avisos, simulaciones, agenda clínica y datos. Sin migraciones.
+
+Revisión musical v86: selector y feed comparten una sola instancia de musica.js. Fuentes alternativas y recuperación ante errores de carga, control de fragmento, parada al cerrar selector, reintentos del RPC. Supabase comprobado en lectura: tabla y RPC de música ausentes. No se realizó migración de producción. No se pudo confirmar el despliegue ni reproducir audio remoto desde el entorno sin red.

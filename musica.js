@@ -11,10 +11,10 @@ export const PISTAS=Object.freeze([
  {id:'mimo-celebra',nombre:'Colitas de fiesta',estilo:'Celebraciones',bpm:132,notas:[72,72,76,79,74,77,81,77,76,79,84,79,77,76,74,72],bajos:[48,50,52,55]},
  {id:'mimo-recuerdo',nombre:'Siempre cerca',estilo:'Recuerdos',bpm:68,notas:[69,72,76,72,67,71,74,71,65,69,72,69,64,67,71,67],bajos:[45,43,41,40]}
 ,
- {"id":"fma-free-to-use-1","nombre":"Free To Use 1","estilo":"Folk","segundos":192,"artista":"Monplaisir","licencia":"CC0 1.0","fuente":"https://freemusicarchive.org/music/Monplaisir/Free_To_Use/Monplaisir_-_Free_To_Use_-_01_Free_To_Use_1/","audio":"https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Music_for_Video/Monplaisir/Free_To_Use/Monplaisir_-_01_-_Free_To_Use_1.mp3"},
- {"id":"fma-no-need-to","nombre":"No need to","estilo":"Folk","segundos":121,"artista":"Monplaisir","licencia":"CC0 1.0","fuente":"https://freemusicarchive.org/music/Monplaisir/Fifty_seconds_of_rain/Monplaisir_-_Fifty_seconds_of_rain_-_01_No_need_to/","audio":"https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Music_for_Video/Monplaisir/Fifty_seconds_of_rain/Monplaisir_-_01_-_No_need_to.mp3"},
- {"id":"fma-close-to-you","nombre":"Close to you","estilo":"Folk","segundos":136,"artista":"Monplaisir","licencia":"CC0 1.0","fuente":"https://freemusicarchive.org/music/Monplaisir/Fifty_seconds_of_rain/Monplaisir_-_Fifty_seconds_of_rain_-_02_Close_to_you/","audio":"https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Music_for_Video/Monplaisir/Fifty_seconds_of_rain/Monplaisir_-_02_-_Close_to_you.mp3"},
- {"id":"fma-level-2","nombre":"Level 2","estilo":"Rock","segundos":54,"artista":"Monplaisir","licencia":"CC0 1.0","fuente":"https://freemusicarchive.org/music/Monplaisir/Ride_Out_OST/Monplaisir_-_Ride_Out_OST_-_02_Level_2/","audio":"https://files.freemusicarchive.org/storage-freemusicarchive-org/music/WFMU/Monplaisir/Ride_Out_OST/Monplaisir_-_02_-_Level_2.mp3"}
+ {"id":"fma-free-to-use-1","nombre":"Free To Use 1","estilo":"Folk","segundos":192,"artista":"Monplaisir","licencia":"CC0 1.0","fuente":"https://freemusicarchive.org/music/Monplaisir/Free_To_Use/Monplaisir_-_Free_To_Use_-_01_Free_To_Use_1/","audio":"https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b6/Monplaisir_-_01_-_Free_To_Use_1.ogg/Monplaisir_-_01_-_Free_To_Use_1.ogg.mp3","origenAudio":"https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Music_for_Video/Monplaisir/Free_To_Use/Monplaisir_-_01_-_Free_To_Use_1.mp3","alternativas":["https://upload.wikimedia.org/wikipedia/commons/b/b6/Monplaisir_-_01_-_Free_To_Use_1.ogg","https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Music_for_Video/Monplaisir/Free_To_Use/Monplaisir_-_01_-_Free_To_Use_1.mp3"],"archivo":"https://commons.wikimedia.org/wiki/File:Monplaisir_-_01_-_Free_To_Use_1.ogg"},
+ {"id":"fma-no-need-to","nombre":"No need to","estilo":"Folk","segundos":121,"artista":"Monplaisir","licencia":"CC0 1.0","fuente":"https://freemusicarchive.org/music/Monplaisir/Fifty_seconds_of_rain/Monplaisir_-_Fifty_seconds_of_rain_-_01_No_need_to/","audio":"https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7f/Monplaisir_-_01_-_No_need_to.ogg/Monplaisir_-_01_-_No_need_to.ogg.mp3","origenAudio":"https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Music_for_Video/Monplaisir/Fifty_seconds_of_rain/Monplaisir_-_01_-_No_need_to.mp3","alternativas":["https://upload.wikimedia.org/wikipedia/commons/7/7f/Monplaisir_-_01_-_No_need_to.ogg","https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Music_for_Video/Monplaisir/Fifty_seconds_of_rain/Monplaisir_-_01_-_No_need_to.mp3"],"archivo":"https://commons.wikimedia.org/wiki/File:Monplaisir_-_01_-_No_need_to.ogg"},
+ {"id":"fma-close-to-you","nombre":"Close to you","estilo":"Folk","segundos":136,"artista":"Monplaisir","licencia":"CC0 1.0","fuente":"https://freemusicarchive.org/music/Monplaisir/Fifty_seconds_of_rain/Monplaisir_-_Fifty_seconds_of_rain_-_02_Close_to_you/","audio":"https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5c/Monplaisir_-_02_-_Close_to_you.ogg/Monplaisir_-_02_-_Close_to_you.ogg.mp3","origenAudio":"https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Music_for_Video/Monplaisir/Fifty_seconds_of_rain/Monplaisir_-_02_-_Close_to_you.mp3","alternativas":["https://upload.wikimedia.org/wikipedia/commons/5/5c/Monplaisir_-_02_-_Close_to_you.ogg","https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Music_for_Video/Monplaisir/Fifty_seconds_of_rain/Monplaisir_-_02_-_Close_to_you.mp3"],"archivo":"https://commons.wikimedia.org/wiki/File:Monplaisir_-_02_-_Close_to_you.ogg"},
+ {"id":"fma-level-2","nombre":"Level 2","estilo":"Rock","segundos":54,"artista":"Monplaisir","licencia":"CC0 1.0","fuente":"https://freemusicarchive.org/music/Monplaisir/Ride_Out_OST/Monplaisir_-_Ride_Out_OST_-_02_Level_2/","audio":"https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5c/Monplaisir_-_02_-_Level_2.ogg/Monplaisir_-_02_-_Level_2.ogg.mp3","origenAudio":"https://files.freemusicarchive.org/storage-freemusicarchive-org/music/WFMU/Monplaisir/Ride_Out_OST/Monplaisir_-_02_-_Level_2.mp3","alternativas":["https://upload.wikimedia.org/wikipedia/commons/5/5c/Monplaisir_-_02_-_Level_2.ogg","https://files.freemusicarchive.org/storage-freemusicarchive-org/music/WFMU/Monplaisir/Ride_Out_OST/Monplaisir_-_02_-_Level_2.mp3"],"archivo":"https://commons.wikimedia.org/wiki/File:Monplaisir_-_02_-_Level_2.ogg"}
 ]);
 const pista=id=>PISTAS.find(x=>x.id===id);
 const duracionPista=id=>pista(id)?.segundos||60;
@@ -26,9 +26,9 @@ export function normalizarMusica(x){
  return {pista:x.pista,duracion,inicio:num(x.inicio,0,0,duracionPista(x.pista)-duracion),volumen:num(x.volumen,80,0,100),original:num(x.original,50,0,100)};
 }
 const rpc=(accion,datos={})=>resultado(sb.rpc('mimo_musica_publicaciones_v1',{accion,datos}));
-let disponibilidad=null;
+let disponibilidad=null,verificadaEn=0;
 export async function musicaDisponible(){
- if(disponibilidad===null)disponibilidad=rpc('listar',{publicaciones:[]}).then(()=>true).catch(e=>{console.warn('Música todavía no habilitada:',e.message);return false;});
+ if(disponibilidad===null||Date.now()-verificadaEn>30000){verificadaEn=Date.now();disponibilidad=rpc('listar',{publicaciones:[]}).then(()=>true).catch(e=>{console.warn('Música todavía no habilitada:',e.message);return false;});}
  return disponibilidad;
 }
 export async function leerMusicas(items){
@@ -63,27 +63,36 @@ let activo=null;
 export function detenerMusica(){if(activo)activo.stop();}
 function reproducir(x,ancla,boton,{video=null,preview=false}={}){
  detenerMusica();const s=normalizarMusica(x);if(!s)return;
- const track=pista(s.pista),externa=!!track.audio,u=externa?track.audio:URL.createObjectURL(sintetizar(s)),audio=new Audio(u),vol=video?.volume,muted=video?.muted;
- audio.preload='metadata';
- let timer=null,io=null,detenido=false;
- const stop=()=>{if(detenido)return;detenido=true;audio.pause();audio.removeAttribute('src');if(!externa)URL.revokeObjectURL(u);clearInterval(timer);io?.disconnect();if(video){video.removeEventListener('pause',stop);video.removeEventListener('ended',stop);video.volume=vol;video.muted=muted;}if(activo?.stop===stop)activo=null;boton.textContent=preview?'▶ Escuchar fragmento':'♫ Escuchar';boton.setAttribute('aria-pressed','false');};
- activo={stop,ancla};audio.volume=s.volumen/100;
- audio.addEventListener('ended',stop,{once:true});audio.addEventListener('error',()=>{stop();if(externa)alert('No se pudo reproducir la pista externa. Probá otra canción.');},{once:true});
- if(externa){audio.addEventListener('loadedmetadata',()=>{if(detenido)return;if(s.inicio+s.duracion>audio.duration+.25){stop();return;}audio.currentTime=s.inicio;},{once:true});audio.addEventListener('timeupdate',()=>{if(audio.currentTime>=s.inicio+s.duracion)stop();});try{audio.currentTime=s.inicio;}catch{}}
- if(video){video.volume=s.original/100;video.muted=s.original===0;video.addEventListener('pause',stop);video.addEventListener('ended',stop);video.play().catch(stop);}
- boton.textContent='■ Detener';boton.setAttribute('aria-pressed','true');
- audio.play().catch(()=>{stop();if(externa)alert('No se pudo iniciar la pista externa.');});
- timer=setInterval(()=>{if(!ancla.isConnected||document.hidden)stop();},300);
- if(typeof IntersectionObserver==='function'){io=new IntersectionObserver(es=>{if(es.some(e=>!e.isIntersecting))stop();});io.observe(ancla);}
+ const track=pista(s.pista),externa=!!track.audio;
+ const urls=externa?[track.audio,...(track.alternativas||[])]:[URL.createObjectURL(sintetizar(s))];
+ const audio=new Audio(),vol=video?.volume,muted=video?.muted;
+ audio.preload='auto';audio.volume=s.volumen/100;
+ let timer=null,io=null,detenido=false,intento=0,vence=null,listo=false;
+ const label=preview?'▶ Escuchar fragmento':'♫ Escuchar';
+ const stop=()=>{if(detenido)return;detenido=true;clearTimeout(vence);clearInterval(timer);io?.disconnect();audio.pause();audio.removeAttribute('src');audio.load();if(!externa)URL.revokeObjectURL(urls[0]);if(video){video.removeEventListener('pause',stop);video.removeEventListener('ended',stop);try{video.volume=vol;video.muted=muted;}catch{}}if(activo?.stop===stop)activo=null;boton.textContent=label;boton.setAttribute('aria-pressed','false');};
+ const fallo=()=>{if(detenido)return;stop();boton.textContent='Reintentar audio';boton.title='No se pudo cargar el audio. Revisá tu conexión.';};
+ const siguiente=()=>{if(detenido)return;clearTimeout(vence);if(intento>=urls.length){fallo();return;}const n=++intento;listo=false;boton.textContent='Cargando audio…';audio.src=urls[n-1];vence=setTimeout(()=>{if(!detenido&&intento===n&&!listo)siguiente();},12000);
+  const prom=audio.play();if(prom?.catch)prom.catch(err=>{if(detenido||intento!==n)return;if(err?.name==='AbortError')return;if(err?.name==='NotAllowedError'){fallo();return;}siguiente();});
+ };
+ audio.addEventListener('loadedmetadata',()=>{if(detenido||!externa)return;try{audio.currentTime=Math.min(s.inicio,Math.max(0,audio.duration-s.duracion));}catch{}});
+ audio.addEventListener('playing',()=>{if(detenido)return;listo=true;clearTimeout(vence);boton.textContent='■ Detener';if(video&&video.paused)video.play().catch(stop);});
+ audio.addEventListener('error',()=>{if(!detenido)siguiente();});
+ audio.addEventListener('ended',stop);
+ audio.addEventListener('timeupdate',()=>{if(externa&&listo&&audio.currentTime>=s.inicio+s.duracion)stop();});
+ if(video){try{video.volume=s.original/100;video.muted=s.original===0;}catch{}video.addEventListener('pause',stop);video.addEventListener('ended',stop);}
+ activo={stop,ancla};boton.setAttribute('aria-pressed','true');boton.title='';siguiente();
+ timer=setInterval(()=>{if(!ancla.isConnected||document.hidden||(preview&&ancla.tagName==='DETAILS'&&!ancla.open))stop();},300);
+ if(typeof IntersectionObserver==='function'&&!preview){io=new IntersectionObserver(es=>{if(es.some(e=>!e.isIntersecting))stop();});io.observe(ancla);}
 }
+
 window.addEventListener('hashchange',detenerMusica);
 window.addEventListener('pagehide',detenerMusica);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)detenerMusica();});
 const btn=(t,fn,extra={})=>h('button',{type:'button',class:'chip',onclick:fn,...extra},t);
-const favoritas=()=>{try{return JSON.parse(almacen.getItem('mimo_musica_favoritas')||'[]');}catch{return [];}};
+const favoritas=()=>{try{const v=JSON.parse(almacen.getItem('mimo_musica_favoritas')||'[]');return Array.isArray(v)?v:[];}catch{return [];}};
 export function selectorMusica(inicial=null){
  let valor=normalizarMusica(inicial),filtro='Todas',query='',favoritos=new Set(favoritas());
- const root=h('details',{class:'mimo-musica-selector'}),summary=h('summary',{},'♫ Añadir música');
+ const root=h('details',{class:'mimo-musica-selector',ontoggle:()=>{if(!root.open&&activo?.ancla===root)detenerMusica();}}),summary=h('summary',{},'♫ Añadir música');
  const lista=h('div',{class:'mimo-musica-lista'}),ajustes=h('div',{class:'mimo-musica-ajustes'}),estado=h('p',{class:'suave',role:'status'},'Consultando disponibilidad…');
  musicaDisponible().then(ok=>{estado.textContent=ok?'Biblioteca de Mimos y Free Music Archive · CC0.':'Podés escuchar el catálogo de prueba. Guardar música en publicaciones requiere activar el servidor de música.';});
  function pintarLista(){
