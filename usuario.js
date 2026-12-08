@@ -1,7 +1,7 @@
 import { almacen } from './almacenamiento.js?v=15';
 // Perfil personal local. Los expedientes de entrevista nunca forman parte del perfil visible.
 import { h } from './seguridad.js?v=15';
-import { nuevoId } from './mascotas.js?v=15';
+import { nuevoId } from './mascotas.js?v=80';
 import { validarArchivo, guardarArchivoNube as guardarArchivo, leerArchivoNube as leerArchivo, borrarArchivoNube as borrarArchivo } from './multimedia.js?v=15';
 import { guardarNube } from './nube.js?v=15';
 import { sincronizarFotoPublica } from './social-publico.js?v=16';

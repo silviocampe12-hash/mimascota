@@ -2,9 +2,9 @@
 // Los socios pueden probar ambos roles; NO son reservas compartidas con profesionales reales.
 import {h} from './seguridad.js?v=15';
 import {sb,resultado} from './supabase.js?v=11';
-import {cargarMascotas,fechaLocal} from './mascotas.js?v=54';
+import {cargarMascotas,fechaLocal} from './mascotas.js?v=80';
 import {miniaturaMascota} from './foto-mascota.js?v=48';
-import {reflejarTurnoAgenda,enlaceAgendaMascota} from './agenda-turneros.js?v=1';
+import {reflejarTurnoAgenda,enlaceAgendaMascota} from './agenda-turneros.js?v=80';
 
 const TABLA='mimo_turneros_demo';
 const TITULOS={paseador:'Paseadores',peluqueria:'Peluquería'};

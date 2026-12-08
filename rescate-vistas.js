@@ -1,9 +1,9 @@
 // MIMOS · Pantallas de búsqueda comunitaria: listados, mapa, alertas y moderación.
 import {h} from './seguridad.js?v=15';
-import {esAdmin} from './sesion.js?v=63';
+import {esAdmin} from './sesion.js?v=80';
 import {sb,resultado} from './supabase.js?v=11';
 import * as api from './rescate-api.js?v=2';
-import {crearFormularioRescate} from './rescate-formulario.js?v=6';
+import {crearFormularioRescate} from './rescate-formulario.js?v=80';
 import {fichaRescate,formularioAvistamiento} from './rescate-ficha.js?v=5';
 import {mapaAvistamientos,ordenarCronologia} from './rescate-mapa.js?v=1';
 import {configurarPushRescate,estadoPushRescate} from './rescate-push.js?v=2';

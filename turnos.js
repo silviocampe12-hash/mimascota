@@ -1,8 +1,8 @@
 // Turneros de Mimos: agenda y avisos, sin acceso directo a las tablas privadas.
 import {leerPreferenciasAvisos,horarioSilencioso} from './preferencias-avisos.js?v=2';
-import {listarReservasServicios} from './turneros-servicios.js?v=1';
-import {reflejarTurnoAgenda,reconciliarTurnosAgenda,enlaceAgendaMascota} from './agenda-turneros.js?v=1';
-import {cargarMascotas} from './mascotas.js?v=54';
+import {listarReservasServicios} from './turneros-servicios.js?v=80';
+import {reflejarTurnoAgenda,reconciliarTurnosAgenda,enlaceAgendaMascota} from './agenda-turneros.js?v=80';
+import {cargarMascotas} from './mascotas.js?v=80';
 import { h } from './seguridad.js?v=15';
 import { sb, resultado } from './supabase.js?v=11';
 const zona='America/Argentina/Cordoba';
