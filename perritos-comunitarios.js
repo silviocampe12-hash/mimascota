@@ -2,9 +2,9 @@
 // No expone ubicaciones precisas, domicilios ni datos privados de cuidadores.
 import {h} from './seguridad.js?v=15';
 import {sb,resultado} from './supabase.js?v=11';
-import {perfilVisible} from './usuario.js?v=24';
+import {perfilVisible} from './usuario.js?v=80';
 import {centroCiudad} from './ubicacion.js?v=32';
-import {esAdmin} from './sesion.js?v=63';
+import {esAdmin} from './sesion.js?v=80';
 
 const tabla='mimo_perritos_comunitarios',novedades='mimo_perritos_novedades',propuestas='mimo_perritos_propuestas';
 const DEMO={pais:'AR',provincia:'Córdoba',ciudad:'Marcos Juárez'};

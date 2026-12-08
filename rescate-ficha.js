@@ -1,7 +1,7 @@
 // MIMOS · Ficha, colaboración, seguimiento y avistamientos.
 import {h} from './seguridad.js?v=15';
 import {sb,resultado} from './supabase.js?v=11';
-import {cuentaActual,esAdmin} from './sesion.js?v=63';
+import {cuentaActual,esAdmin} from './sesion.js?v=80';
 import * as api from './rescate-api.js?v=2';
 import {ordenarCronologia} from './rescate-mapa.js?v=1';
 const extra=(accion,datos={})=>resultado(sb.rpc('mimo_rescates_extra_v1',{accion,datos}));

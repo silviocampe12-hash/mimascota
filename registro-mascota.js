@@ -1,7 +1,7 @@
 // Registro inicial guiado: usa el modelo, el almacenamiento privado y el perfil existentes.
 // Lola y las ilustraciones definitivas son espacios semánticos/CSS, sin imágenes descargadas.
 import {h} from './seguridad.js?v=15';
-import {fechaLocal,huella} from './mascotas.js?v=54';
+import {fechaLocal,huella} from './mascotas.js?v=80';
 
 export const ESPECIES_MIMOS=[
   'Perro','Gato','Tortuga','Serpiente','Tarántula','Conejo','Ave','Pez',

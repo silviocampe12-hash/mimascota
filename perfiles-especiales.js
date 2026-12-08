@@ -1,12 +1,12 @@
-import {directorioVeterinario,tarjetaVeterinariaPublica} from './veterinarios.js?v=59';
+import {directorioVeterinario,tarjetaVeterinariaPublica} from './veterinarios.js?v=80';
 // Directorios especiales: fichas de terceros; la gestión de responsables se realiza en Perfiles institucionales.
 import { h } from './seguridad.js?v=15';
-import { nuevoId } from './mascotas.js?v=15';
+import { nuevoId } from './mascotas.js?v=80';
 import { PAISES, ubicacionPublica } from './ubicacion.js?v=9';
-import { esAdmin, verificar } from './sesion.js?v=63';
+import { esAdmin, verificar } from './sesion.js?v=80';
 import { sb, resultado } from './supabase.js?v=11';
 import {detallesPublicos,panelGestion} from './perfiles-v17.js?v=47';
-import {panelTurnos} from './turnos.js?v=56';
+import {panelTurnos} from './turnos.js?v=80';
 import {VETS} from './datos.js';
 const nombreDemo=(VETS.find(v=>v.id===1)?.nombre||'Clínica Cuatro Patas')+' (demo)';
 const TIPOS=['rescatista','veterinario'];

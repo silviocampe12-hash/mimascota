@@ -1,5 +1,5 @@
 import {h} from './seguridad.js?v=15';
-import {cargarMascotas} from './mascotas.js?v=54';
+import {cargarMascotas} from './mascotas.js?v=80';
 import {miniaturaMascota} from './foto-mascota.js?v=48';
 import {nubeActiva} from './almacenamiento.js?v=15';
 import {sb,resultado} from './supabase.js?v=11';
