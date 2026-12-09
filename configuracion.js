@@ -2,7 +2,7 @@
 // Los archivos privados y los datos de otras cuentas nunca se consultan para generar la vista.
 import {h} from './seguridad.js?v=15';
 import {sb,resultado,REDIRECT_URL} from './supabase.js?v=11';
-import {cuentaActual} from './sesion.js?v=91';
+import {cuentaActual} from './sesion.js?v=94';
 import {audienciaPredeterminada,guardarAudienciaPredeterminada,opcionesAudiencia} from './audiencia-publicaciones.js?v=52';
 import {cargarPreferenciasComunidad} from './preferencias-comunidad.js?v=53';
 import {leerPreferenciasAvisos,guardarPreferenciasAvisos} from './preferencias-avisos.js?v=2';
@@ -143,16 +143,16 @@ function aparienciaAccesible(){
  const movimiento=localStorage.getItem('mimo_movimiento_v1')||'sistema';
  const form=h('form',{class:'mimo-config-form',onsubmit:e=>guardarFormulario(e,async data=>{
   const textoElegido=texto(data.get('texto')),mov=texto(data.get('movimiento'));
-  if(!['normal','grande'].includes(textoElegido)||!['sistema','reducido'].includes(mov))throw Error('Opción inválida.');
+  if(!['pequeno','normal','grande','muy-grande'].includes(textoElegido)||!['sistema','reducido'].includes(mov))throw Error('Opción inválida.');
   try{localStorage.setItem('mimo_texto_v1',textoElegido);localStorage.setItem('mimo_movimiento_v1',mov);}catch{throw Error('Este navegador no permite guardar la configuración.');}
   window.dispatchEvent(new CustomEvent('mimo-accesibilidad-cambiar',{detail:{texto:textoElegido,movimiento:mov}}));
   return 'Cambios de accesibilidad aplicados en este dispositivo.';
  },estado)},
-  selector('Tamaño de texto','texto',[['normal','Normal'],['grande','Texto ampliado']],['normal','grande'].includes(tema)?tema:'normal'),
+  selector('Tamaño de texto','texto',[['pequeno','Pequeño (90 %)'],['normal','Normal (100 %)'],['grande','Grande (112,5 %)'],['muy-grande','Muy grande (125 %)']],['pequeno','normal','grande','muy-grande'].includes(tema)?tema:'normal'),
   selector('Movimiento y animaciones','movimiento',[['sistema','Seguir preferencia del dispositivo'],['reducido','Reducir animaciones']],['sistema','reducido'].includes(movimiento)?movimiento:'sistema'),
   enviar('Aplicar accesibilidad'));
  return h('div',{class:'mimo-config-columna'},link('#apariencia','Modo claro/oscuro y fondo de Mimos'),
-  h('h3',{},'Accesibilidad'),form,estado,
+  h('h3',{},'Accesibilidad'),h('div',{class:'mimo-tipografia-muestra'},h('h3',{},'Así se ven los títulos'),h('p',{},'Texto de ejemplo: cuidamos cada huella.')),form,estado,
   nota('El tamaño del texto y las animaciones se ajustan en este navegador. No se sincronizan entre dispositivos.'));
 }
 function exportacion(){

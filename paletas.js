@@ -19,7 +19,7 @@
  function aplicarAccesibilidad(){
   let texto='normal',movimiento='sistema';
   try{texto=localStorage.getItem(textoKey)||texto;movimiento=localStorage.getItem(movKey)||movimiento;}catch{}
-  document.documentElement.dataset.mimoTexto=texto==='grande'?'grande':'normal';
+  document.documentElement.dataset.mimoTexto=['pequeno','normal','grande','muy-grande'].includes(texto)?texto:'normal';
   document.documentElement.dataset.mimoMovimiento=movimiento==='reducido'?'reducido':'sistema';
  }
  const fondoKey='mimo_fondo_global_v1';
