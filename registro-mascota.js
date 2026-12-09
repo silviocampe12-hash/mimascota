@@ -1,5 +1,5 @@
 // Registro inicial guiado: usa el modelo, el almacenamiento privado y el perfil existentes.
-// Lola y las ilustraciones definitivas son espacios semánticos/CSS, sin imágenes descargadas.
+// Las ilustraciones de prueba son decorativas; no cambian los datos ni la foto de la mascota.
 import {h} from './seguridad.js?v=15';
 import {fechaLocal,huella} from './mascotas.js?v=80';
 
@@ -11,6 +11,26 @@ export const ESPECIES_MIMOS=[
 const NOMBRES_CONOCIDOS=new Set(ESPECIES_MIMOS.map(s=>s.toLocaleLowerCase('es')));
 const TIPOS_IMAGEN=new Set(['image/jpeg','image/png','image/webp','image/gif','image/avif']);
 const MAX_FOTO=12*1024*1024;
+const ANIMALES_PRUEBA=['perro','gato','conejo','hamster','guacamayo'];
+const NOMBRES_PRUEBA={perro:'Perro',gato:'Gato',conejo:'Conejo',hamster:'Hámster',guacamayo:'Guacamayo'};
+const MODELOS_PRUEBA=[
+ {carpeta:'animales-op1',parte:'cabeza',etiqueta:'Biblioteca 1 · Cabeza'},
+ {carpeta:'animales-op1',parte:'cuerpo',etiqueta:'Biblioteca 1 · Cuerpo'},
+ {carpeta:'animales-mimos',parte:'cabeza',etiqueta:'Biblioteca 2 · Cabeza'},
+ {carpeta:'animales-mimos',parte:'cuerpo',etiqueta:'Biblioteca 2 · Cuerpo'}
+];
+// El azar se utiliza exclusivamente al iniciar una visita, nunca al pulsar Cambiar estilo.
+export function elegirIlustracionRegistro(azar=Math.random){
+ return {animal:ANIMALES_PRUEBA[Math.floor(azar()*ANIMALES_PRUEBA.length)],modelo:Math.floor(azar()*MODELOS_PRUEBA.length)};
+}
+export function avanzarIlustracionRegistro(actual){
+ return {...actual,modelo:(actual.modelo+1)%MODELOS_PRUEBA.length};
+}
+export function imagenIlustracionRegistro({animal,modelo}){
+ const m=MODELOS_PRUEBA[modelo];
+ return {src:'./Im%C3%A1genes/'+m.carpeta+'/'+animal+'-'+m.parte+'.webp',
+   nombre:NOMBRES_PRUEBA[animal],etiqueta:m.etiqueta};
+}
 const texto=(s,n)=>String(s??'').trim().slice(0,n);
 const opciones=(nombre,items,valor)=>h('select',{name:nombre,id:'registro-'+nombre},items.map(([key,label])=>h('option',{value:key,selected:key===valor},label)));
 const btn=(label,accion,clase='registro-btn registro-btn-secundario')=>h('button',{type:'button',class:clase,onclick:accion},label);
@@ -46,6 +66,7 @@ export function crearRegistroMascota({guardar,cancelar,abrirPerfil}){
  const estado={nombre:'',especie:'',otro:'',foto:null,edadModo:'desconocida',nacimiento:'',
    edadValor:'',edadUnidad:'años',sexo:'',razaModo:'',razaTexto:'',guardando:false,guardada:null};
  let pantalla='inicio',desdeActa=false,fotoURL=null,error='';
+ let ilustracion=elegirIlustracionRegistro();
  const raiz=h('section',{class:'registro-mascota','aria-label':'Registro guiado de una mascota'});
  const pasos=['inicio','edad','sexo','variedad','acta'];
  function limpiarFoto(){if(fotoURL){URL.revokeObjectURL(fotoURL);fotoURL=null;}}
@@ -133,9 +154,36 @@ export function crearRegistroMascota({guardar,cancelar,abrirPerfil}){
     h('span',{class:'registro-lola-espacio','aria-hidden':'true','data-ilustracion':'lola-'+variante}),
     h('p',{class:'registro-lola-texto'},mensaje));
  }
- function decoracion(){
-  const tipo=especieFinal().toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-');
-  return h('span',{class:'registro-ilustracion-reserva','aria-hidden':'true','data-ilustracion':'mascota','data-especie':tipo||'sin-definir'});
+ function actualizarIlustraciones(){
+  const actual=imagenIlustracionRegistro(ilustracion);
+  raiz.querySelectorAll('.registro-animal-prueba').forEach(img=>{
+   if(img.getAttribute('src')!==actual.src)img.setAttribute('src',actual.src);
+   if(!img.hasAttribute('aria-hidden'))img.alt=actual.nombre+' · '+actual.etiqueta;
+  });
+  raiz.querySelectorAll('.registro-animal-modelo').forEach(el=>{el.textContent=actual.etiqueta;});
+ }
+ function renovarIlustracion(){
+  ilustracion=elegirIlustracionRegistro();
+  actualizarIlustraciones();
+ }
+ function cambiarIlustracion(){
+  ilustracion=avanzarIlustracionRegistro(ilustracion);
+  actualizarIlustraciones();
+ }
+ function ilustrarFormulario(contenido){
+  const actual=imagenIlustracionRegistro(ilustracion);
+  const titulo=contenido.querySelector('h1');
+  if(!titulo)return;
+  const superior=h('img',{class:'registro-animal-prueba registro-animal-superior',
+   src:actual.src,alt:actual.nombre+' · '+actual.etiqueta,width:144,height:144,decoding:'async'});
+  const inferior=h('img',{class:'registro-animal-prueba registro-animal-inferior',
+   src:actual.src,alt:'','aria-hidden':'true',width:100,height:100,decoding:'async'});
+  const muestra=h('div',{class:'registro-animal-selector'},
+   superior,h('span',{class:'registro-animal-modelo',role:'status','aria-live':'polite'},actual.etiqueta),
+   h('button',{type:'button',class:'registro-animal-cambiar',onclick:cambiarIlustracion,'aria-label':'Cambiar estilo de la ilustración sin cambiar de animal'},'Cambiar estilo'));
+  const encabezado=h('div',{class:'registro-animal-encabezado'});
+  titulo.replaceWith(encabezado);encabezado.append(titulo,muestra);
+  contenido.append(h('div',{class:'registro-animal-pie','aria-hidden':'true'},inferior));
  }
  function progreso(){
   const i=pasos.indexOf(pantalla);
@@ -176,7 +224,7 @@ export function crearRegistroMascota({guardar,cancelar,abrirPerfil}){
   });
   const quitar=btn('Quitar foto',()=>{limpiarFoto();estado.foto=null;archivo.value='';previsual.replaceChildren(fotoVista());},'registro-link');
   return h('form',{class:'registro-form',onsubmit:e=>{e.preventDefault();siguiente();}},
-   progreso(),decoracion(),h('h1',{tabindex:-1},'¡Vamos a conocer a tu mascota!'),
+   progreso(),h('h1',{tabindex:-1},'¡Vamos a conocer a tu mascota!'),
    nota('Empecemos con algunas cositas sobre tu compañero.'),
    lola('¡Vamos a conocer a tu mascota!'),
    campo('¿Cómo se llama?',nombre,'Obligatorio · Hasta 40 caracteres'),
@@ -306,10 +354,11 @@ export function crearRegistroMascota({guardar,cancelar,abrirPerfil}){
   if(pantalla==='variedad'&&!necesitaVariedad())pantalla='acta';
   const contenido=pantalla==='inicio'?inicio():pantalla==='edad'?edadvista():pantalla==='sexo'?sexoVista():
     pantalla==='variedad'?variedadVista():pantalla==='acta'?acta():exito();
+  if(pantalla!=='exito')ilustrarFormulario(contenido);
   raiz.replaceChildren(error?h('p',{class:'registro-error',role:'alert'},error):null,
     estado.guardando?h('p',{role:'status','aria-live':'polite',class:'registro-guardando'},'Guardando en tu cuenta de MIMOS…'):null,contenido);
   if(estado.guardando)raiz.querySelectorAll('input,select,button').forEach(el=>{el.disabled=true;});
  }
  pintar();
- return {elemento:raiz,limpiar:terminar,estado:()=>({...estado,foto:estado.foto?.name||null}),ir:dest=>moverse(dest)};
+ return {elemento:raiz,limpiar:terminar,renovarIlustracion,estado:()=>({...estado,foto:estado.foto?.name||null}),ir:dest=>moverse(dest)};
 }

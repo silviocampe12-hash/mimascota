@@ -64,7 +64,6 @@
           <h2>Menú</h2><button type="button" class="mimo-close" aria-label="Cerrar menú">×</button>
           <div class="mimo-accesos-rapidos" role="group" aria-label="Accesos rápidos">
       <button type="button" class="mimo-tema-rapido" aria-label="Cambiar a modo oscuro" title="Cambiar tema">☾</button>
-      <button type="button" class="mimo-animales-rapido" aria-label="Cambiar animales a la colección 2" title="Animales: colección 1">${svg('paw')}<span class="mimo-animales-numero" aria-hidden="true">1</span></button>
       <a class="mimo-aviso-rapido" href="${route('avisos')}" aria-label="Notificaciones" title="Notificaciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></a>
       <button type="button" class="mimo-fondo-rapido" aria-label="Desactivar fondo" title="Desactivar fondo" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 4-5 5 6"/><path class="mimo-fondo-tachado" d="M3 3 21 21"/></svg></button>
           </div>
@@ -257,10 +256,6 @@
   function actualizarTema(){const oscuro=document.documentElement.dataset.tema==='oscuro';temaBoton.textContent=oscuro?'☀':'☾';temaBoton.setAttribute('aria-label',oscuro?'Cambiar a modo claro':'Cambiar a modo oscuro');temaBoton.setAttribute('aria-pressed',String(oscuro));}
   temaBoton.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('mimo-tema-cambiar',{detail:document.documentElement.dataset.tema==='oscuro'?'claro':'oscuro'})));
   window.addEventListener('mimo-tema-aplicado',actualizarTema);actualizarTema();
-  const animalesBoton=nav.querySelector('.mimo-animales-rapido');
-  function actualizarAnimales(){const n=document.documentElement.dataset.mimoAnimales==='2'?'2':'1';animalesBoton.querySelector('.mimo-animales-numero').textContent=n;animalesBoton.title='Animales: colección '+n;animalesBoton.setAttribute('aria-label','Colección '+n+' activa. Cambiar a la colección '+(n==='1'?'2':'1'));}
-  animalesBoton.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('mimo-animales-cambiar',{detail:document.documentElement.dataset.mimoAnimales==='2'?'1':'2'})));
-  window.addEventListener('mimo-animales-aplicados',actualizarAnimales);actualizarAnimales();
   const fondoBoton=nav.querySelector('.mimo-fondo-rapido');
   function actualizarFondo(){const activo=document.documentElement.dataset.mimoFondo!=='no';fondoBoton.setAttribute('aria-pressed',String(activo));const label=activo?'Desactivar fondo':'Activar fondo';fondoBoton.title=label;fondoBoton.setAttribute('aria-label',label);}
   fondoBoton.addEventListener('click',()=>window.dispatchEvent(new CustomEvent('mimo-fondo-cambiar',{detail:document.documentElement.dataset.mimoFondo==='no'})));
