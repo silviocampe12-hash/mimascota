@@ -46,3 +46,6 @@ body.mimo-comunidad-activa #vista>.social-comunidad>.mimo-comunidad-barra{transi
 body.mimo-comunidad-activa #vista>.social-comunidad.mimo-barra-oculta>.mimo-comunidad-barra{min-height:0;height:0;padding:0!important;margin:0!important;opacity:0;visibility:hidden;overflow:hidden;pointer-events:none;transform:translateY(-6px)}
 @media(prefers-reduced-motion:reduce){body.mimo-comunidad-activa #vista>.social-comunidad>.mimo-comunidad-barra{transition:none}}
 :root[data-mimo-movimiento="reducido"] body.mimo-comunidad-activa #vista>.social-comunidad>.mimo-comunidad-barra{transition:none}
+
+/* Separación mínima entre el banner y las acciones de Comunidad. */
+body.mimo-comunidad-activa #vista>.social-comunidad:not(.mimo-barra-oculta)>.mimo-comunidad-barra{margin-top:4px}
