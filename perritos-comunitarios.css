@@ -1,0 +1,137 @@
+/* MIMOS · Perritos comunitarios (v29.4-dev) */
+.perritos-pagina{max-width:1100px;margin-inline:auto;min-width:0}
+.perritos-pila{display:grid;gap:1rem;min-width:0}
+.perritos-card{border:1px solid var(--mimo-borde,#d8d8d8);background:var(--mimo-superficie,var(--card-bg,rgba(130,130,130,.07)));color:inherit;border-radius:18px;padding:1rem;display:grid;gap:.65rem;min-width:0;box-shadow:0 3px 16px rgba(0,0,0,.03)}
+.perritos-card h1,.perritos-card h2,.perritos-card h3{margin:.1rem 0;overflow-wrap:break-word}
+.perritos-card h1{font-size:clamp(1.4rem,3.1vw,2rem)}
+.perritos-card h2{font-size:1.13rem;margin-top:.6rem}
+.perritos-card h3{font-size:1rem}
+.perritos-nota{margin:.1rem 0;line-height:1.5;overflow-wrap:anywhere}
+.perritos-fila{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;min-width:0}
+.perritos-fila>div{min-width:0;flex:1}
+.perritos-etiqueta{display:inline-flex;width:fit-content;border:1px solid currentColor;padding:.16rem .5rem;border-radius:20px;font-size:.8rem;font-weight:600;opacity:.76}
+.perritos-avatar{flex:none;width:64px;height:64px;border-radius:20px;background:rgba(128,128,128,.13);font-size:2rem;display:grid;place-items:center}
+.perritos-avatar.grande{height:84px;width:84px;font-size:3rem}
+.perritos-cuadricula{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,295px),1fr));gap:1rem}
+.perritos-novedad{border-top:1px solid rgba(128,128,128,.25);padding-top:.7rem;display:grid;gap:.3rem}
+.perritos-form{display:grid;gap:.75rem}
+.perritos-form input,.perritos-form textarea,.perritos-card select,.perritos-card input{width:100%;min-width:0;max-width:100%;border-radius:10px;padding:.65rem;border:1px solid rgba(128,128,128,.4);background:var(--mimo-fondo,#fff);color:inherit}
+.perritos-mapa{height:350px;min-height:280px;width:100%;border-radius:12px;overflow:hidden}
+.perritos-mapa-contenedor{min-height:100px}
+.perritos-card a:not(.btn):not(.chip){overflow-wrap:anywhere}
+@media(max-width:540px){.perritos-card{padding:.8rem}.perritos-mapa{height:285px}.perritos-fila>button{flex:1}}
+
+
+/* Huellitas · Identidad editorial propia. Todo el estilo queda limitado a esta sección. */
+#vista .huellitas-pagina{--hb-crema:#fff2e2;--hb-tinta:#432c22;--hb-naranja:#a84c12;--hb-salvia:#dfead8;--hb-borde:var(--mimo-border);max-width:1080px;margin-inline:auto;min-width:0;font-family:Figtree,system-ui,sans-serif}
+#vista .huellitas-pagina .perritos-pila{gap:1.25rem}
+#vista .huellitas-pagina :is(h1,h2,h3,p){margin:0;overflow-wrap:break-word}
+#vista .huellitas-pagina :is(h1,h2,h3){font-family:'Bricolage Grotesque',Figtree,system-ui,sans-serif;letter-spacing:-.035em;line-height:1.12}
+#vista .huellitas-pagina :is(a,button,select,input):focus-visible{outline:3px solid var(--mimo-primary);outline-offset:3px}
+#vista .huellitas-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.74fr);align-items:center;gap:0;min-height:200px;padding:1.35rem .8rem 1.35rem 1.2rem;border-radius:24px;background:linear-gradient(120deg,#fff3e4,#f8dcc1);color:var(--hb-tinta);border:1px solid #eed3b9}
+#vista .huellitas-hero-copy{position:relative;z-index:1;display:grid;gap:.7rem;justify-items:start;min-width:0}
+#vista .huellitas-kicker{font:800 .64rem/1.25 Figtree,system-ui,sans-serif;letter-spacing:.13em;color:var(--hb-naranja)}
+#vista .huellitas-hero h1{position:static!important;width:auto!important;height:auto!important;margin:0!important;overflow:visible!important;clip-path:none!important;white-space:normal!important;font-size:clamp(1.8rem,6.5vw,3.8rem);font-weight:800;color:var(--hb-tinta);line-height:.96;letter-spacing:-.065em}
+#vista .huellitas-hero h1 span{display:block;color:var(--hb-naranja)}
+#vista .huellitas-hero p{font-size:clamp(.83rem,2.4vw,1rem);line-height:1.4;color:#684b37;max-width:18rem}
+#vista .huellitas-hero-arte{width:100%;height:auto;max-height:270px;object-fit:contain;align-self:end;pointer-events:none;filter:none}
+#vista .huellitas-ciudad{display:flex;align-items:center;gap:.25rem;border-radius:999px;background:#fff9f2;border:1px solid #dcbfa2;padding:.12rem .65rem;max-width:100%;color:#63432d}
+#vista .huellitas-ciudad select{appearance:auto;min-height:35px;min-width:0;max-width:100%;width:100%;background:transparent;color:#63432d;border:0;padding:0;font:600 .76rem Figtree,system-ui,sans-serif}
+#vista .huellitas-icono{display:inline-grid;place-items:center;line-height:1;flex:none;font-size:1.1em}
+#vista .huellitas-resumen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
+#vista .huellitas-stat{min-width:0;display:grid;justify-items:start;align-content:start;gap:.2rem;padding:.8rem .7rem;text-align:left;text-decoration:none;border:1px solid var(--hb-borde);border-radius:16px;background:var(--mimo-surface);color:var(--mimo-text);font:inherit;box-shadow:none}
+#vista .huellitas-stat-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#fce3ca;color:#99450d;font-size:1.15rem;font-weight:700}
+#vista .huellitas-stat:nth-child(2) .huellitas-stat-icon{background:#f8dcd2;color:#9c3f35}
+#vista .huellitas-stat:nth-child(3) .huellitas-stat-icon{background:#e0eadb;color:#4b6744}
+#vista .huellitas-stat strong{font:800 1.55rem/1.2 'Bricolage Grotesque',Figtree,sans-serif;color:var(--mimo-text)}
+#vista .huellitas-stat small{font:600 .72rem/1.2 Figtree,sans-serif;color:var(--mimo-muted)}
+#vista .huellitas-explorar,#vista .huellitas-novedades{display:grid;gap:.75rem;min-width:0}
+#vista .huellitas-section-head{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+#vista .huellitas-section-head h2,#vista .huellitas-invitar h2{font-size:clamp(1.2rem,4vw,1.7rem);font-weight:800}
+#vista .huellitas-cuenta{font-size:.78rem;color:var(--mimo-muted);display:block;margin-top:.25rem}
+#vista .huellitas-vista{display:flex;align-items:center;padding:3px;border-radius:11px;background:var(--mimo-soft);border:1px solid var(--hb-borde);flex:none}
+#vista .huellitas-vista button{min-height:36px;padding:.35rem .65rem;border:0;box-shadow:none;background:transparent;border-radius:8px;font:600 .79rem Figtree,sans-serif;color:var(--mimo-muted)}
+#vista .huellitas-vista button[aria-pressed=true]{background:var(--mimo-surface);color:var(--mimo-primary);box-shadow:0 1px 4px #0001}
+#vista .huellitas-buscador{display:flex;align-items:center;gap:.55rem;padding:0 .85rem;background:var(--mimo-surface);color:var(--mimo-muted);border:1px solid var(--hb-borde);border-radius:13px}
+#vista .huellitas-buscador .huellitas-icono{font-size:1.6rem}
+#vista .huellitas-buscador input{min-height:44px;min-width:0;width:100%;padding:.45rem 0;border:0;background:transparent;color:var(--mimo-text);font:inherit;box-shadow:none}
+#vista .huellitas-filtros{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;min-width:0}
+#vista .huellitas-filtro,#vista .huellitas-filtros select{font:600 .76rem Figtree,system-ui,sans-serif;min-height:38px;padding:.45rem .7rem;border-radius:999px;border:1px solid var(--hb-borde);background:var(--mimo-surface);color:var(--mimo-text);box-shadow:none;max-width:100%}
+#vista .huellitas-filtro[aria-pressed=true]{background:var(--mimo-primary);border-color:var(--mimo-primary);color:var(--mimo-on-primary,#fff)}
+#vista .huellitas-filtros select{width:auto;min-width:0;flex:1 1 100px}
+#vista .huellitas-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+#vista .huellitas-perfil-card{min-width:0;overflow:hidden;border:1px solid var(--hb-borde);border-radius:19px;background:var(--mimo-surface);box-shadow:0 4px 14px #25170809;padding:0}
+#vista .huellitas-tarjeta-enlace{display:flex;flex-direction:column;height:100%;text-decoration:none;color:var(--mimo-text);min-width:0}
+#vista .huellitas-arte{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:1.28;min-width:0;display:grid;place-items:center;background:#f5d6b7}
+#vista .huellitas-terracota{background:#f4d6c7}
+#vista .huellitas-salvia{background:#dce9d6}
+#vista .huellitas-arena{background:#f1dfb7}
+#vista .huellitas-arte img{width:100%;height:100%;object-fit:contain}
+#vista .huellitas-demo,#vista .huellitas-ilustracion{position:absolute;z-index:1;font:700 .62rem/1.2 Figtree,sans-serif;background:#fffaf3ed;color:#513b2d;border-radius:999px;padding:.28rem .46rem;max-width:calc(100% - 12px)}
+#vista .huellitas-demo{top:7px;left:7px}
+#vista .huellitas-ilustracion{bottom:6px;right:7px;font-weight:600;font-size:.58rem}
+#vista .huellitas-card-body{display:grid;gap:.42rem;padding:.85rem .75rem;flex:1;min-width:0;align-content:start}
+#vista .huellitas-card-encabezado{display:flex;justify-content:space-between;align-items:start;gap:.3rem}
+#vista .huellitas-card-encabezado h3{font-size:clamp(1.15rem,4vw,1.6rem);font-weight:800;color:var(--mimo-text)}
+#vista .huellitas-flecha{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--mimo-soft);color:var(--mimo-primary);font-weight:800;flex:none}
+#vista .huellitas-ubicacion{display:flex;gap:.3rem;align-items:baseline;font-size:.78rem;color:var(--mimo-muted)}
+#vista .huellitas-mini-dato{font-size:.74rem;color:var(--mimo-muted)}
+#vista .huellitas-necesidad{display:flex;align-items:flex-start;gap:.4rem;border-radius:10px;background:#fff0df;color:#8b461b;padding:.5rem .55rem;min-width:0;font-size:.74rem;line-height:1.25}
+#vista .huellitas-necesidad strong{display:block;font-weight:700;overflow-wrap:anywhere}
+#vista .huellitas-necesidad small{display:block;margin-top:.25rem;font-size:.67rem;color:#865636}
+#vista .huellitas-necesidad .huellitas-icono{font-size:1.15rem;font-weight:800}
+#vista .huellitas-sin-necesidad{display:flex;align-items:center;gap:.35rem;color:#42613b;background:#e6efe0;border-radius:10px;padding:.5rem;font-size:.72rem}
+#vista .huellitas-historia-preview{font-size:.78rem;line-height:1.45;color:var(--mimo-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#vista .huellitas-ver{font:700 .78rem/1.4 Figtree,sans-serif;text-decoration:none;color:var(--mimo-primary);overflow-wrap:anywhere}
+#vista .huellitas-card-body .huellitas-ver{margin-top:.2rem}
+#vista .huellitas-panel{display:grid;gap:.7rem;border:1px solid var(--hb-borde);border-radius:17px;background:var(--mimo-surface);padding:1rem;min-width:0;color:var(--mimo-text)}
+#vista .huellitas-panel h2{font-size:1.2rem}
+#vista .huellitas-panel .perritos-nota{font-size:.88rem;line-height:1.6}
+#vista .huellitas-mapa-enlaces{display:grid;gap:.6rem}
+#vista .huellitas-vacio{display:grid;justify-items:center;gap:.6rem;text-align:center;padding:1.15rem;background:var(--mimo-surface);border:1px dashed var(--hb-borde);border-radius:18px}
+#vista .huellitas-vacio img{width:125px;height:90px;object-fit:contain}
+#vista .huellitas-vacio p{font-size:.85rem;color:var(--mimo-muted)}
+#vista .huellitas-news-grid{display:grid;gap:.55rem}
+#vista .huellitas-news{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:.65rem;padding:.65rem;border:1px solid var(--hb-borde);border-radius:14px;background:var(--mimo-surface);color:var(--mimo-text);text-decoration:none}
+#vista .huellitas-news-avatar{width:58px;height:58px;border-radius:12px;overflow:hidden}
+#vista .huellitas-news-avatar img{width:100%;height:100%;object-fit:contain}
+#vista .huellitas-news small{font-size:.69rem;color:var(--mimo-muted)}
+#vista .huellitas-news strong{display:block;font-size:.92rem;line-height:1.25;margin:.2rem 0}
+#vista .huellitas-news p{font-size:.77rem;line-height:1.4;color:var(--mimo-muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+#vista .huellitas-demo-inline{display:block;margin-top:.2rem}
+#vista .huellitas-news>span{color:var(--mimo-primary);font-weight:800}
+#vista .huellitas-invitar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.46fr);align-items:center;gap:.6rem;background:#e7efdf;color:#354b31;padding:1.1rem;border:1px solid #d0dfc7;border-radius:20px}
+#vista .huellitas-invitar>div{display:grid;gap:.55rem;justify-items:start}
+#vista .huellitas-invitar .huellitas-kicker{color:#536c48}
+#vista .huellitas-invitar p{font-size:.83rem;line-height:1.45;color:#49613f}
+#vista .huellitas-invitar img{width:100%;height:auto;max-height:155px;object-fit:contain}
+#vista .huellitas-accion{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:.6rem .8rem;text-decoration:none;color:#fff;background:#43623e;border-radius:11px;font:700 .78rem Figtree,sans-serif;max-width:100%;text-align:center}
+#vista .huellitas-info{padding:.85rem;border:1px solid var(--hb-borde);border-radius:12px;color:var(--mimo-muted);font-size:.78rem;background:var(--mimo-surface)}
+#vista .huellitas-info summary{font-weight:700;cursor:pointer}
+#vista .huellitas-info p{margin-top:.6rem!important}
+#vista .huellitas-ficha{display:grid;gap:1rem;min-width:0}
+#vista .huellitas-volver{font:700 .84rem Figtree,sans-serif;text-decoration:none;color:var(--mimo-primary);justify-self:start;padding:.3rem 0}
+#vista .huellitas-ficha-hero{overflow:hidden;border:1px solid var(--hb-borde);border-radius:23px;background:var(--mimo-surface);display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
+#vista .huellitas-ficha-hero .huellitas-arte{aspect-ratio:1.8;max-height:290px}
+#vista .huellitas-ficha-nombre{display:grid;gap:.5rem;padding:1.2rem}
+#vista .huellitas-ficha-nombre h1{position:static!important;width:auto!important;height:auto!important;clip-path:none!important;overflow:visible!important;white-space:normal!important;font-size:clamp(2.3rem,8vw,3.8rem);color:var(--mimo-text);font-weight:800;line-height:1}
+#vista .huellitas-ficha-nombre .huellitas-kicker{color:var(--mimo-primary)}
+#vista .huellitas-badge-ayuda{display:inline-flex;justify-self:start;background:#fff0df;color:#8b461b;border-radius:999px;font-weight:700;font-size:.78rem;padding:.4rem .65rem}
+#vista .huellitas-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.2rem;background:var(--mimo-soft);padding:.3rem;border-radius:13px;border:1px solid var(--hb-borde)}
+#vista .huellitas-tabs button{min-width:0;min-height:43px;padding:.45rem .1rem;border:0;border-radius:9px;box-shadow:none;color:var(--mimo-muted);background:transparent;font:700 .78rem Figtree,sans-serif;white-space:normal}
+#vista .huellitas-tabs button[aria-pressed=true]{background:var(--mimo-surface);color:var(--mimo-primary);box-shadow:0 1px 5px #0001}
+#vista .huellitas-secciones{display:grid;gap:.75rem;min-width:0}
+#vista .huellitas-datos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}
+#vista .huellitas-dato{display:grid;gap:.3rem;padding:.7rem;background:var(--mimo-soft);border-radius:12px;min-width:0}
+#vista .huellitas-dato small{font-size:.72rem;color:var(--mimo-muted)}
+#vista .huellitas-dato strong{font-size:.87rem;overflow-wrap:anywhere}
+#vista .huellitas-lista-necesidades{display:grid;gap:.4rem}
+#vista .huellitas-linea-tiempo{display:grid;gap:.35rem;border-inline-start:3px solid var(--mimo-primary);padding:.5rem .8rem;background:var(--mimo-soft);border-radius:0 12px 12px 0}
+#vista .huellitas-linea-tiempo small{font-size:.75rem;color:var(--mimo-muted)}
+#vista .huellitas-linea-tiempo h3{font-size:1rem}
+:root[data-tema="oscuro"] #vista .huellitas-hero{background:linear-gradient(120deg,#38261d,#543522);border-color:#795134;color:#fff0de;--hb-tinta:#fff0de;--hb-naranja:#ffc38f}
+:root[data-tema="oscuro"] #vista .huellitas-hero p{color:#efd0b5}
+:root[data-tema="oscuro"] #vista .huellitas-invitar{background:#293a2a;color:#e4efd9;border-color:#4d6449}
+:root[data-tema="oscuro"] #vista .huellitas-invitar :is(p,.huellitas-kicker){color:#c1d6b7}
+@media(min-width:740px){#vista .huellitas-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}#vista .huellitas-hero{padding:1.7rem 2.2rem;min-height:230px}#vista .huellitas-card-body{padding:1rem}#vista .huellitas-news-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}#vista .huellitas-ficha-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}#vista .huellitas-ficha-hero .huellitas-arte{aspect-ratio:1.4;max-height:none}}
+@media(max-width:355px){#vista .huellitas-grid{grid-template-columns:1fr}#vista .huellitas-hero{grid-template-columns:minmax(0,1fr) minmax(0,.45fr);padding:1rem .6rem 1rem .85rem}#vista .huellitas-stat{padding:.65rem .45rem}#vista .huellitas-tabs button{font-size:.69rem}}

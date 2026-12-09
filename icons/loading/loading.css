@@ -1,0 +1,144 @@
+/* Dos animales diferentes y aleatorios. Se conserva el reloj del anuncio. */
+nav.mimo-nav .mimo-carrera-publicitaria {
+  --mimo-runner-ancho:64px;
+  gap:.25rem;
+  animation-name:mimo-carrera-perros;
+}
+.mimo-carrera-publicitaria .mimo-runner{
+  display:flex;align-items:center;justify-content:center;
+  flex:0 0 var(--mimo-runner-ancho);width:var(--mimo-runner-ancho);height:52px;
+}
+.mimo-carrera-publicitaria .mimo-animal-loading{--mimo-animal-tamano:52px;--mimo-animal-duracion:1.8s}
+.mimo-carrera-publicitaria :is(.mimo-animal--perro,.mimo-animal--perro-pelota){--mimo-animal-tamano:64px}
+.mimo-carrera-publicitaria .mimo-runner:nth-child(2) .mimo-animal-loading{animation-delay:-.45s}
+/* Reloj compartido: 20 s por anuncio, 40 s por alternancia.
+   La izquierda del grupo de perros y la derecha del anuncio mantienen 8 px de separación.
+   El logo se recorta de izquierda a derecha mientras pasa el perro delantero. */
+nav.mimo-nav .mimo-banner{
+  --mimo-carrera-inicio: -140px;
+  --mimo-carrera-separacion: 8px;
+  --mimo-carrera-cabeza: 120px;
+}
+nav.mimo-nav .mimo-brand-recorte{
+  position:absolute;inset:0;z-index:2;pointer-events:none;
+  animation:mimo-logo-barrido 20s linear infinite;
+}
+nav.mimo-nav .mimo-brand-recorte .mimo-brand{
+  animation:none;
+  opacity:1;
+}
+nav.mimo-nav .mimo-publicidad{z-index:1}
+nav.mimo-nav .mimo-top .mimo-anuncio{
+  animation:mimo-anuncio-seguir 40s linear infinite both;
+}
+nav.mimo-nav .mimo-top .mimo-anuncio-dos{animation-delay:20s}
+nav.mimo-nav .mimo-top .mimo-perfil-anchor>button.mimo-hamburguesa{
+  animation:mimo-menu-anuncio-seguir 40s steps(1,end) infinite;
+}
+@keyframes mimo-carrera-perros {
+  0%,32% { transform: translate(var(--mimo-carrera-inicio),-50%); opacity: 0; }
+  32.5% { transform: translate(var(--mimo-carrera-inicio),-50%); opacity: 1; animation-timing-function:var(--mimo-carrera-curva,linear); }
+  53% { transform: translate(calc(100% + var(--mimo-carrera-separacion)),-50%); opacity: 1; }
+  54%,100% { transform: translate(calc(100% + var(--mimo-carrera-separacion)),-50%); opacity: 0; }
+}
+@keyframes mimo-anuncio-seguir {
+  0%,16% { transform:translateX(calc(-100% + var(--mimo-carrera-inicio) - var(--mimo-carrera-separacion)));opacity:0; }
+  16.25% { transform:translateX(calc(-100% + var(--mimo-carrera-inicio) - var(--mimo-carrera-separacion)));opacity:1;animation-timing-function:var(--mimo-carrera-curva,linear); }
+  26.5%,46% { transform:translateX(0);opacity:1; }
+  49% { transform:translateX(101%);opacity:1; }
+  50%,100% { transform:translateX(101%);opacity:0; }
+}
+@keyframes mimo-logo-barrido{
+  0%{clip-path:inset(0 0 0 calc(var(--mimo-carrera-inicio) + var(--mimo-carrera-cabeza)))}
+  32.5%{clip-path:inset(0 0 0 calc(var(--mimo-carrera-inicio) + var(--mimo-carrera-cabeza)));animation-timing-function:var(--mimo-carrera-curva,linear)}
+  53%,91.99%{clip-path:inset(0 0 0 calc(100% + var(--mimo-carrera-separacion) + var(--mimo-carrera-cabeza)))}
+  92%{clip-path:inset(0 100% 0 0)}
+  98%,100%{clip-path:inset(0 0 0 0)}
+}
+@keyframes mimo-menu-anuncio-seguir{
+  0%,49%,99%,100%{color:var(--mimo-primary)}
+  26.5%{color:#fff8ed}
+  76.5%{color:#efffec}
+}
+@media (prefers-reduced-motion: reduce) {
+  nav.mimo-nav .mimo-carrera-publicitaria { display: none; animation: none; }
+  .mimo-carrera-publicitaria .mimo-animal-loading { animation: none; }
+}
+
+@media(prefers-reduced-motion:reduce){
+ nav.mimo-nav .mimo-brand-recorte{animation:mimo-logo-estatico-v42 20s steps(1,end) infinite;clip-path:none}
+ nav.mimo-nav .mimo-top .mimo-anuncio{animation:mimo-anuncio-estatico-v42 40s steps(1,end) infinite both;transform:none}
+ nav.mimo-nav .mimo-top .mimo-anuncio-dos{animation-delay:20s}
+}
+@keyframes mimo-logo-estatico-v42{0%,98%,100%{opacity:1}53%{opacity:0}}
+@keyframes mimo-anuncio-estatico-v42{0%,49%,100%{opacity:0}26.5%{opacity:1}}
+
+/* Juego en solitario: sincronizado con los 4,1 s del recorrido, sin alterar el reloj de 20 s. */
+nav.mimo-nav .mimo-banner:has(.mimo-runner--juego){--mimo-carrera-inicio:-72px;--mimo-carrera-cabeza:60px}
+@supports(animation-timing-function:linear(0,1)){
+ nav.mimo-nav .mimo-banner:has(.mimo-runner--perro-pelota){--mimo-carrera-curva:linear(0, .304348 26.923077%, .304348 38.461538%, 1)}
+ nav.mimo-nav .mimo-banner:has(.mimo-runner--gato-jugando){--mimo-carrera-curva:linear(0, .434783 38.461538%, .434783 50%, 1)}
+}
+.mimo-carrera-publicitaria .mimo-runner--juego .mimo-animal-loading{--mimo-animal-tamano:64px}
+.mimo-carrera-publicitaria .mimo-runner--perro-pelota .mimo-animal-loading{animation:mimo-perro-juego-banner 20s steps(1,end) infinite}
+.mimo-carrera-publicitaria .mimo-runner--gato-jugando .mimo-animal-loading{animation:mimo-gato-juego-banner 20s steps(1,end) infinite}
+@keyframes mimo-perro-juego-banner{
+  0%{-webkit-mask-position:0.000000% 0;mask-position:0.000000% 0}
+  32.500000%{-webkit-mask-position:0.000000% 0;mask-position:0.000000% 0}
+  33.288462%{-webkit-mask-position:9.090909% 0;mask-position:9.090909% 0}
+  34.076923%{-webkit-mask-position:18.181818% 0;mask-position:18.181818% 0}
+  34.865385%{-webkit-mask-position:27.272727% 0;mask-position:27.272727% 0}
+  35.653846%{-webkit-mask-position:36.363636% 0;mask-position:36.363636% 0}
+  36.442308%{-webkit-mask-position:45.454545% 0;mask-position:45.454545% 0}
+  37.230769%{-webkit-mask-position:54.545455% 0;mask-position:54.545455% 0}
+  38.019231%{-webkit-mask-position:63.636364% 0;mask-position:63.636364% 0}
+  38.807692%{-webkit-mask-position:63.636364% 0;mask-position:63.636364% 0}
+  39.596154%{-webkit-mask-position:63.636364% 0;mask-position:63.636364% 0}
+  40.384615%{-webkit-mask-position:72.727273% 0;mask-position:72.727273% 0}
+  41.173077%{-webkit-mask-position:81.818182% 0;mask-position:81.818182% 0}
+  41.961538%{-webkit-mask-position:90.909091% 0;mask-position:90.909091% 0}
+  42.750000%{-webkit-mask-position:100.000000% 0;mask-position:100.000000% 0}
+  43.538462%{-webkit-mask-position:72.727273% 0;mask-position:72.727273% 0}
+  44.326923%{-webkit-mask-position:81.818182% 0;mask-position:81.818182% 0}
+  45.115385%{-webkit-mask-position:90.909091% 0;mask-position:90.909091% 0}
+  45.903846%{-webkit-mask-position:100.000000% 0;mask-position:100.000000% 0}
+  46.692308%{-webkit-mask-position:72.727273% 0;mask-position:72.727273% 0}
+  47.480769%{-webkit-mask-position:81.818182% 0;mask-position:81.818182% 0}
+  48.269231%{-webkit-mask-position:90.909091% 0;mask-position:90.909091% 0}
+  49.057692%{-webkit-mask-position:100.000000% 0;mask-position:100.000000% 0}
+  49.846154%{-webkit-mask-position:72.727273% 0;mask-position:72.727273% 0}
+  50.634615%{-webkit-mask-position:81.818182% 0;mask-position:81.818182% 0}
+  51.423077%{-webkit-mask-position:90.909091% 0;mask-position:90.909091% 0}
+  52.211538%{-webkit-mask-position:100.000000% 0;mask-position:100.000000% 0}
+  53%,100%{-webkit-mask-position:100.000000% 0;mask-position:100.000000% 0}
+}
+@keyframes mimo-gato-juego-banner{
+  0%{-webkit-mask-position:0.000000% 0;mask-position:0.000000% 0}
+  32.500000%{-webkit-mask-position:0.000000% 0;mask-position:0.000000% 0}
+  33.288462%{-webkit-mask-position:6.666667% 0;mask-position:6.666667% 0}
+  34.076923%{-webkit-mask-position:13.333333% 0;mask-position:13.333333% 0}
+  34.865385%{-webkit-mask-position:20.000000% 0;mask-position:20.000000% 0}
+  35.653846%{-webkit-mask-position:26.666667% 0;mask-position:26.666667% 0}
+  36.442308%{-webkit-mask-position:33.333333% 0;mask-position:33.333333% 0}
+  37.230769%{-webkit-mask-position:40.000000% 0;mask-position:40.000000% 0}
+  38.019231%{-webkit-mask-position:46.666667% 0;mask-position:46.666667% 0}
+  38.807692%{-webkit-mask-position:53.333333% 0;mask-position:53.333333% 0}
+  39.596154%{-webkit-mask-position:60.000000% 0;mask-position:60.000000% 0}
+  40.384615%{-webkit-mask-position:66.666667% 0;mask-position:66.666667% 0}
+  41.173077%{-webkit-mask-position:66.666667% 0;mask-position:66.666667% 0}
+  41.961538%{-webkit-mask-position:66.666667% 0;mask-position:66.666667% 0}
+  42.750000%{-webkit-mask-position:73.333333% 0;mask-position:73.333333% 0}
+  43.538462%{-webkit-mask-position:80.000000% 0;mask-position:80.000000% 0}
+  44.326923%{-webkit-mask-position:86.666667% 0;mask-position:86.666667% 0}
+  45.115385%{-webkit-mask-position:93.333333% 0;mask-position:93.333333% 0}
+  45.903846%{-webkit-mask-position:100.000000% 0;mask-position:100.000000% 0}
+  46.692308%{-webkit-mask-position:0.000000% 0;mask-position:0.000000% 0}
+  47.480769%{-webkit-mask-position:6.666667% 0;mask-position:6.666667% 0}
+  48.269231%{-webkit-mask-position:13.333333% 0;mask-position:13.333333% 0}
+  49.057692%{-webkit-mask-position:20.000000% 0;mask-position:20.000000% 0}
+  49.846154%{-webkit-mask-position:26.666667% 0;mask-position:26.666667% 0}
+  50.634615%{-webkit-mask-position:33.333333% 0;mask-position:33.333333% 0}
+  51.423077%{-webkit-mask-position:40.000000% 0;mask-position:40.000000% 0}
+  52.211538%{-webkit-mask-position:46.666667% 0;mask-position:46.666667% 0}
+  53%,100%{-webkit-mask-position:46.666667% 0;mask-position:46.666667% 0}
+}

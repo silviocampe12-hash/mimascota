@@ -62,3 +62,46 @@ form { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem }
 .pronto { background: var(--limon); padding: 1rem 1.4rem; border-radius: var(--forma); margin-bottom: 1.4rem; font-weight: 600 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
 .pin { font-size: 1.8rem }
+
+/* Extensión funcional: reutiliza los colores, formas y tipografía originales. */
+.mimo-pila { display:grid; gap:1.2rem; }
+.mimo-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); align-items:end; }
+.mimo-campo { display:grid; gap:.25rem; min-width:0; font-weight:600; }
+.mimo-campo input,.mimo-campo select,.mimo-campo textarea { width:100%; }
+.mimo-campo textarea { font:inherit; color:inherit; border:2px solid var(--tinta); border-radius:1rem; padding:.6rem .9rem; resize:vertical; background:white; }
+.mimo-medio img,.mimo-medio video,.mimo-principal img { display:block; width:100%; max-height:20rem; object-fit:contain; border-radius:1rem; }
+.mimo-principal { max-width:15rem; }
+.mimo-pila .tarjeta { overflow-wrap:anywhere; }
+.mimo-pila .tarjeta > * + * { margin-top:.6rem; }
+.mimo-form > button { justify-self:start; }
+
+/* Componentes compartidos: formularios existentes, sin cambiar sus contratos. */
+:root{--mimo-field-height:48px;--mimo-touch-height:44px;--mimo-field-radius:.7rem;--mimo-card-radius:1.15rem;--mimo-field-gap:1rem}
+#vista .mimo-form{gap:var(--mimo-field-gap);min-width:0}
+#vista .mimo-campo :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){min-height:var(--mimo-field-height);border-radius:var(--mimo-field-radius);border:1px solid var(--mimo-control-border,color-mix(in srgb,var(--mimo-text) 50%,var(--mimo-surface)));max-width:100%}
+#vista .mimo-campo textarea{min-height:6rem}
+#vista .mimo-form > .btn{min-height:var(--mimo-touch-height);border-radius:var(--mimo-field-radius);white-space:normal}
+#vista .mimo-pila .tarjeta:has(.mimo-form){border:1px solid var(--mimo-border);border-radius:var(--mimo-card-radius);padding:clamp(.85rem,3vw,1.4rem)}
+#vista .mimo-pila .tarjeta:has(.mimo-form) h2{margin-bottom:.65rem}
+#vista .mimo-form input[type=file]{overflow:hidden}
+@media(max-width:560px){#vista .mimo-form{grid-template-columns:minmax(0,1fr)}#vista .mimo-form > .btn{width:100%}}
+
+/* Ayuda y avisos: formularios largos, consentimiento y acciones existentes. */
+#vista .mimo-form.mimo-form-vertical{grid-template-columns:minmax(0,1fr)}
+#vista .mimo-form>fieldset,#vista .mimo-form>label:has(textarea),#vista .mimo-form>label:has(input[type=checkbox]),#vista .mimo-form>p{grid-column:1/-1}
+#vista .mimo-form>fieldset{min-width:0;border:1px solid var(--mimo-border);border-radius:.8rem;padding:.8rem}
+#vista .mimo-form>fieldset legend{padding-inline:.4rem;font-weight:700}
+#vista .mimo-form>fieldset label,#vista .mimo-form>label:has(input[type=checkbox]){min-height:44px;overflow-wrap:anywhere}
+#vista .mimo-form>label:has(input[type=checkbox]){display:flex;align-items:flex-start;gap:.6rem;padding:.75rem;background:var(--mimo-soft);border-radius:.7rem}
+#vista .mimo-form input[type=checkbox]{flex:none;accent-color:var(--mimo-primary);width:1.15rem;height:1.15rem}
+#vista .mimo-pila .tarjeta .fila>a:is([href^="tel:"],[href^="https://wa.me/"]){display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:.7rem;flex:1 1 7rem}
+#vista .mimo-pila .tarjeta .mimo-medio img{background:var(--mimo-soft);object-fit:contain}
+
+/* Accesibilidad de formularios y acciones de contacto existentes. */
+#vista :is(form,.especial-card,.tarjeta) :is(input,select,textarea,button,a):focus-visible{outline:3px solid var(--mimo-primary);outline-offset:3px}
+#vista :is(a.btn,a.chip)[href^="mailto:"],#vista :is(a.btn,a.chip)[href^="tel:"],#vista :is(a.btn,a.chip)[href^="https://wa.me/"]{min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center;white-space:normal}
+#vista [role=status]:empty{display:none}
+#vista [role=status]:not(:empty){overflow-wrap:anywhere}
+#vista form :is(button,input,select,textarea):disabled{cursor:not-allowed}
+#vista form :is(input,select,textarea)[aria-invalid=true]{border:2px solid #b42335}
+:root[data-tema="oscuro"] #vista form :is(input,select,textarea)[aria-invalid=true]{border-color:#ffb4b4}

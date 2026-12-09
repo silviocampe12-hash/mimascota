@@ -1,0 +1,31 @@
+.dock[hidden],.dock [hidden]{display:none!important}
+#cerrar-sesion{white-space:nowrap}
+
+/* Acceso: alcance exclusivo de la pantalla sin navegación. */
+body:has(.dock[hidden]) #vista > .persona-pagina {
+  width:100%; max-width:29rem; gap:1rem; margin-inline:auto;
+  padding:clamp(.25rem,2vw,1rem); background:transparent; border:0;
+}
+body:has(.dock[hidden]) #vista > .persona-pagina > .persona-cabecera {
+  text-align:center; justify-items:center; background:transparent;
+}
+body:has(.dock[hidden]) #vista > .persona-pagina > .persona-card {
+  padding:clamp(1rem,4vw,2rem); border:1px solid var(--mimo-border);
+  border-radius:1.25rem; box-shadow:0 8px 28px color-mix(in srgb,var(--mimo-text) 8%,transparent);
+  gap:1rem; overflow-wrap:anywhere;
+}
+body:has(.dock[hidden]) #vista .persona-card .mimo-form {
+  grid-template-columns:minmax(0,1fr); gap:1rem; margin:0;
+}
+body:has(.dock[hidden]) #vista .mimo-campo input {
+  min-height:48px; border-radius:.7rem;
+  border:1px solid var(--mimo-control-border,color-mix(in srgb,var(--mimo-text) 50%,var(--mimo-surface)));
+}
+body:has(.dock[hidden]) #vista .persona-card :is(.btn,.chip) {
+  min-height:44px; border-radius:.7rem; white-space:normal;
+}
+body:has(.dock[hidden]) #vista .persona-card .mimo-form > .btn {width:100%}
+body:has(.dock[hidden]) #vista .persona-card .fila {display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem}
+body:has(.dock[hidden]) #vista .persona-card .pronto {margin:0;padding:.75rem;border-radius:.7rem;background:var(--mimo-soft);color:var(--mimo-text)}
+body:has(.dock[hidden]) #vista .persona-card .pronto:empty {display:none}
+body:has(.dock[hidden]) #vista .persona-card .suave {opacity:1;color:var(--mimo-muted)}

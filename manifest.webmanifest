@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "MIMOS — Cuidado y comunidad animal",
+  "short_name": "MIMOS",
+  "description": "Tus mascotas, su bienestar y la comunidad que las cuida.",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8f0",
+  "theme_color": "#db6500",
+  "icons": [
+    {
+      "src": "./img/mimos-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./img/mimos-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
