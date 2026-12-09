@@ -2,26 +2,26 @@ import { paseoComercial } from './catalogos.js?v=91';
 import {vistaAvisos} from './avisos-centro.js?v=80';
 import {directorioVeterinario} from './veterinarios.js?v=80';
 import {aparienciaVista} from './apariencia.js?v=89';
-import {configuracionVista} from './configuracion.js?v=91';
+import {configuracionVista} from './configuracion.js?v=92';
 // Mimo · router, estado y vistas
 import { h, limpiar, numero, leer, guardar } from './seguridad.js?v=15'
 import { PRODUCTOS } from './datos.js'
 import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=80'
 import { crearVistaGuardias } from './guardias.js?v=58'
 import { crearAyuda } from './ayuda.js?v=54'
-import { crearVistasRescate } from './rescate-vistas.js?v=91'
+import { crearVistasRescate } from './rescate-vistas.js?v=92'
 import { crearBiblioteca } from './biblioteca.js?v=15'
-import { crearComunidad } from './comunidad.js?v=91'
+import { crearComunidad } from './comunidad.js?v=92'
 import { vistaInicio, vistaPaseos } from './inicio.js?v=80'
 
 import { centroCiudad } from './ubicacion.js?v=32'
 import { crearPersona, mascotasReales, perfilVisible } from './usuario.js?v=80'
-import { accesoRuta, crearAdmin } from './admin.js?v=91'
-import { esAdmin, verificar, salir } from './sesion.js?v=91'
-import { crearEspeciales } from './perfiles-especiales.js?v=91'
+import { accesoRuta, crearAdmin } from './admin.js?v=92'
+import { esAdmin, verificar, salir } from './sesion.js?v=92'
+import { crearEspeciales } from './perfiles-especiales.js?v=92'
 
 import { misTurnosVista } from './turnos.js?v=80'
-import {vistaPerritosComunitarios,limpiarPerritosComunitarios} from './perritos-comunitarios.js?v=91'
+import {vistaPerritosComunitarios,limpiarPerritosComunitarios} from './perritos-comunitarios.js?v=92'
 import {turneroServicios} from './turneros-servicios.js?v=80'
 
 import { limpiarMediosSociales } from './mascota-social.js?v=80'
@@ -130,11 +130,12 @@ function render() {
   ayuda.limpiar()
   rescates.limpiar()
   comunidad.limpiar()
+  document.querySelector('.mimo-top-filtros')?.replaceChildren()
   limpiarPerritosComunitarios()
   persona.limpiar()
   const fragmento=location.hash.slice(1),[solicitada,detalle]=fragmento.split('/');
   let ruta = ['agregar-mascota','eliminar-mascota'].includes(solicitada)?'mascota':Object.hasOwn(vistas,solicitada)?solicitada:'inicio';
-  if(fragmento!==ultimaRuta){if(ruta==='mascota'){let id=null;try{id=detalle?decodeURIComponent(detalle):null;}catch{}perfiles.prepararRuta(solicitada==='agregar-mascota'?'agregar':solicitada==='eliminar-mascota'?'eliminar':'perfil',id);}if(ruta!=='publicar'||detalle!=='editar')comunidad.nuevaPublicacion();ultimaRuta=fragmento;}
+  if(fragmento!==ultimaRuta){if(ruta==='social')comunidad.prepararAtajo(detalle);if(ruta==='mascota'){let id=null;try{id=detalle?decodeURIComponent(detalle):null;}catch{}perfiles.prepararRuta(solicitada==='agregar-mascota'?'agregar':solicitada==='eliminar-mascota'?'eliminar':'perfil',id);}if(ruta!=='publicar'||detalle!=='editar')comunidad.nuevaPublicacion();ultimaRuta=fragmento;}
   // El rol proviene de Supabase; RLS protege las operaciones del directorio.
   const administrador = esAdmin()
   let tieneMascota = false
@@ -153,5 +154,6 @@ function render() {
 }
 
 document.getElementById('cerrar-sesion').addEventListener('click',()=>salir().catch(e=>alert(e.message)))
+addEventListener('mimo-comunidad-atajo',e=>{if(location.hash.slice(1).split('/')[0]!=='social')return;comunidad.prepararAtajo(e.detail);render();document.getElementById('vista')?.scrollTo(0,0);});
 addEventListener('hashchange', async () => { try{await verificar();}catch(e){console.warn('No se pudo actualizar el permiso.',e.message);}render();document.getElementById('vista')?.scrollTo(0,0);scrollTo(0,0) })
 render()

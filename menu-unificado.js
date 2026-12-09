@@ -31,6 +31,10 @@
     shield: '<path d="M12 3 3 7v5c0 4 4 7 9 9 5-2 9-5 9-9V7l-9-4Z"/><path d="m8 12 3 3 5-6"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="8"/>',
     logout: '<path d="M10 3H4v18h6m4-14 5 5-5 5m-5-5h12"/>',
+    local: '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.4"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    video: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m10 8 6 4-6 4Z"/>',
+    refresh: '<path d="M20 8a8.5 8.5 0 0 0-14-3L3 8m0-5v5h5M4 16a8.5 8.5 0 0 0 14 3l3-3m0 5v-5h-5"/>',
     chevron: '<path d="m9 5 7 7-7 7"/>'
   };
   const svg = (key) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + icon[key] + '</svg>';
@@ -86,7 +90,18 @@
           </div>
         </section>
       </div>
-    </div></div>
+    </div>
+      <div class="mimo-top-atajos" role="group" aria-label="Accesos rápidos de Comunidad">
+        <a data-comunidad-atajo="local" href="${route('social/local')}" aria-label="Publicaciones locales" title="Publicaciones locales">${svg('local')}</a>
+        <a data-comunidad-atajo="global" href="${route('social/global')}" aria-label="Publicaciones globales" title="Publicaciones globales">${svg('globe')}</a>
+        <a href="${route('publicar/nueva')}" aria-label="Crear publicación" title="Crear publicación">${svg('sos')}</a>
+        <a href="./social-v13.html?vista=buscar" aria-label="Buscar personas y mascotas" title="Buscar">${svg('search')}</a>
+        <a href="./social-v13.html?vista=mensajes" aria-label="Mensajes" title="Mensajes">${svg('messages')}</a>
+        <a data-comunidad-atajo="reels" href="${route('social/reels')}" aria-label="Ver reels" title="Reels">${svg('video')}</a>
+        <div class="mimo-top-filtros"></div>
+        <a data-comunidad-atajo="actualizar" href="${route('social/actualizar')}" aria-label="Actualizar publicaciones" title="Actualizar publicaciones">${svg('refresh')}</a>
+      </div>
+    </div>
     <section class="mimo-panel" data-panel="explorar" id="menu-explorar" hidden>
       <h2>Explorar</h2><button type="button" class="mimo-close" aria-label="Cerrar menú">×</button>
       <a href="${route('mapa')}">Mapa</a>
@@ -214,7 +229,24 @@
     if (!nav.contains(e.target)) {closeMenus();}
   });
 
+  let filtrosComunidad={ambito:'local',tipo:'Todos'};
+  function actualizarAtajos(){
+    const comunidad=home&&location.hash.slice(1).split('/')[0]==='social';
+    for(const a of nav.querySelectorAll('[data-comunidad-atajo]')){
+      const k=a.dataset.comunidadAtajo;
+      const activo=comunidad&&(k==='reels'?filtrosComunidad.tipo==='Reels':k===filtrosComunidad.ambito&&filtrosComunidad.tipo!=='Reels');
+      a.dataset.active=String(activo);
+      if(activo)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
+    }
+  }
+  window.addEventListener('mimo-comunidad-filtros',e=>{filtrosComunidad=e.detail;actualizarAtajos();});
+  nav.querySelector('.mimo-top-atajos').addEventListener('click',e=>{
+    const a=e.target.closest('a[data-comunidad-atajo]');
+    if(!a||!home||a.hash!==location.hash||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();window.dispatchEvent(new CustomEvent('mimo-comunidad-atajo',{detail:a.dataset.comunidadAtajo}));
+  });
   function updateCurrent() {
+    actualizarAtajos();
     const page = location.pathname.split('/').pop();
     const view = new URLSearchParams(location.search).get('vista');
     const hash = location.hash.slice(1).split('/')[0];
