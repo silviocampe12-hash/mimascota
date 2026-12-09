@@ -1,0 +1,55 @@
+/* v30.1: solo se activa con el selector de versión experimental. */
+html[data-mimo-version="30.1"]{--mimo-v301-acciones-alto:48px;--mimo-v301-naranja:#db6500;--mimo-v301-icono:#fff5e5}
+html[data-mimo-version="30.1"][data-tema="oscuro"]{--mimo-v301-naranja:#f39646;--mimo-v301-icono:#38230f}
+html[data-mimo-version="30.1"] body.mimo-menu-activo>main{
+ inset:calc(var(--mimo-top-height,4.25rem) + var(--mimo-v301-acciones-alto)) 0 var(--mimo-bottom-height,4.85rem)!important;
+}
+html[data-mimo-version="30.1"] .mimo-v301-acciones{
+ position:fixed;top:var(--mimo-top-height,4.25rem);left:0;right:0;z-index:1200;
+ isolation:isolate;background:transparent;min-height:48px;padding:2px 5px;
+}
+html[data-mimo-version="30.1"] .mimo-v301-acciones::before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:var(--mimo-fondo-barra-velo,transparent);
+}
+html[data-mimo-version="30.1"][data-mimo-fondo="si"] .mimo-v301-acciones::before{
+ backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+}
+html[data-mimo-version="30.1"] .mimo-v301-acciones-interior{
+ display:flex;align-items:center;justify-content:center;gap:clamp(0px,.7vw,9px);max-width:43rem;margin:auto;
+}
+html[data-mimo-version="30.1"] nav.mimo-nav .mimo-v301-icono,
+html[data-mimo-version="30.1"] nav.mimo-nav .mimo-v301-filtro-slot .social-filtrar{
+ display:grid;place-items:center;flex:1 1 0;min-width:0;min-height:44px;max-width:58px;padding:2px;
+ border:0!important;box-shadow:none;background:transparent!important;color:var(--mimo-v301-naranja)!important;border-radius:9px;
+}
+html[data-mimo-version="30.1"] nav.mimo-nav .mimo-v301-icono svg,
+html[data-mimo-version="30.1"] nav.mimo-nav .mimo-v301-filtro-slot .social-filtrar svg{
+ width:clamp(28px,8vw,38px);height:clamp(28px,8vw,38px);padding:6px;
+ box-sizing:border-box;background:var(--mimo-v301-naranja);color:var(--mimo-v301-icono);border-radius:50%;
+ stroke:currentColor;stroke-width:2.5;fill:none;filter:none;
+}
+html[data-mimo-version="30.1"] .mimo-v301-mensajes svg,
+html[data-mimo-version="30.1"] .mimo-v301-reels svg{border-radius:9px!important}
+html[data-mimo-version="30.1"] .mimo-v301-local svg path{fill:currentColor;fill-rule:evenodd;stroke:none}
+html[data-mimo-version="30.1"] .mimo-v301-reels svg path{fill:currentColor;stroke:none}
+html[data-mimo-version="30.1"] .mimo-v301-icono[aria-pressed="true"] svg{box-shadow:0 0 0 2px var(--mimo-surface),0 0 0 4px var(--mimo-v301-naranja)}
+html[data-mimo-version="30.1"] .mimo-v301-filtro-slot{position:relative;flex:1 1 0;max-width:58px;min-width:0}
+html[data-mimo-version="30.1"] .mimo-v301-filtro-slot:empty{display:none}
+html[data-mimo-version="30.1"] .mimo-v301-filtro-slot .social-filtrar{font-size:0!important;width:100%}
+html[data-mimo-version="30.1"] .mimo-v301-filtro-slot .social-filtro-panel{
+ position:absolute;right:0;top:calc(100% + 7px);width:min(310px,calc(100vw - 12px));max-height:55dvh;overflow:auto;
+ z-index:1213;padding:12px;background:var(--mimo-surface);color:var(--mimo-text);border:1px solid var(--mimo-border);
+ box-shadow:0 8px 25px #0004;border-radius:12px;
+}
+html[data-mimo-version="30.1"] .mimo-v301-filtro-slot .social-filtro-grupo{display:grid;gap:6px;margin:5px 0 12px}
+html[data-mimo-version="30.1"] .mimo-v301-filtro-slot .social-filtro-opcion{min-height:40px;padding:6px;border:1px solid var(--mimo-border);color:var(--mimo-text)}
+html[data-mimo-version="30.1"] .mimo-v301-filtro-slot .social-filtro-opcion[aria-pressed="true"]{background:var(--mimo-soft);color:var(--mimo-primary);border-color:var(--mimo-primary)}
+html[data-mimo-version="30.1"] body.mimo-comunidad-activa #vista>.social-comunidad{grid-template-rows:minmax(0,1fr)}
+html[data-mimo-version="30.1"] #vista>.social-comunidad>.mimo-comunidad-barra{display:none!important}
+html[data-mimo-version="30.1"] nav.mimo-nav.mimo-menu-abierto>.mimo-v301-acciones{pointer-events:none}
+@media(max-width:360px){
+ html[data-mimo-version="30.1"] .mimo-v301-acciones{padding-inline:2px}
+ html[data-mimo-version="30.1"] nav.mimo-nav .mimo-v301-icono svg,
+ html[data-mimo-version="30.1"] nav.mimo-nav .mimo-v301-filtro-slot .social-filtrar svg{width:30px;height:30px;padding:5px}
+}
