@@ -22,6 +22,16 @@
   document.documentElement.dataset.mimoTexto=['pequeno','normal','grande','muy-grande'].includes(texto)?texto:'normal';
   document.documentElement.dataset.mimoMovimiento=movimiento==='reducido'?'reducido':'sistema';
  }
+ const animalesKey='mimo_animales_coleccion_v1';
+ function aplicarAnimales(valor){
+  const n=valor==='2'?'2':'1';
+  document.documentElement.dataset.mimoAnimales=n;
+  try{if(localStorage.getItem(animalesKey)!==n)localStorage.setItem(animalesKey,n);}catch{}
+  window.dispatchEvent(new CustomEvent('mimo-animales-aplicados',{detail:n}));
+ }
+ let animales='1';try{animales=localStorage.getItem(animalesKey)||'1';}catch{}
+ aplicarAnimales(animales);
+ window.addEventListener('mimo-animales-cambiar',e=>aplicarAnimales(e.detail));
  const fondoKey='mimo_fondo_global_v1';
  function aplicarFondo(activo){
   document.documentElement.dataset.mimoFondo=activo?'si':'no';
@@ -35,6 +45,7 @@
  window.addEventListener('mimo-accesibilidad-cambiar',aplicarAccesibilidad);
  window.addEventListener('storage',e=>{
   if(e.key===temaKey)aplicarTema(e.newValue);
+  if(e.key===animalesKey)aplicarAnimales(e.newValue);
   if(e.key===fondoKey)aplicarFondo(e.newValue!=='no');
   if(e.key===textoKey||e.key===movKey)aplicarAccesibilidad();
  });
