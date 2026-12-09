@@ -1,5 +1,5 @@
 import {selectorMusica,controlMusica,musicaDisponible,guardarMusica,detenerMusica} from './musica.js?v=86';
-import { esAdmin } from './sesion.js?v=91';
+import { esAdmin } from './sesion.js?v=92';
 import { datosMascotaPublica,rpcPerfiles } from './perfiles-v17.js?v=47';
 import {audienciaPredeterminada,opcionesAudiencia,audienciaValida} from './audiencia-publicaciones.js?v=52';
 import { almacen,cuentaAlmacen } from './almacenamiento.js?v=15';
@@ -11,7 +11,7 @@ import { POSTS } from './datos.js';
 import { avatar, huella, nuevoId } from './mascotas.js?v=80';
 import { perfilVisible } from './usuario.js?v=80';
 import { miniaturaMascota } from './foto-mascota.js?v=48';
-import {leerFeedPerritos} from './perritos-comunitarios.js?v=91';
+import {leerFeedPerritos} from './perritos-comunitarios.js?v=92';
 import { preferenciasComunidad } from './preferencias-comunidad.js?v=53';
 import { validarArchivo, guardarArchivo, leerArchivo, borrarArchivo } from './multimedia.js?v=15';
 const KEY='mimo_comunidad_v1';
@@ -278,15 +278,45 @@ export function crearComunidad(render){
       grupo('Tipo de publicación',tiposFeed.map(t=>[t,t]),()=>filtro.tipo,v=>refiltrar('tipo',v)));
     const controles=h('div',{class:'social-filtro-desplegable'},abrir,panel);
     controles.addEventListener('keydown',e=>{if(e.key==='Escape'&&filtrosAbiertos){e.preventDefault();filtrosAbiertos=false;panel.hidden=true;abrir.setAttribute('aria-expanded','false');abrir.focus();}});
-    function iconoBarra(trazos){
+    // v30.1: accesos directos a los filtros existentes, sin cambiar sus reglas.
+    const figuras={
+      local:['M12 3a7 7 0 0 0-7 7c0 5 7 11 7 11s7-6 7-11a7 7 0 0 0-7-7Z','M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z'],
+      global:['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z','M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18'],
+      publicar:['M12 5v14M5 12h14'],
+      buscar:['M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12ZM15 15l5 5'],
+      mensajes:['M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5l-4 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z','M7 9h10M7 13h6'],
+      reels:['M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z','m10 8 6 4-6 4Z'],
+      actualizar:['M20 10a8 8 0 0 0-14-4L3 9M3 4v5h5M4 14a8 8 0 0 0 14 4l3-3M21 20v-5h-5'],
+      filtrar:['M4 6h16M7 12h10M10 18h4']
+    };
+    function iconoBarra(nombre){
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-      for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:'24',height:'24',fill:'none',stroke:'currentColor','stroke-width':'1.85','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(k,v);
-      for(const d of trazos){const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',d);svg.append(path);}return svg;
+      for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:'24',height:'24',fill:'none',stroke:'currentColor','stroke-width':'2.2','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(k,v);
+      for(const d of figuras[nombre]){const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',d);svg.append(path);}return svg;
     }
-    const barra=h('div',{class:'mimo-comunidad-cabecera mimo-comunidad-barra',role:'toolbar','aria-label':'Acciones de Comunidad'},
-      h('a',{href:'#publicar/nueva',class:'mimo-comunidad-publicar','aria-label':'Crear publicación'},iconoBarra(['M12 4v16M4 12h16']),h('span',{},'Publicar')),
-      h('a',{href:'./social-v13.html?vista=buscar',class:'mimo-comunidad-icono','aria-label':'Buscar personas y mascotas',title:'Buscar'},iconoBarra(['M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0'])),
-      h('a',{href:'./social-v13.html?vista=mensajes',class:'mimo-comunidad-icono','aria-label':'Mensajes',title:'Mensajes'},iconoBarra(['M20 11.5a8 8 0 0 1-8 8 8 8 0 0 1-3.5-.8L4 20l1.3-4.5A8 8 0 1 1 20 11.5Z','M8 11h8M8 14h5'])),controles);
+    const acceso=(nombre,etiqueta,accion,activo)=>h('button',{type:'button',class:'mimo-comunidad-icono mimo-v301-accion','aria-label':etiqueta,title:etiqueta,'aria-pressed':activo==null?null:String(activo),onclick:accion},iconoBarra(nombre));
+    const enlace=(nombre,etiqueta,href)=>h('a',{href,class:'mimo-comunidad-icono mimo-v301-accion','aria-label':etiqueta,title:etiqueta},iconoBarra(nombre));
+    const cambiarAmbito=valor=>{if(valor===ambito)return;ambito=valor;comentando=null;filtrosAbiertos=false;render();};
+    const local=acceso('local','Publicaciones de mi ciudad',()=>cambiarAmbito('local'),ambito==='local');
+    const global=acceso('global','Publicaciones globales',()=>cambiarAmbito('global'),ambito==='global');
+    const reels=acceso('reels','Mostrar solo reels',()=>{
+      refiltrar('tipo',filtro.tipo==='Reels'?'Todos':'Reels');
+      sincronizarReels();
+      const grupoTipo=panel.querySelector('[aria-label="Tipo de publicación"]');
+      grupoTipo?.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(tiposFeed[i]===filtro.tipo)));
+    },filtro.tipo==='Reels');
+    function sincronizarReels(){reels.setAttribute('aria-pressed',String(filtro.tipo==='Reels'));reels.setAttribute('aria-label',filtro.tipo==='Reels'?'Mostrar todas las publicaciones':'Mostrar solo reels');}
+    panel.addEventListener('click',sincronizarReels);
+    abrir.replaceChildren(iconoBarra('filtrar'));abrir.setAttribute('aria-label','Filtros avanzados');abrir.title='Filtros avanzados';
+    abrir.classList.add('mimo-v301-accion');
+    const barra=h('div',{class:'mimo-comunidad-cabecera mimo-comunidad-barra mimo-v301-barra',role:'toolbar','aria-label':'Acciones de Comunidad'},
+      local,global,
+      enlace('publicar','Crear publicación','#publicar/nueva'),
+      enlace('buscar','Buscar personas y mascotas','./social-v13.html?vista=buscar'),
+      enlace('mensajes','Mensajes','./social-v13.html?vista=mensajes'),
+      reels,
+      acceso('actualizar','Actualizar publicaciones',()=>{filtrosAbiertos=false;comentando=null;render();}),
+      controles);
     const scroll=h('div',{class:'mimo-comunidad-publicaciones',role:'region','aria-label':'Publicaciones',tabindex:'0'},restaurar,area);
     return h('section',{class:'social-feed social-comunidad','aria-label':'Comunidad'},barra,scroll);
   }
