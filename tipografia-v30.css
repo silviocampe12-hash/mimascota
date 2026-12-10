@@ -60,5 +60,21 @@ nav.mimo-nav :is(.mimo-panel-icono,.mimo-panel-titulo-icono,.mimo-mascotas-agreg
 #vista .mimo-comunidad-barra .mimo-icono-plataforma{width:25px;height:25px}
 #vista .social-camara .mimo-icono-plataforma{width:25px;height:25px}
 .mimo-icono-con-texto>.mimo-icono-plataforma{width:17px;height:17px;margin-inline-end:.3rem}
-:is(.social-camara:hover,.social-camara[aria-expanded=true],.social-filtro-opcion[aria-pressed=true],.btn,.primary)>.mimo-icono-plataforma:not([data-icono="alertas"]){filter:brightness(0) invert(1)}
 @media(max-width:340px){nav.mimo-nav .mimo-bottom .mimo-icono-plataforma{width:23px;height:23px}nav.mimo-nav .mimo-bottom .mimo-icono-plataforma[data-icono="alertas"]{width:27px;height:27px}}
+
+/* Prueba v102: texto nítido sobre la fotografía, sin halo ni placa. */
+:root[data-mimo-fondo="si"] body.mimo-menu-activo nav.mimo-nav>.mimo-bottom>:is(a,button),
+:root[data-mimo-fondo="si"] body.mimo-comunidad-activa #vista .mimo-comunidad-barra :is(.mimo-comunidad-publicar,.social-filtrar){
+ text-shadow:none!important;font-weight:800;
+}
+:root[data-mimo-fondo="si"] body.mimo-menu-activo nav.mimo-nav>.mimo-bottom>:is(a,button)>span:last-child,
+:root[data-mimo-fondo="si"] body.mimo-comunidad-activa #vista .mimo-comunidad-barra :is(.mimo-comunidad-publicar,.social-filtrar){
+ color:#fffaf1!important;-webkit-text-stroke:.75px #161410;paint-order:stroke fill;
+ letter-spacing:-.015em;
+}
+:root[data-mimo-fondo="si"] body.mimo-menu-activo nav.mimo-nav>.mimo-bottom>:is(a,button)>span:last-child{
+ line-height:1.22;
+}
+:root[data-mimo-fondo="si"] body.mimo-comunidad-activa #vista .mimo-comunidad-barra .social-filtrar svg{
+ color:#fffaf1;
+}

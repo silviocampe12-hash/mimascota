@@ -4,6 +4,27 @@
 const archivos={inicio:'INICIOS.jpg',mascotas:'MASCOTAS.jpg',turnos:'TURNOS.jpg',comunidad:'COMUNIDAD.jpg',catalogos:'CATALOGOS.jpg',bolsa:'CATALOGOS 2.jpg',explorar:'1_EXPLORAR.png',global:'GLOBAL.jpg',local:'LOCAL.jpg',alertas:'ALERTAS.jpg',menu:'Menu.jpg',notificacion:'NOTIFICACION.jpg',publicar:'PUBLICAR.jpg',buscar:'BUSCAR.jpg',chat:'CHAT.jpg',agregar:'AGREGAR PERFIL.jpg',eliminar:'ELIMINAR.jpg',camara:'CAMARA.jpg',ayuda:'AYUDA.jpg',favoritos:'FAVORITOS.jpg',actualizar:'ACTUALIZAR.jpg',reels:'REELS.jpg',carrito:'CARRITO.jpg',ticket:'TICKET.jpg'};
 const base=new URL('./Im%C3%A1genes/iconos-plataforma/',document.baseURI),cache=new Map(),vistos=new WeakSet();
 function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+// Dilatar únicamente la máscara alfa, con borde antialias de ~0,55 px a 27 px.
+// No se dibuja un marco rectangular ni se usa sombra o desenfoque.
+function mascaraContorno(p,w,h,radio=2.6){
+ const salida=new Uint8ClampedArray(w*h*4), offsets=[];
+ const limite=Math.ceil(radio+.5);
+ for(let dy=-limite;dy<=limite;dy++)for(let dx=-limite;dx<=limite;dx++){
+  const peso=Math.max(0,Math.min(1,radio+.5-Math.hypot(dx,dy)));
+  if(peso>0)offsets.push([dx,dy,peso]);
+ }
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  let a=0;
+  for(const [dx,dy,peso] of offsets){const xx=x+dx,yy=y+dy;if(xx>=0&&xx<w&&yy>=0&&yy<h)a=Math.max(a,p[(yy*w+xx)*4+3]*peso);}
+  salida[(y*w+x)*4+3]=Math.round(a);
+ }
+ return salida;
+}
+function contornear(original){
+ const w=original.width,h=original.height,src=original.getContext('2d').getImageData(0,0,w,h),out=canvas(w,h),ctx=out.getContext('2d');
+ const negro=ctx.createImageData(w,h);negro.data.set(mascaraContorno(src.data,w,h));
+ ctx.putImageData(negro,0,0);ctx.drawImage(original,0,0);return out;
+}
 function recortar(im,key){
  const s=Math.min(1,512/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*s)),h=Math.max(1,Math.round(im.naturalHeight*s));
  const c=canvas(w,h),ctx=c.getContext('2d',{willReadFrequently:true});
@@ -27,7 +48,7 @@ function recortar(im,key){
  ctx.putImageData(d,0,0);
  x0=Math.max(0,x0-3);y0=Math.max(0,y0-3);x1=Math.min(w-1,x1+3);y1=Math.min(h-1,y1+3);
  const sw=x1-x0+1,sh=y1-y0+1,k=118/Math.max(sw,sh),dw=sw*k,dh=sh*k,out=canvas(128,128);
- out.getContext('2d').drawImage(c,x0,y0,sw,sh,(128-dw)/2,(128-dh)/2,dw,dh);return out;
+ out.getContext('2d').drawImage(c,x0,y0,sw,sh,(128-dw)/2,(128-dh)/2,dw,dh);return contornear(out);
 }
 function cargar(key){if(!cache.has(key))cache.set(key,new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{try{resolve(recortar(im,key));}catch(e){reject(e);}};im.onerror=reject;im.src=new URL(encodeURIComponent(archivos[key]),base).href+'?v=100';}));return cache.get(key);}
 function colocar(el,key,selector=':scope > svg',agregar=false){
