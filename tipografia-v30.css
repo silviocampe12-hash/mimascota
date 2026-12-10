@@ -50,3 +50,16 @@ body.mimo-comunidad-activa #vista>.social-comunidad.mimo-barra-oculta>.mimo-comu
 /* Separación mínima entre el banner y las acciones de Comunidad. */
 body.mimo-comunidad-activa #vista>.social-comunidad:not(.mimo-barra-oculta)>.mimo-comunidad-barra{margin-top:4px}
 
+
+/* Iconos de plataforma originales, transparentes y con márgenes normalizados. */
+.mimo-icono-plataforma{display:inline-block;vertical-align:middle;width:22px;height:22px;max-width:100%;flex:none;object-fit:contain;pointer-events:none}
+nav.mimo-nav .mimo-bottom .mimo-icono-plataforma{width:27px;height:27px;filter:drop-shadow(0 1px 1px var(--mimo-bg))}
+nav.mimo-nav .mimo-bottom .mimo-icono-plataforma[data-icono="alertas"]{width:31px;height:31px}
+nav.mimo-nav .mimo-hamburguesa .mimo-icono-plataforma{width:28px;height:28px}
+nav.mimo-nav :is(.mimo-panel-icono,.mimo-panel-titulo-icono,.mimo-mascotas-agregar,.mimo-aviso-rapido) .mimo-icono-plataforma{width:23px;height:23px}
+#vista .mimo-comunidad-barra .mimo-icono-plataforma{width:25px;height:25px;filter:drop-shadow(0 1px 1px var(--mimo-bg))}
+#vista .social-camara .mimo-icono-plataforma{width:25px;height:25px}
+.mimo-icono-con-texto>.mimo-icono-plataforma{width:17px;height:17px;margin-inline-end:.3rem}
+:root[data-tema="oscuro"] .mimo-icono-plataforma:not([data-icono="alertas"]){filter:brightness(1.18)}
+:is(.social-camara:hover,.social-camara[aria-expanded=true],.social-filtro-opcion[aria-pressed=true],.btn,.primary)>.mimo-icono-plataforma:not([data-icono="alertas"]){filter:brightness(0) invert(1)}
+@media(max-width:340px){nav.mimo-nav .mimo-bottom .mimo-icono-plataforma{width:23px;height:23px}nav.mimo-nav .mimo-bottom .mimo-icono-plataforma[data-icono="alertas"]{width:27px;height:27px}}

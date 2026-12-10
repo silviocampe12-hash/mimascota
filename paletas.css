@@ -666,8 +666,8 @@ body.mimo-comunidad-activa #vista>.social-comunidad>.social-fondo{
 @media(max-width:560px){body.mimo-comunidad-activa #vista>.social-comunidad>.mimo-comunidad-publicaciones{scrollbar-gutter:auto}}
 
 /* v89 · Fondos de Mimos y área de desplazamiento independiente en todas las pantallas. */
-:root[data-mimo-fondo="si"]{--mimo-fondo-imagen:url("./img/fondos/claro.jpg?v=89");--mimo-fondo-velo:rgba(255,248,235,.54)}
-:root[data-mimo-fondo="si"][data-tema="oscuro"]{--mimo-fondo-imagen:url("./img/fondos/oscuro.jpg?v=89");--mimo-fondo-velo:rgba(16,14,12,.27)}
+:root[data-mimo-fondo="si"]{--mimo-fondo-imagen:url("./img/fondos/fondo-claro.jpeg?v=98");--mimo-fondo-velo:rgba(255,248,235,.54)}
+:root[data-mimo-fondo="si"][data-tema="oscuro"]{--mimo-fondo-imagen:url("./img/fondos/fondo-oscuro.jpeg?v=98");--mimo-fondo-velo:rgba(16,14,12,.27)}
 :root[data-mimo-fondo="si"] body.mimo-menu-activo{
  background-image:linear-gradient(var(--mimo-fondo-velo),var(--mimo-fondo-velo)),var(--mimo-fondo-imagen);
  background-size:cover;background-position:center;background-repeat:no-repeat;
@@ -708,17 +708,17 @@ nav.mimo-nav #menu-perfil .mimo-accesos-rapidos .mimo-fondo-rapido{
 :root[data-mimo-fondo="si"]{
  --mimo-fondo-velo:rgba(255,248,235,.18);
  --mimo-fondo-barra-velo:rgba(255,248,235,.22);
- --mimo-fondo-imagen:image-set(url("./img/fondos/claro.avif?v=90") type("image/avif") 1x,url("./img/fondos/claro.jpg?v=89") type("image/jpeg") 1x);
+ --mimo-fondo-imagen:url("./img/fondos/fondo-claro.jpeg?v=98");
 }
 :root[data-mimo-fondo="si"][data-tema="oscuro"]{
  --mimo-fondo-velo:rgba(16,14,12,.08);
  --mimo-fondo-barra-velo:rgba(16,14,12,.18);
- --mimo-fondo-imagen:image-set(url("./img/fondos/oscuro.avif?v=90") type("image/avif") 1x,url("./img/fondos/oscuro.jpg?v=89") type("image/jpeg") 1x);
+ --mimo-fondo-imagen:url("./img/fondos/fondo-oscuro.jpeg?v=98");
 }
 /* Si image-set con type no está soportado, conservar el JPEG original. */
 @supports not (background-image:image-set(url("x.avif") type("image/avif") 1x)){
- :root[data-mimo-fondo="si"]{--mimo-fondo-imagen:url("./img/fondos/claro.jpg?v=89")}
- :root[data-mimo-fondo="si"][data-tema="oscuro"]{--mimo-fondo-imagen:url("./img/fondos/oscuro.jpg?v=89")}
+ :root[data-mimo-fondo="si"]{--mimo-fondo-imagen:url("./img/fondos/fondo-claro.jpeg?v=98")}
+ :root[data-mimo-fondo="si"][data-tema="oscuro"]{--mimo-fondo-imagen:url("./img/fondos/fondo-oscuro.jpeg?v=98")}
 }
 /* El filtro se aplica a una capa independiente, no al banner ni a los botones.
    Así no cambia el bloque de referencia de los menús posicionados. */
