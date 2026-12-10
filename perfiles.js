@@ -1,7 +1,7 @@
 import { editorMascotaPublica } from './perfiles-v17.js?v=47';
 import { h } from './seguridad.js?v=15';
 import { avatar, COLORES, crearMascota,cargarMascotas,guardarMascotas,obtenerMascotaSeleccionadaId,guardarMascotaSeleccionadaId,nuevoId,fechaLocal,eliminarMascota } from './mascotas.js?v=80';
-import { crearRegistroMascota } from './registro-mascota.js?v=97';
+import { crearRegistroMascota } from './registro-mascota.js?v=99';
 import { validarArchivo,guardarArchivoNube as guardarArchivo,leerArchivoNube as leerArchivo,borrarArchivoNube as borrarArchivo } from './multimedia.js?v=15';
 import { retratoPublicoPropio,miniaturaMascota,abrirEncuadrador,portadaMascotaPropia } from './foto-mascota.js?v=48';
 import { cuentaAlmacen } from './almacenamiento.js?v=15';
@@ -168,7 +168,7 @@ export function crearVistaMascotas(render) {
   }
   window.addEventListener('mimo-agenda-cambio',()=>{try{mascotas=cargarMascotas();}catch(e){fallo=e;}});
   function prepararRuta(accion,id){
-    if(accion==='agregar'){nuevo=true;eliminar=false;registroAlta?.renovarIlustracion();return;}
+    if(accion==='agregar'){nuevo=true;eliminar=false;return;}
     registroAlta?.limpiar();registroAlta=null;
     if(accion==='eliminar'){eliminar=true;nuevo=false;return;}
     nuevo=false;eliminar=false;

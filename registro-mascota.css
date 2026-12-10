@@ -245,16 +245,3 @@ body.mimo-menu-activo #vista .registro-mascota h1{
   border:0!important;
 }
 
-/* Prueba visual local al registro: encabezado sin superposición y segunda muestra al pie. */
-.registro-mascota .registro-animal-encabezado{
- display:grid;grid-template-columns:minmax(0,1fr) minmax(88px,144px);
- gap:clamp(.45rem,2vw,1.1rem);align-items:center;
-}
-.registro-mascota .registro-animal-selector{display:grid;justify-items:center;gap:.2rem;min-width:0}
-.registro-mascota .registro-animal-prueba{display:block;object-fit:contain;background:transparent;border:0;box-shadow:none;max-width:100%;height:auto;aspect-ratio:1}
-.registro-mascota .registro-animal-superior{width:clamp(84px,24vw,144px)}
-.registro-mascota .registro-animal-modelo{font-size:.72rem;line-height:1.25;text-align:center;color:var(--registro-tinta);overflow-wrap:anywhere}
-.registro-mascota .registro-animal-cambiar{font:inherit;font-size:.75rem;line-height:1.2;min-height:44px;padding:.35rem .45rem;max-width:100%;border:1px solid var(--registro-linea);border-radius:.65rem;color:var(--mimo-primary,#db6500);background:var(--mimo-surface,#fff);cursor:pointer;font-weight:800}
-.registro-mascota .registro-animal-pie{display:flex;justify-content:flex-start;align-items:flex-end}
-.registro-mascota .registro-animal-inferior{width:clamp(76px,19vw,100px)}
-@media(max-width:420px){.registro-mascota .registro-animal-encabezado{grid-template-columns:minmax(0,1fr) 94px}.registro-mascota .registro-animal-cambiar{font-size:.71rem;padding:.25rem}}
