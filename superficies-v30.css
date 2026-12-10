@@ -1,0 +1,64 @@
+/* Mimos v103: estructura abierta, tomando el centro de Turnos como referencia.
+   Las superficies de cada objeto, controles y diálogos permanecen independientes.
+   No se aplican estas reglas al menú, publicidad, ni al acceso sin sesión. */
+
+/* La página y las rejillas son estructura, no tarjetas. */
+body.mimo-menu-activo>main,
+body.mimo-menu-activo>main>#root,
+body.mimo-menu-activo>main>#contenido,
+body.mimo-menu-activo #vista>section:not(:is(.tarjeta,.card,.social-card,.persona-card,.especial-card,.vet-card,.rescate-tarjeta,.mascota-social-card)),
+body.mimo-menu-activo #vista :is(.mimo-pila,.inicio-pagina,.inicio-bloque,.inicio-enlaces,.inicio-mascotas,.inicio-atajos,.inicio-resumen,.persona-pagina,.persona-cabecera,.especial-pagina,.especial-grid,.social-feed,.social-publicar,.social-comunidad,.mimo-comunidad-publicaciones,.registro-mascota,.rescate-pagina,.rescate-stack,.vet-pila,.vet-guiado,.vet-guiado-pila,.citas-ui,.citas-bloque,.citas-lista,.citas-resumen,.paseo-comercial,.paseo-contenido),
+body.mimo-menu-activo #root :is(.chatlayout,.grid,.chatlist),
+body.mimo-menu-activo #contenido section:has(>article,>section){
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+}
+
+/* Quitar el doble marco cuando una tarjeta solo contiene otros objetos. */
+body.mimo-menu-activo #vista :is(.tarjeta,.especial-card,.persona-card,.vet-card):has(>:is(.grilla,.especial-grid,.mimo-pila,.vet-pila,.inicio-atajos,.inicio-mascotas):is(:has(>.tarjeta),:has(>.especial-card),:has(>.vet-card),:has(>.inicio-atajo),:has(>.inicio-mascota))),
+body.mimo-menu-activo #vista :is(.tarjeta,.especial-card,.persona-card,.vet-card):has(>:is(.tarjeta,.especial-card,.vet-card)){
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ padding-inline:0!important;
+}
+
+/* Agrupaciones con título y formularios abiertos: los campos y las opciones
+   conservan sus superficies originales. Las fichas individuales no se aplanan. */
+body.mimo-menu-activo #vista :is(.inicio-bloque,.registro-form,.rescate-barra,.rescate-cabecera,.rescate-formulario,.rescate-detalle,.vet-guiado-tarjeta,.vet-guiado-exito,.vet-guiado-grupo,.vet-guiado-consultorio,.vet-guiado-preview-establecimiento,.huellitas-vista,.huellitas-panel,.paseo-encabezado,.paseo-avenida,.paseo-interior),
+body.mimo-menu-activo #vista .persona-pagina>.persona-card:has(>form),
+body.mimo-menu-activo #vista .persona-pagina>.persona-entrevista,
+body.mimo-menu-activo #vista .especial-pagina>.especial-card:has(>form,>.especial-buscar),
+body.mimo-menu-activo #vista .mimo-config-pagina>.mimo-config-panel:has(>.mimo-config-panel),
+body.mimo-menu-activo #root>.card:has(>form,>.grid),
+body.mimo-menu-activo #contenido :is(.vet-guiado-tarjeta,.vet-guiado-exito,.vet-guiado-grupo,.vet-guiado-consultorio,.vet-guiado-preview-establecimiento),
+body.mimo-menu-activo #contenido>section:has(>form,>section,>article){
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ padding-inline:0!important;
+}
+
+/* Mantener el césped visible en el espacio entre objetos, también en pantallas
+   de registro y en el paseo comercial, sin alterar las fachadas individuales. */
+body.mimo-menu-activo #vista :is(.inicio-bloque,.paseo-avenida,.paseo-encabezado){
+ padding-block:clamp(.25rem,1vw,.55rem);
+}
+body.mimo-menu-activo #contenido>section:has(>article,>section){border-radius:0!important}
+
+/* Texto sobre fondo fotográfico: blanco cálido y contorno fino, solo títulos
+   y textos de los contenedores abiertos. No se recolorean las tarjetas. */
+:root[data-mimo-fondo="si"] body.mimo-menu-activo #vista>section:not(:is(.tarjeta,.card,.social-card,.persona-card,.especial-card,.vet-card,.rescate-tarjeta,.mascota-social-card))>:is(h1,h2,h3,p),
+:root[data-mimo-fondo="si"] body.mimo-menu-activo #vista :is(.inicio-cabecera,.inicio-bloque,.persona-cabecera,.registro-form,.rescate-cabecera,.rescate-formulario,.rescate-detalle,.vet-guiado-tarjeta,.vet-guiado-exito,.vet-guiado-grupo,.vet-guiado-consultorio,.huellitas-panel,.paseo-encabezado,.paseo-interior,.citas-bloque)>:is(h1,h2,h3,h4,p),
+:root[data-mimo-fondo="si"] body.mimo-menu-activo #vista :is(.inicio-titulo-fila,.citas-section-head)>:is(h2,h3),
+:root[data-mimo-fondo="si"] body.mimo-menu-activo #vista :is(.registro-etiqueta,.registro-ayuda,.registro-progreso-texto,.registro-progreso-cuenta,.vet-guiado-campo,.vet-guiado-progreso,.rescate-campo,.persona-form label,.persona-campos label,.especial-form label)>:not(:is(input,select,textarea,button)),
+:root[data-mimo-fondo="si"] body.mimo-menu-activo #vista :is(.registro-etiqueta,.registro-ayuda,.registro-progreso-texto,.registro-progreso-cuenta,.vet-guiado-campo,.vet-guiado-progreso,.rescate-campo),
+:root[data-mimo-fondo="si"] body.mimo-menu-activo #root>:is(h1,h2,h3,p),
+:root[data-mimo-fondo="si"] body.mimo-menu-activo #contenido>:is(h1,h2,h3,p),
+:root[data-mimo-fondo="si"] body.mimo-menu-activo #contenido>section:has(>form,>section,>article)>:is(h1,h2,h3,p){
+ color:#fffaf1;
+ -webkit-text-stroke:.65px #171810;
+ paint-order:stroke fill;
+ text-shadow:none;
+}
