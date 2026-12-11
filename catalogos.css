@@ -281,14 +281,6 @@ nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publ
 :is(:root[data-tema="oscuro"] #vista .paseo-kit:not([data-vista-luz="dia"]),#vista .paseo-kit[data-vista-luz="noche"])[data-abierto="false"] :is(.paseo-vidriera-kit,.paseo-puerta-kit)>.paseo-pieza{--pc-vidrio:#1d2933;filter:brightness(.55)}
 :is(:root[data-tema="oscuro"] #vista .paseo-kit:not([data-vista-luz="dia"]),#vista .paseo-kit[data-vista-luz="noche"])[data-abierto="false"] .paseo-kit-exhibicion{filter:brightness(.35)}
 :is(:root[data-tema="oscuro"] #vista .paseo-kit:not([data-vista-luz="dia"]),#vista .paseo-kit[data-vista-luz="noche"]) .paseo-kit-marco{filter:brightness(.55)}
-/* Mascotas originales sólo durante la animación de cabecera de Catálogos. */
-nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-animal-loading{
- -webkit-mask:none!important;mask:none!important;background:transparent url("./Imágenes/tiendas/mascotas/chispita.svg") center/contain no-repeat!important;
- animation:none!important;image-rendering:auto;
-}
-nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-runner:nth-child(2) .mimo-animal-loading{background-image:url("./Imágenes/tiendas/mascotas/miga.svg")!important}
-nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-runner--juego .mimo-animal-loading{background-image:url("./Imágenes/tiendas/mascotas/brote.svg")!important}
-
 /* Acabados de materiales sobre piezas SVG sin cambiar su forma o color. */
 #vista .paseo-kit>.paseo-cartel-kit::after,#vista .paseo-kit>.paseo-toldo-kit::after{content:"";position:absolute;inset:8% 4%;pointer-events:none;opacity:.22;z-index:1;mix-blend-mode:multiply;border-radius:inherit}
 #vista .paseo-kit[data-material-cartel="madera"]>.paseo-cartel-kit::after{inset:18% 12%;background:repeating-linear-gradient(2deg,#75451d44 0 1px,transparent 1px 6px)}
@@ -298,7 +290,22 @@ nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publ
 #vista .paseo-kit[data-material-toldo="lona"]>.paseo-toldo-kit::after{inset:16% 7% 28%;background:linear-gradient(#fff8,transparent 55%,#0003)}
 #vista .paseo-kit[data-material-toldo="metal"]>.paseo-toldo-kit::after{inset:16% 7% 28%;background:repeating-linear-gradient(90deg,#41372e66 0 2px,#fff5 2px 3px,transparent 3px 11px)}
 #vista .paseo-kit .paseo-kit-exhibicion>.paseo-kit-deco{width:auto;max-width:24%;flex:1 1 18%;min-width:0}
-nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-animal--gato{background-image:url("./Imágenes/tiendas/mascotas/miga.svg")!important}
-nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-animal--paloma{background-image:url("./Imágenes/tiendas/mascotas/pipo.svg")!important}
-nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria :is(.mimo-animal--caballo,.mimo-animal--vaca){background-image:url("./Imágenes/tiendas/mascotas/nube.svg")!important}
-nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-animal--tortuga{background-image:url("./Imágenes/tiendas/mascotas/brote.svg")!important}
+
+/* Banner Catálogos: conservar el sprite original, alternar con compañeros arcade. */
+nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-animal-loading{image-rendering:pixelated}
+.mimo-carrera-publicitaria .mimo-arcade-pet{display:none}
+nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-runner--arcade .mimo-animal-loading{display:none}
+nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-runner--arcade .mimo-arcade-pet{display:block;width:48px;height:48px;object-fit:contain;image-rendering:pixelated;animation:mimo-arcade-salto .32s steps(2,end) infinite alternate}
+@keyframes mimo-arcade-salto{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+:root:not([data-tema="oscuro"]) nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-banner{
+ --pc-led-matriz:linear-gradient(90deg,#4d27635c 0 1px,transparent 1px 100%),linear-gradient(0deg,#4d27635c 0 1px,transparent 1px 100%);
+ --pc-led-color:linear-gradient(110deg,#aa3f77,#8057ba 48%,#237d91 90%);
+}
+:root:not([data-tema="oscuro"]) nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-brand-recorte{
+ background:repeating-linear-gradient(0deg,#805c8b12 0 1px,transparent 1px 3px),linear-gradient(112deg,#fff0df,#ffe0ea 40%,#e7dcfa 72%,#d3f4f3);
+}
+:root:not([data-tema="oscuro"]) nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-banner::after{box-shadow:inset 0 0 0 1px #ab8598,inset 0 0 0 3px #fff7,inset 0 2px 3px #fff9}
+:root:not([data-tema="oscuro"]) nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-animal-loading{background-color:#9e537d;background-image:var(--pc-led-matriz),linear-gradient(135deg,#b7467c,#8056bc 45%,#228299 85%)}
+:root:not([data-tema="oscuro"]) nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-runner:nth-child(2) .mimo-animal-loading{background-image:var(--pc-led-matriz),linear-gradient(135deg,#207e85,#6754b4 50%,#b7467c)}
+:root:not([data-tema="oscuro"]) nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-runner{filter:drop-shadow(0 1px 1px #77426a44)}
+@media(prefers-reduced-motion:reduce){nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-arcade-pet{animation:none}}

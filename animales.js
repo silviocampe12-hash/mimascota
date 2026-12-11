@@ -20,7 +20,13 @@
   }
   function primero(){ultimaCarga=otro(ultimaCarga);return ultimaCarga;}
   function animal(tipo){if(!especies.includes(tipo))throw Error('Animal desconocido');return '<span class="mimo-animal-loading mimo-animal--'+tipo+'" aria-hidden="true"></span>';}
-  function duo(){return pareja().map(tipo=>'<span class="mimo-runner'+(juegos.has(tipo)?' mimo-runner--juego mimo-runner--'+tipo:'')+'">'+animal(tipo)+'</span>').join('');}
+  const arcade=['brin','lumo','piki','gota'];
+  function duo(){
+    const p=pareja(),catalogos=document.querySelector('nav.mimo-nav [data-nav="catalogos"][aria-current="page"]')||/^#(?:catalogo|tienda)(?:\/|$)/.test(location.hash);
+    // Cada compañero tiene un sprite original de respaldo al cambiar de sección.
+    const extra=catalogos&&p.length===2&&Math.random()<.40?Math.floor(Math.random()*2):-1;
+    return p.map((tipo,i)=>'<span class="mimo-runner'+(juegos.has(tipo)?' mimo-runner--juego mimo-runner--'+tipo:'')+(i===extra?' mimo-runner--arcade':'')+'">'+animal(tipo)+(i===extra?'<img class="mimo-arcade-pet" alt="" src="./Imágenes/tiendas/mascotas/arcade/'+elegir(arcade)+'.svg">':'')+'</span>').join('');
+  }
   function carga(){const tipo=primero();return '<div class="mimo-carga-animales" data-mimo-rotar="'+tipo+'" aria-hidden="true">'+animal(tipo)+'</div>';}
   const plazos=new WeakMap();
   function indicador(nodo){
