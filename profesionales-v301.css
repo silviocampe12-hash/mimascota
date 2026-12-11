@@ -29,3 +29,11 @@
 #vista .v301-preview{width:min(100%,420px);margin-inline:auto}
 :root[data-mimo-fondo=si] #vista .v301-header>:is(h1,p),:root[data-mimo-fondo=si] #vista .v301-lista>.v301-nota,:root[data-mimo-fondo=si] #vista .v301-pagina>.v301-nota{color:#fffaf1;-webkit-text-stroke:.65px #171810;paint-order:stroke fill}
 @media(max-width:480px){#vista .v301-pagina .v301-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#vista .v301-horas{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Editor de fachada: grupos y medidas accesibles. */
+#vista .v301-fachada-grupo,#vista .v301-fachada-preview{display:grid;gap:.75rem;min-width:0;margin:0;border:1px solid var(--mimo-border);padding:clamp(.65rem,2vw,1rem);border-radius:.85rem}
+#vista .v301-fachada-grupo legend{font-weight:800;padding-inline:.4rem}
+#vista .v301-fachada-preview h3{margin:0}
+#vista .v301-medida{display:flex;align-items:center;gap:.65rem;min-width:0}
+#vista .v301-medida input[type=range]{flex:1;width:100%;min-width:0;min-height:40px;accent-color:var(--mimo-primary);border:0;background:transparent;padding:0;cursor:pointer}
+#vista .v301-medida-valor{min-width:4.2rem;text-align:end;font-variant-numeric:tabular-nums;font-size:.9rem;color:var(--mimo-text)}
