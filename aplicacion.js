@@ -17,7 +17,7 @@ import { vistaInicio, vistaPaseos } from './inicio.js?v=80'
 
 import { centroCiudad } from './ubicacion.js?v=32'
 import { crearPersona, mascotasReales, perfilVisible } from './usuario.js?v=80'
-import { accesoRuta, crearAdmin } from './admin.js?v=30.1'
+import { accesoRuta, crearAdmin } from './admin.js?v=30.1-panel2'
 import { esAdmin, verificar, salir } from './sesion.js?v=99'
 import { crearEspeciales } from './perfiles-especiales.js?v=99'
 
