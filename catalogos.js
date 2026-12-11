@@ -1,5 +1,6 @@
 import {h} from './seguridad.js?v=15';
-import {directorio,urlFoto} from './servicios-v301-api.js?v=30.1';
+import {directorio,urlFoto} from './servicios-v301-api.js?v=30.1-kit1';
+import {PIEZAS,ESTILOS,FUENTES,COLORES,hex,pieza} from './tiendas-recursos.js?v=1';
 const sectores=[['todos','Avenida principal','Todas las vidrieras','✦'],['alimentos','Alimentos','Nutrición y premios','♧'],['accesorios','Accesorios','Paseo, juegos y descanso','◇'],['higiene','Higiene','Cuidado cotidiano','✧'],['salud','Salud y servicios','Espacio para futuros locales','♡']];
 const colores=['terracota','salvia','azul','arena'];
 const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -10,8 +11,10 @@ function dibujo(p){const n=typeof p==='string'?p:p.nombre;return h('img',{src:ur
 function agrupar(productos){const m=new Map();for(const p of productos){if(!p||typeof p.nombre!=='string'||!p.nombre.trim())continue;const marca=String(p.marca||'Sin marca').trim()||'Sin marca',k=norm(marca);if(!m.has(k))m.set(k,{nombre:marca,productos:[],id:k});m.get(k).productos.push({...p,categoria:categoria(p.nombre)});}return [...m.values()].map((l,i)=>({...l,color:colores[i%colores.length],sectores:[...new Set(l.productos.map(p=>p.categoria))]}));}
 // Configuración compartida entre editor y paseo. Valores acotados para CSS sin estilos inline.
 export const FACHADA_OPCIONES={
- cartel:[['madera','Original enmarcado'],['liso','Rectangular'],['redondo','Bordes redondeados'],['oval','Ovalado'],['clasico','Clásico']],
- toldo:[['crema','Ondulado original'],['rayado','Rayado'],['recto','Recto'],['trapecio','Trapezoidal'],['ondas','Ondulado de color']],
+ cartel:PIEZAS.carteles,
+ toldo:PIEZAS.marquesinas,
+ estilo:ESTILOS, fuente:FUENTES, vidriera:PIEZAS.vidrieras, puerta:PIEZAS.puertas, marco:PIEZAS.marcos,
+ decoracion:[['ninguno','Sin decoración'],...PIEZAS.decoraciones], item:[['auto','Productos reales'],...PIEZAS.items],
  color:[['terracota','Terracota'],['salvia','Verde salvia'],['azul','Azul'],['arena','Arena']],
  materialCartel:[['madera','Madera'],['metal','Metal'],['pintado','Pintado'],['pizarra','Pizarra']],
  materialToldo:[['tela','Tela'],['lona','Lona'],['metal','Metal']],
@@ -32,6 +35,8 @@ export function normalizarFachada(f={},colorAlternativo='terracota'){
  f=f&&typeof f==='object'&&!Array.isArray(f)?f:{};
  const cartel=opcionFachada('cartel',f.cartel,'madera');
  return {cartel,toldo:opcionFachada('toldo',f.toldo,'crema'),
+  estilo:opcionFachada('estilo',f.estilo,'clasico'),fuente:opcionFachada('fuente',f.fuente,'mimos'),vidriera:opcionFachada('vidriera',f.vidriera,'recta'),puerta:opcionFachada('puerta',f.puerta,'vidrio'),marco:opcionFachada('marco',f.marco,'ninguno'),decoracion:opcionFachada('decoracion',f.decoracion,'ninguno'),item:opcionFachada('item',f.item,'auto'),
+  textoCartel:typeof f.textoCartel==='string'?f.textoCartel.trim().slice(0,60):'',colorCartel:hex(f.colorCartel),colorToldo:hex(f.colorToldo),colorSecundario:hex(f.colorSecundario),colorTexto:hex(f.colorTexto),
   color:opcionFachada('color',f.color,colores.includes(colorAlternativo)?colorAlternativo:'terracota'),
   materialCartel:opcionFachada('materialCartel',f.materialCartel,cartel==='madera'?'madera':'pintado'),
   materialToldo:opcionFachada('materialToldo',f.materialToldo,'tela'),
@@ -40,13 +45,16 @@ export function normalizarFachada(f={},colorAlternativo='terracota'){
   abierto:f.abierto!==false,logo:typeof f.logo==='string'?f.logo:''
  };
 }
-export function fachadaVista(l,alEntrar,vistaLuz='auto'){
- const f=normalizarFachada(l.fachada,l.color),{color,cartel,toldo,materialCartel,materialToldo,materialPared}=f,logo=urlFoto(f.logo),destacados=l.productos.filter(p=>p.destacado),vitrina=(destacados.length?destacados:l.productos).slice(0,3);
- const originalCartel=cartel==='madera'&&materialCartel==='madera',originalToldo=toldo==='crema'&&materialToldo==='tela';
- const cartelNodo=h('div',{class:'paseo-cartel paseo-cartel-'+(originalCartel?'madera':cartel==='madera'?'redondo':cartel)+(originalCartel?' paseo-cartel-original':' paseo-cartel-css')},originalCartel?h('img',{class:'paseo-cartel-fondo',src:'./Imágenes/tiendas/cartel-madera-1.png',alt:''}):null,h('span',{class:'paseo-cartel-texto'},logo?h('img',{class:'paseo-cartel-logo',src:logo,alt:''}):h('span',{class:'paseo-marca-icono','aria-hidden':'true'},l.nombre.slice(0,1).toUpperCase()),h('strong',{},l.nombre)));
- const toldoNodo=originalToldo?h('img',{class:'paseo-toldo-imagen',src:'./Imágenes/tiendas/marquesina-toldo-crema.png',alt:''}):h('div',{class:'paseo-toldo paseo-toldo-'+(toldo==='crema'?'ondas':toldo),'aria-hidden':'true'});
- const atributos={'data-ancho-cartel':f.anchoCartel,'data-alto-cartel':f.altoCartel,'data-largo-toldo':f.largoToldo,'data-alto-toldo':f.altoToldo,'data-material-cartel':materialCartel,'data-material-toldo':materialToldo,'data-material-pared':materialPared,'data-abierto':String(f.abierto),'data-vista-luz':['dia','noche'].includes(vistaLuz)?vistaLuz:'auto'};
- return h(alEntrar?'button':'div',{...(alEntrar?{type:'button',onclick:alEntrar,'aria-label':'Entrar a '+l.nombre+(f.abierto?'':' (cerrado)')}:{}),...atributos,class:'paseo-local paseo-'+color},cartelNodo,toldoNodo,h('div',{class:'paseo-fachada'},h('div',{class:'paseo-vidriera'},...vitrina.map(p=>h('div',{class:'paseo-exhibicion'},dibujo(p),h('span',{},p.nombre))),!vitrina.length?h('small',{},'Tu vidriera'):null),h('div',{class:'paseo-puerta','aria-hidden':'true'},h('span',{},f.abierto?'TIENDA':'CERRADO'),h('i',{}))),h('div',{class:'paseo-vereda','aria-hidden':'true'}),h('div',{class:'paseo-local-pie'},h('span',{},h('small',{},l.ciudad||'Demostración'),h('strong',{},l.productos.length+' productos'),!f.abierto?h('small',{class:'paseo-estado-cerrado'},'Local cerrado'):null),alEntrar?h('span',{class:'paseo-entrar'},'Entrar →'):null));
+export function fachadaVista(l,alEntrar,vistaLuz='auto',logoPreview=''){
+ const f=normalizarFachada(l.fachada,l.color),{color,cartel,toldo,materialCartel,materialToldo,materialPared}=f,logo=logoPreview||urlFoto(f.logo),productos=Array.isArray(l.productos)?l.productos:[],destacados=productos.filter(p=>p.destacado),vitrina=(destacados.length?destacados:productos).slice(0,3);
+ const [base,claro]=COLORES[color],sec=f.colorSecundario||claro,art=(cat,id,p=base,s=sec)=>pieza(cat,id,f.estilo,p,s);
+ const cartelNodo=h('div',{class:'paseo-cartel paseo-cartel-kit'},art('carteles',cartel,f.colorCartel||base,sec),h('span',{class:'paseo-cartel-texto'},logo?h('img',{class:'paseo-cartel-logo',src:logo,alt:''}):null,h('strong',{},f.textoCartel||l.nombre)));
+ if(f.colorTexto)cartelNodo.style.setProperty('--pc-texto-cartel',f.colorTexto);
+ const toldoNodo=h('div',{class:'paseo-toldo paseo-toldo-kit','aria-hidden':'true'},art('marquesinas',toldo,f.colorToldo||base,sec));
+ const muestra=h('div',{class:'paseo-vidriera paseo-vidriera-kit'},art('vidrieras',f.vidriera),h('div',{class:'paseo-kit-exhibicion'},...(f.item==='auto'?vitrina.map(p=>h('div',{class:'paseo-exhibicion'},urlFoto(p.foto)?dibujo(p):art('items',tipo(p.nombre)),h('span',{},p.nombre))):[h('div',{class:'paseo-exhibicion'},art('items',f.item))]),f.decoracion!=='ninguno'?h('div',{class:'paseo-kit-deco'},art('decoraciones',f.decoracion)):null));
+ const puertaNodo=h('div',{class:'paseo-puerta paseo-puerta-kit','aria-hidden':'true'},art('puertas',f.puerta),h('span',{},f.abierto?'ABIERTO':'CERRADO'));
+ const atributos={'data-ancho-cartel':f.anchoCartel,'data-alto-cartel':f.altoCartel,'data-largo-toldo':f.largoToldo,'data-alto-toldo':f.altoToldo,'data-material-cartel':materialCartel,'data-material-toldo':materialToldo,'data-material-pared':materialPared,'data-abierto':String(f.abierto),'data-fuente':f.fuente,'data-estilo':f.estilo,'data-vista-luz':['dia','noche'].includes(vistaLuz)?vistaLuz:'auto'};
+ return h(alEntrar?'button':'div',{...(alEntrar?{type:'button',onclick:alEntrar,'aria-label':'Entrar a '+l.nombre+(f.abierto?'':' (cerrado)')}:{}),...atributos,class:'paseo-local paseo-kit paseo-'+color},cartelNodo,toldoNodo,h('div',{class:'paseo-fachada'},muestra,puertaNodo,f.marco==='ninguno'?null:h('div',{class:'paseo-kit-marco'},art('marcos',f.marco))),h('div',{class:'paseo-vereda','aria-hidden':'true'}),h('div',{class:'paseo-local-pie'},h('span',{},h('small',{},l.ciudad||'Demostración'),h('strong',{},productos.length+' productos'),!f.abierto?h('small',{class:'paseo-estado-cerrado'},'Local cerrado'):null),alEntrar?h('span',{class:'paseo-entrar'},'Entrar →'):null));
 }
 export function paseoComercial(productos=[]){
  let locales=agrupar(Array.isArray(productos)?productos:[]);let sector='todos',busqueda='',local=null;const raiz=h('section',{class:'paseo-comercial','aria-label':'Paseo comercial de Mimos'});

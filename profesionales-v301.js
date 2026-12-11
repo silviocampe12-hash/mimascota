@@ -3,8 +3,8 @@ import {h} from './seguridad.js?v=15';
 import {cuentaActual,esAdmin} from './sesion.js?v=99';
 import {cargarMascotas} from './mascotas.js?v=80';
 import {reflejarTurnoAgenda} from './agenda-turneros.js?v=80';
-import {fachadaVista,normalizarFachada,FACHADA_OPCIONES,FACHADA_MEDIDAS} from './catalogos.js?v=30.1-fachada3';
-import {TIPOS,ICONOS,misEstablecimientos,directorio,solicitudes,revisar,solicitar,guardarFila,agenda,franjas,franjasTitular,reservas,fechaTurno,horaTurno,generarFranjas,urlFoto,subirFoto,quitarFoto} from './servicios-v301-api.js?v=30.1';
+import {fachadaVista,normalizarFachada,FACHADA_OPCIONES,FACHADA_MEDIDAS} from './catalogos.js?v=30.1-kit1';
+import {TIPOS,ICONOS,misEstablecimientos,directorio,solicitudes,revisar,solicitar,guardarFila,agenda,franjas,franjasTitular,reservas,fechaTurno,horaTurno,generarFranjas,urlFoto,subirFoto,quitarFoto} from './servicios-v301-api.js?v=30.1-kit1';
 const nota=t=>h('p',{class:'v301-nota'},t);
 const btn=(t,fn,cls='chip')=>h('button',{type:'button',class:cls,onclick:fn},t);
 const link=(t,url,cls='chip')=>h('a',{href:url,class:cls},t);
@@ -42,6 +42,13 @@ function extraerEst(d){return Object.fromEntries(['nombre','ciudad','direccion',
 function editorFachada(e,uid,recargar){
  const f=normalizarFachada(e.fachada,e.color),preview=h('div',{class:'paseo-comercial v301-preview'}),foto=h('input',{name:'logo',type:'file',accept:'image/jpeg,image/png,image/webp'});
  const campos=Object.fromEntries(Object.entries(FACHADA_OPCIONES).map(([k,ops])=>[k,select(k,ops,f[k])]));
+ const textoCartel=txt('textoCartel',f.textoCartel,{maxlength:60,placeholder:e.nombre});
+ const tonos={colorCartel:'#a9573e',colorToldo:'#a9573e',colorSecundario:'#f2c8a5',colorTexto:'#402b20'};
+ const coloresPersonalizados={},usarColor={};
+ for(const [k,v] of Object.entries(tonos)){coloresPersonalizados[k]=h('input',{type:'color',name:k,value:f[k]||v});usarColor[k]=h('input',{type:'checkbox',checked:!!f[k]});coloresPersonalizados[k].disabled=!usarColor[k].checked;usarColor[k].addEventListener('change',()=>{coloresPersonalizados[k].disabled=!usarColor[k].checked;pintar();});coloresPersonalizados[k].addEventListener('input',pintar);}
+ const colorCampo=(k,t)=>h('div',{class:'v301-color-campo'},campo(t,coloresPersonalizados[k]),h('label',{class:'v301-check'},usarColor[k],'Personalizar'));
+ let logoPreview='',revisionFoto=0;
+ foto.addEventListener('change',()=>{const n=++revisionFoto,file=foto.files?.[0];logoPreview='';if(file&&['image/jpeg','image/png','image/webp'].includes(file.type)&&file.size<=10000000){const reader=new FileReader();reader.onload=()=>{if(n===revisionFoto){logoPreview=String(reader.result);pintar();}};reader.readAsDataURL(file);}pintar();});
  const medidas={},controlesMedidas={};
  for(const [k,c] of Object.entries(FACHADA_MEDIDAS)){
   const el=h('input',{type:'range',name:k,min:c.min,max:c.max,step:c.paso,value:f[k]});
@@ -53,8 +60,9 @@ function editorFachada(e,uid,recargar){
  const quitar=h('input',{type:'checkbox',name:'sinlogo'});
  const luz=select('vistaLuz',[['auto','Según el tema de la app'],['dia','Día'],['noche','Noche']],'auto');
  const productos=e.ofertas.filter(p=>p.tipo==='comercio'&&p.visible);
- function valores(){return normalizarFachada({...Object.fromEntries(Object.entries(campos).map(([k,v])=>[k,v.value])),...Object.fromEntries(Object.entries(medidas).map(([k,v])=>[k,Number(v.value)])),abierto:apertura.checked,logo:quitar.checked?'':f.logo});}
- function pintar(){preview.replaceChildren(fachadaVista({...e,fachada:valores(),productos},null,luz.value));}
+ function valores(){return normalizarFachada({...Object.fromEntries(Object.entries(campos).map(([k,v])=>[k,v.value])),...Object.fromEntries(Object.entries(medidas).map(([k,v])=>[k,Number(v.value)])),textoCartel:textoCartel.value,...Object.fromEntries(Object.entries(coloresPersonalizados).map(([k,el])=>[k,usarColor[k].checked?el.value:''])),abierto:apertura.checked,logo:quitar.checked?'':f.logo});}
+ function pintar(){preview.replaceChildren(fachadaVista({...e,fachada:valores(),productos},null,luz.value,quitar.checked?'':logoPreview));}
+ textoCartel.addEventListener('input',pintar);
  [...Object.values(campos),apertura,quitar,luz].forEach(el=>el.addEventListener('change',pintar));
  const bloque=(titulo,...c)=>h('fieldset',{class:'v301-fachada-grupo'},h('legend',{},titulo),...c);
  const editor=form('Guardar fachada',async d=>{
@@ -64,10 +72,12 @@ function editorFachada(e,uid,recargar){
   }catch(err){if(nueva)await quitarFoto(nueva,uid).catch(()=>{});throw err;}
   if(f.logo&&f.logo!==siguiente.logo)await quitarFoto(f.logo,uid).catch(()=>{});await recargar();
  },h('div',{class:'v301-fachada-preview'},h('h3',{},'Vista previa de tu local'),campo('Iluminación de la vista previa',luz),preview,nota('La iluminación de prueba no se guarda. El paseo usa el tema de cada visitante.')),
- bloque('Cartel',campo('Diseño del cartel',campos.cartel),campo('Material del cartel',campos.materialCartel),campo('Ancho del cartel',controlesMedidas.anchoCartel),campo('Alto del cartel',controlesMedidas.altoCartel),campo('Logotipo (JPG, PNG o WebP)',foto),nota('Usá solamente el logo comercial. La foto seleccionada aparecerá al guardar.'),h('label',{class:'v301-check'},quitar,'Quitar logotipo anterior')),
- bloque('Marquesina',campo('Diseño de marquesina',campos.toldo),campo('Material de marquesina',campos.materialToldo),campo('Largo horizontal de marquesina',controlesMedidas.largoToldo),campo('Alto o caída de marquesina',controlesMedidas.altoToldo)),
- bloque('Fachada y apertura',campo('Color de fachada',campos.color),campo('Material de pared',campos.materialPared),h('label',{class:'v301-check'},apertura,'Local abierto'),nota('En modo nocturno las vidrieras y la puerta se iluminan si el local está abierto. Si está cerrado, permanecen apagadas.')),
- btn('Restablecer diseño',()=>{const base=normalizarFachada({});for(const [k,el] of Object.entries(campos))el.value=base[k];for(const [k,el] of Object.entries(medidas)){el.value=base[k];el.dispatchEvent(new Event('input'));}pintar();})
+ bloque('Estilo general',campo('Biblioteca gráfica',campos.estilo),campo('Color de fachada',campos.color),colorCampo('colorSecundario','Color secundario')),
+ bloque('Cartel',campo('Diseño del cartel',campos.cartel),campo('Texto (vacío = nombre comercial)',textoCartel),campo('Tipografía',campos.fuente),colorCampo('colorCartel','Color del cartel'),colorCampo('colorTexto','Color del texto'),campo('Material del cartel',campos.materialCartel),campo('Ancho del cartel',controlesMedidas.anchoCartel),campo('Alto del cartel',controlesMedidas.altoCartel),campo('Logotipo (JPG, PNG o WebP)',foto),nota('Usá solamente el logo comercial. La foto se ajusta proporcionalmente, sin estirarse. La vista previa aparece al elegirla.'),h('label',{class:'v301-check'},quitar,'Quitar logotipo anterior')),
+ bloque('Marquesina',campo('Diseño de marquesina',campos.toldo),colorCampo('colorToldo','Color de marquesina'),campo('Material de marquesina',campos.materialToldo),campo('Largo horizontal de marquesina',controlesMedidas.largoToldo),campo('Alto o caída de marquesina',controlesMedidas.altoToldo)),
+ bloque('Vidrieras, puertas y accesorios',campo('Vidriera',campos.vidriera),campo('Puerta',campos.puerta),campo('Molduras',campos.marco),campo('Item de vidriera',campos.item),campo('Decoración',campos.decoracion)),
+ bloque('Fachada y apertura',campo('Material de pared',campos.materialPared),h('label',{class:'v301-check'},apertura,'Local abierto'),nota('En modo nocturno las vidrieras y la puerta se iluminan si el local está abierto. Si está cerrado, permanecen apagadas.')),
+ btn('Restablecer diseño',()=>{const base=normalizarFachada({});for(const [k,el] of Object.entries(campos))el.value=base[k];textoCartel.value='';for(const [k,el] of Object.entries(usarColor)){el.checked=false;coloresPersonalizados[k].disabled=true;}for(const [k,el] of Object.entries(medidas)){el.value=base[k];el.dispatchEvent(new Event('input'));}pintar();})
  );
  pintar();return editor;
 }

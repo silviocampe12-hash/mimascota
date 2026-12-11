@@ -37,3 +37,7 @@
 #vista .v301-medida{display:flex;align-items:center;gap:.65rem;min-width:0}
 #vista .v301-medida input[type=range]{flex:1;width:100%;min-width:0;min-height:40px;accent-color:var(--mimo-primary);border:0;background:transparent;padding:0;cursor:pointer}
 #vista .v301-medida-valor{min-width:4.2rem;text-align:end;font-variant-numeric:tabular-nums;font-size:.9rem;color:var(--mimo-text)}
+
+#vista .v301-color-campo{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+#vista .v301-color-campo input[type=color]{width:64px;height:42px;padding:3px;cursor:pointer}
+#vista .v301-fachada-grupo select{min-width:0;max-width:100%}

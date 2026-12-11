@@ -47,7 +47,17 @@ export function urlFoto(path){return typeof path==='string'&&/^[0-9a-f-]{36}\/(?
 export async function subirFoto(file,uid,tipo){
  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10000000)throw Error('Elegí una imagen JPG, PNG o WebP de hasta 10 MB.');
  const url=URL.createObjectURL(file);let blob;
- try{const im=new Image();im.src=url;await im.decode();const factor=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*factor));c.height=Math.max(1,Math.round(im.height*factor));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);for(const q of [.78,.62,.46]){blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',q));if(blob&&blob.size<=350000)break;}}finally{URL.revokeObjectURL(url);}
+ try{const im=new Image();im.src=url;await im.decode();
+  const max=tipo==='logos'?1440:1800,original=Math.max(im.naturalWidth,im.naturalHeight);
+  if(!original)throw Error('No se pudo leer la imagen.');
+  const c=document.createElement('canvas'),ctx=c.getContext('2d');
+  for(const limite of [max,1200,960,720,540]){
+   const factor=Math.min(1,limite/original);c.width=Math.max(1,Math.round(im.naturalWidth*factor));c.height=Math.max(1,Math.round(im.naturalHeight*factor));
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);
+   for(const q of [.94,.86,.78,.68]){blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',q));if(blob&&blob.size<=350000)break;}
+   if(blob&&blob.size<=350000)break;
+  }
+ }finally{URL.revokeObjectURL(url);}
  if(!blob||blob.size>350000)throw Error('No se pudo optimizar la imagen.');
  const path=uid+'/'+tipo+'/'+crypto.randomUUID()+'.jpg';await resultado(sb.storage.from(BUCKET).upload(path,blob,{contentType:'image/jpeg',cacheControl:'3600',upsert:false}));return path;
 }
