@@ -4,17 +4,17 @@
 
 ## Activos
 
-- `img/mimos-logotipo.svg`: **logotipo** o marca denominativa (MIMOS escrito con huellita).
-- `img/mimos-huella.svg`: **isotipo** (huellita sola), para favicon y reacción «Me gusta».
-- `img/mimos-icon-192.png`: icono instalable 192x192 para Chrome/Android.
-- `img/mimos-icon-512.png`: icono instalable 512x512 para Chrome/Android.
+- `Imágenes/identidad/mimos-logotipo.svg`: **logotipo** o marca denominativa (MIMOS escrito con huellita).
+- `Imágenes/identidad/mimos-huella.svg`: **isotipo** (huellita sola), para favicon y reacción «Me gusta».
+- `Imágenes/identidad/mimos-icon-192.png`: icono instalable 192x192 para Chrome/Android.
+- `Imágenes/identidad/mimos-icon-512.png`: icono instalable 512x512 para Chrome/Android.
 
-Se vectorizaron los dibujos aportados para evitar bordes de fondo de la captura y aplicar el color hexadecimal exacto. Los PNG optimizados se derivan del isotipo. El archivo reemplazado `img/logo.png` fue eliminado de la rama de desarrollo.
+Se vectorizaron los dibujos aportados para evitar bordes de fondo de la captura y aplicar el color hexadecimal exacto. Los PNG optimizados se derivan del isotipo. El archivo reemplazado `Imágenes/logo.png` fue eliminado de la rama de desarrollo.
 
 ## Dónde se usa
 
 - Todo componente que lleva la clase `.mimo-logo` utiliza el logotipo vectorial oficial, también en acceso, cabecera y estado vacío.
-- La utilidad `huella()` de `mascotas.js` muestra `img/mimos-huella.svg` por defecto para todas las especies en las reacciones «Me gusta».
+- La utilidad `huella()` de `mascotas.js` muestra `Imágenes/identidad/mimos-huella.svg` por defecto para todas las especies en las reacciones «Me gusta».
 - Las tres páginas HTML (`index.html`, `social-v13.html` e `invitaciones.html`) cargan `manifest.webmanifest`, favicon, `apple-touch-icon` y el color de navegador.
 - El manifiesto PWA incluye tamaños 192x192 y 512x512, modo `standalone`, idioma es-AR, nombre «MIMOS» y `theme_color: #db6500`. La instalación depende de navegador, HTTPS y publicación del código; **no significa que exista una app en Google Play**.
 

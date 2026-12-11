@@ -7,16 +7,16 @@ const {join}=require('node:path');
 const root=join(__dirname,'..');
 const leer=p=>fs.readFileSync(join(root,p),'utf8');
 test('Los archivos del logotipo e isotipo existen y tienen el color institucional',()=>{
- const logo=leer('img/mimos-logotipo.svg'),huella=leer('img/mimos-huella.svg');
+ const logo=leer('Imágenes/identidad/mimos-logotipo.svg'),huella=leer('Imágenes/identidad/mimos-huella.svg');
  assert.match(logo,/fill="#db6500"/);
  assert.match(huella,/fill="#db6500"/);
  assert.match(logo,/viewBox/);
  assert.match(huella,/viewBox/);
- assert.equal(fs.existsSync(join(root,'img/logo.png')),false,'No debe quedar el antiguo logo');
+ assert.equal(fs.existsSync(join(root,'Imágenes/logo.png')),false,'No debe quedar el antiguo logo');
 });
 test('Íconos de instalación son PNG válidos de 192 y 512 píxeles',()=>{
  for(const n of [192,512]){
-  const buf=fs.readFileSync(join(root,'img/mimos-icon-'+n+'.png'));
+  const buf=fs.readFileSync(join(root,'Imágenes/identidad/mimos-icon-'+n+'.png'));
   assert.equal(buf.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
   assert.equal(buf.readUInt32BE(16),n);
   assert.equal(buf.readUInt32BE(20),n);
@@ -48,7 +48,7 @@ test('Apariencia solo muestra modos claro y oscuro, no nueve paletas',()=>{
 });
 test('La huellita oficial es el símbolo predeterminado de Me gusta',()=>{
  const js=leer('mascotas.js'),social=leer('comunidad.js'),css=leer('paletas.css');
- assert.match(js,/img\.src='\.\/img\/mimos-huella\.svg'/);
+ assert.match(js,/img\.src='\.\/Imágenes\/identidad\/mimos-huella\.svg'/);
  assert.match(js,/img\.className='huella'/);
  assert.match(social,/huella\(p\.avatarPet/);
  assert.match(css,/mimos-logotipo\.svg/);

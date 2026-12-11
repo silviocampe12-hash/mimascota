@@ -430,7 +430,7 @@ nav.mimo-nav .mimo-top .mimo-perfil-anchor>button.mimo-hamburguesa[aria-expanded
 #vista .social-filtro-grupo>button.social-filtro-opcion:focus-visible{outline:2px solid var(--mimo-primary);outline-offset:1px}
 
 /* Identidad oficial a partir del logotipo aportado, en SVG nítido y sin fondo. */
-.mimo-logo{display:inline-block;vertical-align:middle;width:min(2.55em,100%);aspect-ratio:1294/310;flex:none;background:url('./img/mimos-logotipo.svg') center/contain no-repeat}
+.mimo-logo{display:inline-block;vertical-align:middle;width:min(2.55em,100%);aspect-ratio:1294/310;flex:none;background:url('./Imágenes/identidad/mimos-logotipo.svg') center/contain no-repeat}
 nav.mimo-nav .mimo-brand.mimo-logo{width:clamp(76px,20vw,100px);height:auto;max-width:calc(100% - 100px)}
 .mimo-logo-acceso{width:min(2.6em,100%)}
 
@@ -665,8 +665,8 @@ body.mimo-comunidad-activa #vista>.social-comunidad>.social-fondo{
 @media(max-width:560px){body.mimo-comunidad-activa #vista>.social-comunidad>.mimo-comunidad-publicaciones{scrollbar-gutter:auto}}
 
 /* v89 · Fondos de Mimos y área de desplazamiento independiente en todas las pantallas. */
-:root[data-mimo-fondo="si"]{--mimo-fondo-imagen:url("./img/fondos/fondo-claro.jpeg?v=98");--mimo-fondo-velo:rgba(255,248,235,.54)}
-:root[data-mimo-fondo="si"][data-tema="oscuro"]{--mimo-fondo-imagen:url("./img/fondos/fondo-oscuro.jpeg?v=98");--mimo-fondo-velo:rgba(16,14,12,.27)}
+:root[data-mimo-fondo="si"]{--mimo-fondo-imagen:url("./Imágenes/fondos/fondo-claro.jpeg?v=98");--mimo-fondo-velo:rgba(255,248,235,.54)}
+:root[data-mimo-fondo="si"][data-tema="oscuro"]{--mimo-fondo-imagen:url("./Imágenes/fondos/fondo-oscuro.jpeg?v=98");--mimo-fondo-velo:rgba(16,14,12,.27)}
 :root[data-mimo-fondo="si"] body.mimo-menu-activo{
  background-image:linear-gradient(var(--mimo-fondo-velo),var(--mimo-fondo-velo)),var(--mimo-fondo-imagen);
  background-size:cover;background-position:center;background-repeat:no-repeat;
@@ -707,17 +707,17 @@ nav.mimo-nav #menu-perfil .mimo-accesos-rapidos .mimo-fondo-rapido{
 :root[data-mimo-fondo="si"]{
  --mimo-fondo-velo:rgba(255,248,235,.18);
  --mimo-fondo-barra-velo:rgba(255,248,235,.22);
- --mimo-fondo-imagen:url("./img/fondos/fondo-claro.jpeg?v=98");
+ --mimo-fondo-imagen:url("./Imágenes/fondos/fondo-claro.jpeg?v=98");
 }
 :root[data-mimo-fondo="si"][data-tema="oscuro"]{
  --mimo-fondo-velo:rgba(16,14,12,.08);
  --mimo-fondo-barra-velo:rgba(16,14,12,.18);
- --mimo-fondo-imagen:url("./img/fondos/fondo-oscuro.jpeg?v=98");
+ --mimo-fondo-imagen:url("./Imágenes/fondos/fondo-oscuro.jpeg?v=98");
 }
 /* Si image-set con type no está soportado, conservar el JPEG original. */
 @supports not (background-image:image-set(url("x.avif") type("image/avif") 1x)){
- :root[data-mimo-fondo="si"]{--mimo-fondo-imagen:url("./img/fondos/fondo-claro.jpeg?v=98")}
- :root[data-mimo-fondo="si"][data-tema="oscuro"]{--mimo-fondo-imagen:url("./img/fondos/fondo-oscuro.jpeg?v=98")}
+ :root[data-mimo-fondo="si"]{--mimo-fondo-imagen:url("./Imágenes/fondos/fondo-claro.jpeg?v=98")}
+ :root[data-mimo-fondo="si"][data-tema="oscuro"]{--mimo-fondo-imagen:url("./Imágenes/fondos/fondo-oscuro.jpeg?v=98")}
 }
 /* El filtro se aplica a una capa independiente, no al banner ni a los botones.
    Así no cambia el bloque de referencia de los menús posicionados. */

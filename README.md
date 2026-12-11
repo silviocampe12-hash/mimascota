@@ -2,12 +2,12 @@
 
 Plataforma independiente para el cuidado responsable de mascotas, el bienestar animal y la colaboración entre personas, profesionales veterinarios y organizaciones de rescate.
 
-**Identidad v30.0-dev:** marca oficial naranja `#db6500`, logotipo MIMOS + isotipo de huellita, tema claro/oscuro e íconos de instalación 192/512. Ver [guía de identidad](docs/identidad-mimos-v29.5.md).
+**Identidad v30.1:** marca oficial naranja `#db6500`, logotipo MIMOS + isotipo de huellita, tema claro/oscuro e íconos de instalación 192/512. Ver [guía de identidad](docs/identidad-mimos-v29.5.md).
 
 **Estado:** prototipo funcional / piloto en desarrollo. **Última revisión de seguridad documentada:** v28 · 28/11/2026. No es todavía un servicio de emergencias, un directorio profesional verificado ni una plataforma lista para un lanzamiento masivo.
 
 - [Abrir Mimos (entorno de pruebas)](https://silviocampe12-hash.github.io/mimascota/)
-- Rama v30 de desarrollo: `feature/mimos-v30-redisenio`. Rama anterior intacta: `feature/perfiles-mascotas` (493e42eb). No desarrollar directamente sobre `main`.
+- Rama activa y publicada: `main`.
 - [Alcance y pendientes del rediseño v30](docs/redisenio-v30.md). Música: interfaz piloto; servidor de música aún no habilitado.
 - Código de referencia auditado: `55eebe9327ae2e90abf50f814adf8c0157a33b1f`.
 

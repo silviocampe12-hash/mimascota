@@ -1,3 +1,8 @@
+# v30.1 — 10/12/2026
+
+- Consolidación de imágenes en `Imágenes/`, incluidos diseños originales de tiendas.
+- Actualización de referencias de identidad, fondos y recursos gráficos.
+
 # Historial de versiones de MIMOS
 
 Este archivo es el registro interno de cambios de la aplicación. La versión actual que muestra MIMOS se define en `version.js`. Las versiones con sufijo `-dev` pertenecen a la rama de desarrollo y no significan que estén publicadas.
@@ -7,7 +12,7 @@ Los números añadidos a URLs de módulos (`?v=...`) sirven para renovar la cach
 ## [v29.5-dev] — 2026-12-07
 
 - Marca oficial MIMOS basada en **las dos imágenes entregadas**: logotipo vectorial y huellita/isotipo, ambos en naranja fijo **#db6500**.
-- Nuevos activos en `img/mimos-logotipo.svg`, `img/mimos-huella.svg`, `img/mimos-icon-192.png`, `img/mimos-icon-512.png`. Eliminado el logo anterior `img/logo.png`.
+- Nuevos activos en `Imágenes/identidad/mimos-logotipo.svg`, `Imágenes/identidad/mimos-huella.svg`, `Imágenes/identidad/mimos-icon-192.png`, `Imágenes/identidad/mimos-icon-512.png`. Eliminado el logo anterior `Imágenes/logo.png`.
 - Logotipo oficial visible en cabecera y elementos de marca; la **huella oficial sustituye el ícono de Me gusta** en Comunidad.
 - Paleta visual única, sin selector multicolor. Se mantiene únicamente elección **Claro / Oscuro** junto con la accesibilidad existente.
 - `manifest.webmanifest`, favicon y metadatos PWA para mostrar el isotipo al instalar la web desde Chrome/Android; no implica publicación en Google Play.

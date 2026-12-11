@@ -35,7 +35,7 @@ const distintivo=s=>h('span',{class:'citas-estado','data-estado':s||'desconocido
 const tipoVisual=t=>({veterinaria:'Veterinaria',peluqueria:'Peluquería',paseador:'Paseadores'})[t]||t||'Turno';
 const iconoTipo=t=>({veterinaria:'✚',peluqueria:'✂',paseador:'🐾'})[t]||'◷';
 const fechaVisual=s=>h('div',{class:'citas-fecha'},h('strong',{},String(s||'').slice(8,10)||'—'),h('small',{},/^\d{4}-\d{2}-\d{2}$/.test(s||'')?new Intl.DateTimeFormat('es-AR',{month:'short',timeZone:'UTC'}).format(fechaUTC(s)).replace('.',''):''));
-const portada=(titulo,sub)=>h('header',{class:'citas-hero'},h('div',{},h('span',{class:'citas-kicker'},'CUIDADOS Y BIENESTAR'),h('h2',{class:'citas-titulo'},titulo),h('p',{},sub)),h('img',{src:'./img/cuidados/calendario.svg',alt:'',decoding:'async'}));
+const portada=(titulo,sub)=>h('header',{class:'citas-hero'},h('div',{},h('span',{class:'citas-kicker'},'CUIDADOS Y BIENESTAR'),h('h2',{class:'citas-titulo'},titulo),h('p',{},sub)),h('img',{src:'./Imágenes/cuidados/calendario.svg',alt:'',decoding:'async'}));
 const alertaTexto=a=>avisos[a.clase]||'Aviso de turno';
 const elegirMascota=(nombre='')=>{const pets=cargarMascotas();return pets.length?h('select',{name:'mascota',required:true},...pets.map(p=>h('option',{value:p.id,selected:p.id===nombre||p.nombre===nombre},p.nombre))):h('select',{name:'mascota',required:true},h('option',{value:''},'Registrá primero una mascota'));};
 const mascotaPorId=id=>cargarMascotas().find(m=>m.id===id);

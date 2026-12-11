@@ -29,7 +29,7 @@ export async function crearFichaPDF(d){
  const p=d.profesional||{},personal=d.personal||{},pages=[];let canvas,ctx,y;
  // La misma imagen del banner, teñida mediante su canal alfa para conservar el isologo.
  const estilos=getComputedStyle(document.documentElement),fondoLogo=estilos.getPropertyValue('--mimo-primary').trim()||'#a94b26',colorLogo=estilos.getPropertyValue('--mimo-on-primary').trim()||'#fff8ed';
- const logo=new Image();logo.src=new URL('./img/logo.png',import.meta.url).href;await logo.decode();
+ const logo=new Image();logo.src=new URL('./Imágenes/identidad/mimos-icon-512.png',import.meta.url).href;await logo.decode();
  const sello=document.createElement('canvas');sello.width=logo.naturalWidth;sello.height=logo.naturalHeight;const tinta=sello.getContext('2d');tinta.drawImage(logo,0,0);tinta.globalCompositeOperation='source-in';tinta.fillStyle=colorLogo;tinta.fillRect(0,0,sello.width,sello.height);
  const fecha=new Date().toLocaleDateString('es-AR'),estado=d.estado==='aprobado'&&d.verificado_en?'Matrícula comprobada administrativamente · '+new Date(d.verificado_en).toLocaleDateString('es-AR'):'Matrícula declarada · Estado: '+(d.estado||'borrador');
  function pagina(){

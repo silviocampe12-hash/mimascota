@@ -221,7 +221,7 @@ test('Al salir normalmente prepara Inicio sin resetear la navegación en segundo
  assert.equal(current.hash,'#social','La recuperación de contraseña no modifica la ruta');
 });
 test('La versión de desarrollo se muestra en Configuración', () => {
- assert.match(leer('version.js'),/MIMOS_VERSION = 'v30\.0-dev'/);
+ assert.match(leer('version.js'),/MIMOS_VERSION = 'v30\.1'/);
  assert.match(leer('configuracion.js'),/MIMOS_VERSION/);
  assert.match(leer('configuracion.js'),/version\.js\?v=80/);
  assert.match(leer('index.html'),/app\.js\?v=88/);

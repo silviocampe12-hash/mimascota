@@ -80,7 +80,7 @@ export const avatar = ({ tipo, c1, c2 }, mini = false) => {
 export const huella = (_tipo) => {
   const img=document.createElement('img');
   img.className='huella';
-  img.src='./img/mimos-huella.svg';
+  img.src='./Imágenes/identidad/mimos-huella.svg';
   img.alt='';
   img.setAttribute('aria-hidden','true');
   img.width=24;
