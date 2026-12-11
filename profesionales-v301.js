@@ -3,7 +3,7 @@ import {h} from './seguridad.js?v=15';
 import {cuentaActual,esAdmin} from './sesion.js?v=99';
 import {cargarMascotas} from './mascotas.js?v=80';
 import {reflejarTurnoAgenda} from './agenda-turneros.js?v=80';
-import {fachadaVista,normalizarFachada,FACHADA_OPCIONES,FACHADA_MEDIDAS} from './catalogos.js?v=30.1-kit2';
+import {fachadaVista,normalizarFachada,FACHADA_OPCIONES,FACHADA_MEDIDAS} from './catalogos.js?v=30.1-ilustra4';
 import {TIPOS,ICONOS,misEstablecimientos,directorio,solicitudes,revisar,solicitar,guardarFila,agenda,franjas,franjasTitular,reservas,fechaTurno,horaTurno,generarFranjas,urlFoto,subirFoto,quitarFoto} from './servicios-v301-api.js?v=30.1-kit1';
 const nota=t=>h('p',{class:'v301-nota'},t);
 const btn=(t,fn,cls='chip')=>h('button',{type:'button',class:cls,onclick:fn},t);
@@ -72,7 +72,7 @@ function editorFachada(e,uid,recargar){
   }catch(err){if(nueva)await quitarFoto(nueva,uid).catch(()=>{});throw err;}
   if(f.logo&&f.logo!==siguiente.logo)await quitarFoto(f.logo,uid).catch(()=>{});await recargar();
  },h('div',{class:'v301-fachada-preview'},h('h3',{},'Vista previa de tu local'),campo('Iluminación de la vista previa',luz),preview,nota('La iluminación de prueba no se guarda. El paseo usa el tema de cada visitante.')),
- bloque('Estilo general',campo('Biblioteca gráfica',campos.estilo),campo('Color de fachada',campos.color),colorCampo('colorSecundario','Color secundario')),
+ bloque('Estilo general',campo('Biblioteca gráfica',campos.estilo),nota('Las dos primeras bibliotecas usan las ilustraciones originales. Si una variante no existe en una lámina, se usa su equivalente vectorial. Los colores se adaptan sin reemplazar el archivo original.'),campo('Color de fachada',campos.color),colorCampo('colorSecundario','Color secundario')),
  bloque('Cartel',campo('Diseño del cartel',campos.cartel),campo('Texto (vacío = nombre comercial)',textoCartel),campo('Tipografía',campos.fuente),colorCampo('colorCartel','Color del cartel'),colorCampo('colorTexto','Color del texto'),campo('Material del cartel',campos.materialCartel),campo('Ancho del cartel',controlesMedidas.anchoCartel),campo('Alto del cartel',controlesMedidas.altoCartel),campo('Logotipo (JPG, PNG o WebP)',foto),nota('Usá solamente el logo comercial. La foto se ajusta proporcionalmente, sin estirarse. La vista previa aparece al elegirla.'),h('label',{class:'v301-check'},quitar,'Quitar logotipo (también el seleccionado)')),
  bloque('Marquesina',campo('Diseño de marquesina',campos.toldo),colorCampo('colorToldo','Color de marquesina'),campo('Material de marquesina',campos.materialToldo),campo('Largo horizontal de marquesina',controlesMedidas.largoToldo),campo('Alto o caída de marquesina',controlesMedidas.altoToldo)),
  bloque('Vidrieras, puertas y accesorios',campo('Vidriera',campos.vidriera),colorCampo('colorVidriera','Color de vidriera'),campo('Puerta',campos.puerta),colorCampo('colorPuerta','Color de puerta'),campo('Molduras',campos.marco),campo('Item de vidriera',campos.item),campo('Item adicional',campos.item2),campo('Decoración principal',campos.decoracion),campo('Decoración adicional',campos.decoracion2),colorCampo('colorAccesorios','Color de accesorios')),

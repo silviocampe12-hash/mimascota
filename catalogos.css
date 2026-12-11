@@ -309,3 +309,15 @@ nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publ
 :root:not([data-tema="oscuro"]) nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-runner:nth-child(2) .mimo-animal-loading{background-image:var(--pc-led-matriz),linear-gradient(135deg,#207e85,#6754b4 50%,#b7467c)}
 :root:not([data-tema="oscuro"]) nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-runner{filter:drop-shadow(0 1px 1px #77426a44)}
 @media(prefers-reduced-motion:reduce){nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-arcade-pet{animation:none}}
+
+/* Ilustraciones originales, recortes WebP transparentes; SVG como alternativa. */
+#vista .paseo-kit .pieza-ilustrada{object-fit:fill;object-position:center bottom}
+#vista .paseo-kit :is(.paseo-exhibicion,.paseo-kit-deco) .pieza-ilustrada{object-fit:contain}
+#vista .paseo-kit .pieza-columnas-ilustradas{display:flex;justify-content:space-between;align-items:end}
+#vista .paseo-kit .pieza-columnas-ilustradas .pieza-ilustrada{width:9%;height:100%;object-fit:fill}
+#vista .paseo-kit .pieza-marcos.pieza-ilustrada[data-pieza-id="panel"]{position:absolute;bottom:0;height:19%;width:100%}
+#vista .paseo-kit[data-estilo="lapiz"] .pieza-marcos.pieza-ilustrada[data-pieza-id="clasico"]{position:absolute;top:0;height:16%}
+#vista .paseo-kit[data-estilo="lapiz"] .paseo-cartel-kit:has(.pieza-ilustrada:is([data-pieza-id="oval"],[data-pieza-id="madera"],[data-pieza-id="clasico"])) .paseo-cartel-texto{padding-top:22%;padding-bottom:4%}
+#vista .paseo-kit[data-estilo="lapiz"] .paseo-cartel-kit:has(.pieza-ilustrada[data-pieza-id="arco"]) .paseo-cartel-texto{padding-bottom:12%}
+:is(:root[data-tema="oscuro"] #vista .paseo-kit:not([data-vista-luz="dia"]),#vista .paseo-kit[data-vista-luz="noche"])[data-abierto="true"] :is(.paseo-vidriera-kit,.paseo-puerta-kit)>.pieza-ilustrada{filter:brightness(1.05) drop-shadow(0 0 5px #ffbf5266)}
+:is(:root[data-tema="oscuro"] #vista .paseo-kit:not([data-vista-luz="dia"]),#vista .paseo-kit[data-vista-luz="noche"])[data-abierto="false"] :is(.paseo-vidriera-kit,.paseo-puerta-kit)>.pieza-ilustrada{filter:brightness(.35) saturate(.65)}

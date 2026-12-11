@@ -1,6 +1,6 @@
 import {h} from './seguridad.js?v=15';
 import {directorio,urlFoto} from './servicios-v301-api.js?v=30.1-kit1';
-import {PIEZAS,ESTILOS,FUENTES,COLORES,hex,pieza} from './tiendas-recursos.js?v=1';
+import {PIEZAS,ESTILOS,FUENTES,COLORES,hex,pieza} from './tiendas-recursos.js?v=2';
 const sectores=[['todos','Avenida principal','Todas las vidrieras','✦'],['alimentos','Alimentos','Nutrición y premios','♧'],['accesorios','Accesorios','Paseo, juegos y descanso','◇'],['higiene','Higiene','Cuidado cotidiano','✧'],['salud','Salud y servicios','Espacio para futuros locales','♡']];
 const colores=['terracota','salvia','azul','arena'];
 const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
