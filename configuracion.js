@@ -6,7 +6,7 @@ import {cuentaActual} from './sesion.js?v=99';
 import {audienciaPredeterminada,guardarAudienciaPredeterminada,opcionesAudiencia} from './audiencia-publicaciones.js?v=52';
 import {cargarPreferenciasComunidad} from './preferencias-comunidad.js?v=53';
 import {leerPreferenciasAvisos,guardarPreferenciasAvisos} from './preferencias-avisos.js?v=2';
-import {MIMOS_VERSION,MIMOS_FECHA,MIMOS_ESTADO} from './version.js?v=80';
+import {MIMOS_VERSION,MIMOS_FECHA,MIMOS_ESTADO} from './version.js?v=30.1';
 
 const texto=s=>String(s??'');
 const nota=s=>h('p',{class:'suave mimo-config-nota'},s);
@@ -222,6 +222,7 @@ export function configuracionVista(){
  return h('section',{class:'mimo-pila apariencia-pagina mimo-config-pagina'},
   h('header',{class:'mimo-config-cabecera'},h('h1',{},'Configuración'),nota('Administrá tu cuenta, privacidad, avisos y preferencias desde un solo lugar.')),
   panel('Cuenta y seguridad','Datos personales, correo, contraseña y sesiones',cuentaSeguridad(),true),
+  panel('Mis perfiles especiales','Solicitar y gestionar comercios y servicios profesionales',h('div',{class:'mimo-config-columna'},link('#mi-establecimiento','Administrar mis establecimientos y servicios'))),
   panel('Privacidad','Perfil social, mensajes, publicaciones y bloqueos',privacidad()),
   panel('Notificaciones','Elegí los avisos que ves mientras usás MIMOS',notificaciones()),
   panel('Apariencia y accesibilidad','Identidad naranja, modo oscuro, texto y movimiento',aparienciaAccesible()),

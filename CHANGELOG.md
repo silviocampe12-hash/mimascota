@@ -2,6 +2,10 @@
 
 - Consolidación de imágenes en `Imágenes/`, incluidos diseños originales de tiendas.
 - Actualización de referencias de identidad, fondos y recursos gráficos.
+- Nuevo panel de establecimientos, solicitudes por servicio y revisión administrativa.
+- Directorio unificado y turnos directos con horarios publicados por titular.
+- Personalización de fachada y catálogo con fotos optimizadas, usando el cartel y marquesina originales.
+- Se conservan los datos y módulos anteriores; no se habilitan pagos, historia clínica compartida ni seguimiento GPS.
 
 # Historial de versiones de MIMOS
 

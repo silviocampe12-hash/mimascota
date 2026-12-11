@@ -1,0 +1,31 @@
+
+/* v30.1 · Perfil especial y turneros compartidos. Sin panel de fondo exterior. */
+#vista .v301-pagina{display:grid;gap:1rem;max-width:1000px;margin:auto;min-width:0;background:transparent;color:var(--mimo-text)}
+#vista .v301-header{display:grid;gap:.35rem;padding:.4rem 0;background:transparent;border:0;box-shadow:none}
+#vista .v301-header h1,#vista .v301-header p,#vista .v301-pagina h2,#vista .v301-pagina h3{margin:0}
+#vista .v301-lista,#vista .v301-form{display:grid;gap:.85rem;min-width:0}
+#vista .v301-card{display:grid;gap:.8rem;background:var(--mimo-surface);color:var(--mimo-text);border:1px solid var(--mimo-border);border-radius:1rem;padding:clamp(.8rem,2.4vw,1.15rem);min-width:0;overflow-wrap:anywhere}
+#vista .v301-card summary{font-weight:800;cursor:pointer;min-height:34px}
+#vista .v301-card[open]>summary{margin-bottom:.65rem}
+#vista .v301-card:not([open])>summary{margin:0}
+#vista .v301-campo{display:grid;gap:.32rem;min-width:0;font-weight:700}
+#vista .v301-campo :is(input,select,textarea){display:block;width:100%;min-width:0;min-height:46px;background:var(--mimo-surface);color:var(--mimo-text);border:1px solid var(--mimo-control-border,var(--mimo-border));border-radius:.7rem;padding:.65rem}
+#vista .v301-check{display:flex;align-items:center;gap:.55rem;min-height:38px;font-weight:650}
+#vista .v301-check input{width:20px;height:20px;accent-color:var(--mimo-primary);flex:none}
+#vista .v301-tipos{border:1px solid var(--mimo-border);border-radius:.8rem;min-width:0;display:grid;gap:.2rem}
+#vista .v301-tipos legend{font-weight:800}
+#vista .v301-fila,#vista .v301-categorias{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;min-width:0}
+#vista .v301-grid,#vista .v301-horas{display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+#vista .v301-horas .chip{min-height:44px}
+#vista .v301-pagina :is(.chip,.btn){white-space:normal;min-height:40px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;overflow-wrap:anywhere}
+#vista .v301-pagina .v301-nota,#vista .v301-pagina .v301-estado{margin:0;font-size:.9rem;line-height:1.5;color:var(--mimo-muted)}
+#vista .v301-estado:empty{display:none}
+#vista .v301-badge{display:inline-block;border-radius:2rem;padding:.3rem .65rem;background:var(--mimo-soft);color:var(--mimo-text);font-size:.79rem;font-weight:750}
+#vista .v301-badge[data-estado=aprobado]{background:#dcead6;color:#284c2a}
+#vista .v301-badge[data-estado=pendiente]{background:#ffebcc;color:#6c4116}
+#vista .v301-badge:is([data-estado=rechazado],[data-estado=suspendido]){background:#f5d9d6;color:#7d2729}
+#vista .v301-avatar{display:grid;place-items:center;object-fit:contain;width:58px;height:58px;border-radius:12px;background:var(--mimo-soft);font-size:1.5rem;font-weight:800;flex:none}
+#vista .v301-foto{width:100px;height:100px;object-fit:contain;border-radius:.65rem}
+#vista .v301-preview{width:min(100%,420px);margin-inline:auto}
+:root[data-mimo-fondo=si] #vista .v301-header>:is(h1,p),:root[data-mimo-fondo=si] #vista .v301-lista>.v301-nota,:root[data-mimo-fondo=si] #vista .v301-pagina>.v301-nota{color:#fffaf1;-webkit-text-stroke:.65px #171810;paint-order:stroke fill}
+@media(max-width:480px){#vista .v301-pagina .v301-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#vista .v301-horas{grid-template-columns:repeat(3,minmax(0,1fr))}}

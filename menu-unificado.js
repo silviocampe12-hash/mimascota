@@ -75,6 +75,7 @@
           <div class="mimo-menu-seccion" role="group" aria-labelledby="mimo-grupo-ayuda">
             <h3 class="mimo-menu-grupo" id="mimo-grupo-ayuda">Ayuda y rescate</h3>
             <a href="${route('proteccion')}">Protección animal</a>
+            <a href="${route('mi-establecimiento')}">Mis perfiles especiales</a>
             <a href="./invitaciones.html">Gestión profesional e institucional</a>
           </div>
           <div class="mimo-menu-seccion" role="group" aria-labelledby="mimo-grupo-cuenta">
@@ -94,7 +95,7 @@
       <a href="${route('perritos')}">Huellitas del barrio</a>
       <a href="./social-v13.html?vista=eventos">Eventos</a>
       <a href="${route('biblioteca')}">Biblioteca</a>
-      <a href="${route('profesionales')}">Directorio veterinario</a>
+      <a href="${route('profesionales')}">Directorio de profesionales</a>
     </section>
     <section class="mimo-panel" data-panel="urgencias" id="menu-urgencias" hidden>
       <h2>Alertas y urgencias</h2><button type="button" class="mimo-close" aria-label="Cerrar menú">×</button>
@@ -157,7 +158,7 @@
   const panels = [...nav.querySelectorAll('[data-panel]')];
   const triggers = [...nav.querySelectorAll('[data-menu]')];
   const overlay=nav.querySelector('.mimo-menu-overlay');
-  const iconos=new Map([["Inicio","home"],["Crear publicación","sos"],["Mi perfil","profile"],["Buscar personas y mascotas","search"],["Mensajes","messages"],["Configuración","settings"],["Agregar mascota","sos"],["Eliminar mascota","trash"],["Mis mascotas","paw"],["Mis turnos","calendar"],["Configuración y perfil","settings"],["Administración","shield"],["Cerrar sesión","logout"],["Mapa","map"],["Mapa comunitario de avistamientos","sightings"],["Eventos","calendar"],["Biblioteca","book"],["Catálogo","bag"],["Tienda","store"],["Directorio veterinario","vet"],["Perritos comunitarios","paw"],["Huellitas del barrio","paw"],["Huellitas Comunitarias","paw"],["Protección animal","help"],["Gestión profesional e institucional","shield"],["Turnero de paseadores","walk"],["Turnero de peluquería","paw"],["Adopción y ayuda","help"],["Rescatistas y protectoras","people"],["Perfiles institucionales","shield"],["Guardia veterinaria","vet"],["Mascota perdida o encontrada","paw"],["Alerta por fauna silvestre","bird"]]);
+  const iconos=new Map([["Inicio","home"],["Crear publicación","sos"],["Mi perfil","profile"],["Buscar personas y mascotas","search"],["Mensajes","messages"],["Configuración","settings"],["Agregar mascota","sos"],["Eliminar mascota","trash"],["Mis mascotas","paw"],["Mis turnos","calendar"],["Configuración y perfil","settings"],["Administración","shield"],["Cerrar sesión","logout"],["Mapa","map"],["Mapa comunitario de avistamientos","sightings"],["Eventos","calendar"],["Biblioteca","book"],["Catálogo","bag"],["Tienda","store"],["Directorio de profesionales","vet"],["Mis perfiles especiales","shield"],["Perritos comunitarios","paw"],["Huellitas del barrio","paw"],["Huellitas Comunitarias","paw"],["Protección animal","help"],["Gestión profesional e institucional","shield"],["Turnero de paseadores","walk"],["Turnero de peluquería","paw"],["Adopción y ayuda","help"],["Rescatistas y protectoras","people"],["Perfiles institucionales","shield"],["Guardia veterinaria","vet"],["Mascota perdida o encontrada","paw"],["Alerta por fauna silvestre","bird"]]);
   // Conservar los mismos enlaces, permisos e identificadores existentes.
   for(const panel of panels){
     const titulo=panel.querySelector('h2');
@@ -223,11 +224,11 @@
       ? (!hash||hash==='inicio')?'inicio':
         ['mascota','agregar-mascota','eliminar-mascota'].includes(hash)?'mascotas':
         hash==='paseos'?'mascotas':
-        ['turnos','turnero-paseador','turnero-peluqueria'].includes(hash)?'turnos':
+        (hash==='turnos'||hash.startsWith('turnero-'))?'turnos':
         ['social','publicar'].includes(hash)?'comunidad':
         ['catalogo','tienda'].includes(hash)?'catalogos':
         ['urgencias','perdidos','fauna','rescate'].includes(hash)?'urgencias':
-        ['mapa','biblioteca','profesionales','proteccion','perritos','ayuda','rescatistas','adopciones'].includes(hash)?'explorar':''
+        ['mapa','biblioteca','profesionales','profesionales-veterinarios','proteccion','perritos','ayuda','rescatistas','adopciones'].includes(hash)?'explorar':''
       :page==='social-v13.html'
         ? view==='eventos'?'explorar':view==='mascota'?'mascotas':view==='mensajes'?'comunidad':''
         :'';

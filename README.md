@@ -27,6 +27,10 @@ Plataforma independiente para el cuidado responsable de mascotas, el bienestar a
 | Ayuda, guardias, catálogo y tienda | Prototipos locales o datos de ejemplo. No garantizan publicación, atención, compra o contacto real. |
 | Biblioteca | Fichas informativas con fuentes, pendientes de revisión profesional. |
 
+## v30.1 · Perfiles especiales
+
+Establecimientos con varios servicios, aprobación por servicio, catálogo con productos y fachada configurable, directorio y turneros directos. Los nuevos datos se guardan en tablas `mimo_*_v301` de Supabase. Los turneros históricos y el registro veterinario anterior se conservan como transición. Las solicitudes requieren confirmación manual. Todavía no se habilitaron historia clínica compartida, permisos por empleado, pagos ni GPS profesional.
+
 ## Documentación
 
 | Documento | Para qué sirve |

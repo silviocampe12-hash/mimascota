@@ -30,3 +30,14 @@
 #vista .paseo-interior{border-top:10px solid var(--tienda,#a9573e);padding:24px}#vista .paseo-productos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#vista .paseo-producto{display:grid;gap:6px;min-width:0}#vista .paseo-producto-img{display:grid;place-items:center;background:#f2dfc4;border-radius:10px;min-height:130px}#vista .paseo-producto-img img{width:100px;height:110px;object-fit:contain}#vista .paseo-producto h3{font-size:.95rem;margin:0}#vista .paseo-producto small{font-size:.7rem;color:var(--mimo-muted)}
 :root[data-tema="oscuro"] #vista .paseo-portada{background:#45372c;color:#fff1da;border-color:#6b5640}:root[data-tema="oscuro"] #vista .paseo-avenida{background:repeating-linear-gradient(90deg,#51483c 0 1px,transparent 1px 36px),repeating-linear-gradient(0deg,#51483c 0 1px,#39332c 1px 36px);border-color:#665745}
 @media(max-width:600px){#vista .paseo-sectores{grid-template-columns:repeat(5,minmax(104px,1fr));overflow-x:auto;padding-bottom:4px}#vista .paseo-avenida{grid-template-columns:1fr;gap:18px;padding:12px}#vista .paseo-portada{grid-template-columns:1fr 32%;padding:14px}#vista .paseo-portada h2{font-size:1.65rem}#vista .paseo-portada p{font-size:.78rem}#vista .paseo-productos{grid-template-columns:repeat(2,minmax(0,1fr))}#vista .paseo-producto{padding:10px}}
+
+#vista .paseo-cartel-madera{position:relative;display:block;height:clamp(58px,10vw,100px);min-height:0;padding:0;border:0;background:transparent}
+#vista .paseo-cartel-fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+#vista .paseo-cartel-texto{display:flex;align-items:center;justify-content:center;gap:7px;position:relative;width:100%;height:100%;padding:6px 8%;color:white;transform:translateY(-3%);line-height:1.1}
+#vista .paseo-cartel-texto strong{font-size:clamp(.85rem,2.4vw,1.45rem);overflow-wrap:anywhere}
+#vista .paseo-cartel-logo{width:clamp(23px,5vw,40px);height:clamp(23px,5vw,40px);object-fit:contain;border-radius:4px}
+#vista .paseo-cartel-liso .paseo-cartel-texto{transform:none;padding:0}
+#vista .paseo-toldo-imagen{display:block;width:100%;height:auto;aspect-ratio:5/1;object-fit:fill}
+#vista .paseo-toldo-recto{clip-path:none;background:var(--tienda)}
+#vista .paseo-local{padding:0!important}
+#vista .paseo-local .paseo-cartel-fondo{max-width:none}

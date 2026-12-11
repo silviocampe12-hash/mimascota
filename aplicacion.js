@@ -1,8 +1,9 @@
-import { paseoComercial } from './catalogos.js?v=91';
+import { paseoComercial } from './catalogos.js?v=30.1';
+import {miEstablecimiento,revisionServicios,directorioServicios,turneroDirecto} from './profesionales-v301.js?v=30.1';
 import {vistaAvisos} from './avisos-centro.js?v=80';
 import {directorioVeterinario} from './veterinarios.js?v=80';
 import {aparienciaVista} from './apariencia.js?v=89';
-import {configuracionVista} from './configuracion.js?v=99';
+import {configuracionVista} from './configuracion.js?v=30.1';
 // Mimo · router, estado y vistas
 import { h, limpiar, numero, leer, guardar } from './seguridad.js?v=15'
 import { PRODUCTOS } from './datos.js'
@@ -16,11 +17,11 @@ import { vistaInicio, vistaPaseos } from './inicio.js?v=80'
 
 import { centroCiudad } from './ubicacion.js?v=32'
 import { crearPersona, mascotasReales, perfilVisible } from './usuario.js?v=80'
-import { accesoRuta, crearAdmin } from './admin.js?v=99'
+import { accesoRuta, crearAdmin } from './admin.js?v=30.1'
 import { esAdmin, verificar, salir } from './sesion.js?v=99'
 import { crearEspeciales } from './perfiles-especiales.js?v=99'
 
-import { misTurnosVista } from './turnos.js?v=80'
+import { misTurnosVista,turneroPerfil } from './turnos.js?v=80'
 import {vistaPerritosComunitarios,limpiarPerritosComunitarios} from './perritos-comunitarios.js?v=99'
 import {turneroServicios} from './turneros-servicios.js?v=80'
 
@@ -71,11 +72,21 @@ const vistas = {
   mascota: perfiles.vista,
   turnos: misTurnosVista,
   perritos: vistaPerritosComunitarios,
-  'turnero-paseador':()=>h('section',{class:'mimo-pila'},h('a',{href:'#turnos',class:'chip'},'← Todos los turnos'),turneroServicios('paseador')),
-  'turnero-peluqueria':()=>h('section',{class:'mimo-pila'},h('a',{href:'#turnos',class:'chip'},'← Todos los turnos'),turneroServicios('peluqueria')),
+  'turnero-demo-paseador':()=>h('section',{class:'mimo-pila'},h('a',{href:'#turnos',class:'chip'},'← Todos los turnos'),turneroServicios('paseador')),
+  'turnero-demo-peluqueria':()=>h('section',{class:'mimo-pila'},h('a',{href:'#turnos',class:'chip'},'← Todos los turnos'),turneroServicios('peluqueria')),
 
   urgencias: () => h('section', {class:'mimo-pila'}, h('a',{class:'chip especial-enlace',href:'#profesionales'},'Directorio de profesionales'), vistaGuardias()),
-  profesionales: especiales.veterinarios,
+  profesionales: directorioServicios,
+  'profesionales-veterinarios': especiales.veterinarios,
+  'mi-establecimiento': miEstablecimiento,
+  'revision-servicios': revisionServicios,
+  'turnero-veterinaria':()=>turneroDirecto('veterinaria'),
+  'turnero-peluqueria':()=>turneroDirecto('peluqueria'),
+  'turnero-paseador':()=>turneroDirecto('paseador'),
+  'turnero-adiestramiento':()=>turneroDirecto('adiestramiento'),
+  'turnero-guarderia':()=>turneroDirecto('guarderia'),
+  'turnero-traslado':()=>turneroDirecto('traslado'),
+  'turnero-demo-veterinaria':()=>h('section',{class:'mimo-pila'},h('a',{href:'#turnero-veterinaria',class:'chip'},'← Volver a veterinarias'),turneroPerfil('demo','veterinaria')),
   rescatistas: especiales.rescatistas,
   admin,
 

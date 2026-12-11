@@ -7,7 +7,7 @@ function reflejar(mascotas,t,{soloVinculados=false}={}){
  const porNombre=mascotas.filter(m=>m.nombre.toLowerCase()===String(t.mascotaNombre||'').toLowerCase());
  const mascota=ligadas.length===1?ligadas[0]:ligadas.length>1?null:soloVinculados?null:(t.mascotaId?mascotas.find(m=>m.id===t.mascotaId):porNombre.length===1?porNombre[0]:null);
  if(!mascota)return null;
- const tipo=t.tipo==='paseador'?'Paseo':t.tipo==='peluqueria'?'Peluquería':'Consulta';
+ const tipo=({paseador:'Paseo',peluqueria:'Peluquería',adiestramiento:'Adiestramiento',guarderia:'Guardería',traslado:'Traslado'})[t.tipo]||'Consulta';
  const estado=({pendiente:'Pendiente de aprobación',confirmado:'Confirmado',reservado:'Confirmado',rechazado:'Rechazado',cancelado:'Cancelado',vencido:'Vencido',completado:'Completado',atendido:'Completado'})[t.estado]||'Pendiente';
  const titulo=(t.demo?'[DEMO] ':'')+tipo+': '+t.servicio+' · '+estado;
  const reg={id,tipo,titulo,fecha:t.fecha,hora:t.hora,lugar:t.demo?'Turnero de demostración MIMOS':(t.lugar||'Servicio profesional'),notas:'Estado: '+estado+'. '+(t.demo?'No corresponde a un turno profesional real.':'Reserva en MIMOS.'),completado:['atendido','completado'].includes(t.estado),notificar:!['cancelado','rechazado','vencido','atendido','completado'].includes(t.estado),turnoId:t.id,turnoTipo:t.tipo,turnoEstado:t.estado,turnoDemo:!!t.demo};
