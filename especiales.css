@@ -28,3 +28,30 @@
 .especial-pagina .especial-form>button[type=submit]{width:100%}
 .especial-pagina .suave{color:var(--mimo-muted);opacity:1}
 @media(max-width:560px){.especial-pagina .especial-grid{grid-template-columns:minmax(0,1fr)}.especial-pagina .especial-buscar>*{flex:1 1 100%}}
+
+/* Administración: identidad Mimos, navegación uniforme y adaptable. */
+#vista .admin-panel{max-width:960px;margin-inline:auto;display:grid;gap:1rem;min-width:0}
+#vista .admin-cabecera{display:grid;gap:.3rem;padding:.3rem 0;background:transparent;border:0;box-shadow:none;color:var(--mimo-text)}
+#vista .admin-cabecera h1,#vista .admin-cabecera p{margin:0}
+#vista .admin-cabecera p{font-size:.94rem;color:var(--mimo-muted)}
+#vista .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;align-items:start;min-width:0}
+#vista .admin-panel .admin-grupo{display:grid;gap:.7rem;min-width:0;padding:clamp(.75rem,2vw,1rem);border:1px solid var(--mimo-border);border-radius:1rem;background:var(--mimo-surface);color:var(--mimo-text)}
+#vista .admin-grupo-cabecera{display:flex;align-items:center;gap:.7rem;min-width:0}
+#vista .admin-grupo-cabecera>div{min-width:0}
+#vista .admin-icono{flex:0 0 2.55rem;height:2.55rem;display:grid;place-items:center;border-radius:.75rem;background:color-mix(in srgb,var(--mimo-primary) 14%,var(--mimo-surface));color:var(--mimo-primary);font-size:1.35rem;font-weight:800}
+#vista .admin-grupo-cabecera h2{margin:0;font-size:1.12rem;line-height:1.2}
+#vista .admin-grupo-cabecera p,#vista .admin-cuenta-info p{margin:.25rem 0 0;font-size:.83rem;line-height:1.4;color:var(--mimo-muted);overflow-wrap:anywhere}
+#vista .admin-opciones{display:grid;gap:0;min-width:0;border:1px solid var(--mimo-border);border-radius:.75rem;overflow:hidden}
+#vista .admin-opcion{display:flex;justify-content:space-between;align-items:center;gap:.65rem;min-width:0;min-height:58px;padding:.7rem .75rem;text-decoration:none;color:var(--mimo-text);background:var(--mimo-surface);border:0;border-radius:0;box-sizing:border-box}
+#vista .admin-opcion+.admin-opcion{border-top:1px solid var(--mimo-border)}
+#vista .admin-opcion-texto{display:grid;gap:.22rem;min-width:0;overflow-wrap:anywhere}
+#vista .admin-opcion strong{font-size:.94rem;line-height:1.25;color:var(--mimo-text)}
+#vista .admin-opcion small{font-size:.79rem;line-height:1.35;color:var(--mimo-muted)}
+#vista .admin-flecha{flex:none;font-size:1.5rem;line-height:1;color:var(--mimo-primary)}
+#vista .admin-opcion:focus-visible{outline:2px solid var(--mimo-primary);outline-offset:-3px}
+@media(hover:hover){#vista .admin-opcion:hover{background:color-mix(in srgb,var(--mimo-primary) 8%,var(--mimo-surface))}}
+#vista .admin-cuenta-info{display:grid;gap:.35rem;justify-items:start}
+#vista .admin-rol{display:inline-block;padding:.25rem .6rem;border-radius:1rem;font-size:.78rem;font-weight:800;background:var(--mimo-soft);color:var(--mimo-text)}
+#vista .admin-cuenta-acciones{display:flex;flex-wrap:wrap;gap:.5rem}
+#vista .admin-cuenta-acciones button{flex:1 1 150px;min-height:44px}
+@media(max-width:640px){#vista .admin-grid{grid-template-columns:minmax(0,1fr)}}
