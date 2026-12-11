@@ -288,3 +288,17 @@ nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publ
 }
 nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-runner:nth-child(2) .mimo-animal-loading{background-image:url("./Imágenes/tiendas/mascotas/miga.svg")!important}
 nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-runner--juego .mimo-animal-loading{background-image:url("./Imágenes/tiendas/mascotas/brote.svg")!important}
+
+/* Acabados de materiales sobre piezas SVG sin cambiar su forma o color. */
+#vista .paseo-kit>.paseo-cartel-kit::after,#vista .paseo-kit>.paseo-toldo-kit::after{content:"";position:absolute;inset:8% 4%;pointer-events:none;opacity:.22;z-index:1;mix-blend-mode:multiply;border-radius:inherit}
+#vista .paseo-kit[data-material-cartel="madera"]>.paseo-cartel-kit::after{inset:18% 12%;background:repeating-linear-gradient(2deg,#75451d44 0 1px,transparent 1px 6px)}
+#vista .paseo-kit[data-material-cartel="metal"]>.paseo-cartel-kit::after{inset:18% 12%;background:linear-gradient(125deg,transparent,#fff9 36%,transparent 48%,#27333944 65%,transparent)}
+#vista .paseo-kit[data-material-cartel="pizarra"]>.paseo-cartel-kit::after{inset:18% 12%;background:repeating-linear-gradient(135deg,#33483a55 0 1px,transparent 1px 5px)}
+#vista .paseo-kit[data-material-toldo="tela"]>.paseo-toldo-kit::after{inset:16% 7% 28%;background:repeating-linear-gradient(90deg,#6e422b44 0 1px,transparent 1px 3px)}
+#vista .paseo-kit[data-material-toldo="lona"]>.paseo-toldo-kit::after{inset:16% 7% 28%;background:linear-gradient(#fff8,transparent 55%,#0003)}
+#vista .paseo-kit[data-material-toldo="metal"]>.paseo-toldo-kit::after{inset:16% 7% 28%;background:repeating-linear-gradient(90deg,#41372e66 0 2px,#fff5 2px 3px,transparent 3px 11px)}
+#vista .paseo-kit .paseo-kit-exhibicion>.paseo-kit-deco{width:auto;max-width:24%;flex:1 1 18%;min-width:0}
+nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-animal--gato{background-image:url("./Imágenes/tiendas/mascotas/miga.svg")!important}
+nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-animal--paloma{background-image:url("./Imágenes/tiendas/mascotas/pipo.svg")!important}
+nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria :is(.mimo-animal--caballo,.mimo-animal--vaca){background-image:url("./Imágenes/tiendas/mascotas/nube.svg")!important}
+nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publicitaria .mimo-animal--tortuga{background-image:url("./Imágenes/tiendas/mascotas/brote.svg")!important}

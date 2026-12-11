@@ -14,7 +14,7 @@ export const FACHADA_OPCIONES={
  cartel:PIEZAS.carteles,
  toldo:PIEZAS.marquesinas,
  estilo:ESTILOS, fuente:FUENTES, vidriera:PIEZAS.vidrieras, puerta:PIEZAS.puertas, marco:PIEZAS.marcos,
- decoracion:[['ninguno','Sin decoración'],...PIEZAS.decoraciones], item:[['auto','Productos reales'],...PIEZAS.items],
+ decoracion:[['ninguno','Sin decoración'],...PIEZAS.decoraciones], decoracion2:[['ninguno','Sin decoración'],...PIEZAS.decoraciones], item:[['auto','Productos reales'],...PIEZAS.items], item2:[['ninguno','Sin item adicional'],...PIEZAS.items],
  color:[['terracota','Terracota'],['salvia','Verde salvia'],['azul','Azul'],['arena','Arena']],
  materialCartel:[['madera','Madera'],['metal','Metal'],['pintado','Pintado'],['pizarra','Pizarra']],
  materialToldo:[['tela','Tela'],['lona','Lona'],['metal','Metal']],
@@ -35,8 +35,8 @@ export function normalizarFachada(f={},colorAlternativo='terracota'){
  f=f&&typeof f==='object'&&!Array.isArray(f)?f:{};
  const cartel=opcionFachada('cartel',f.cartel,'madera');
  return {cartel,toldo:opcionFachada('toldo',f.toldo,'crema'),
-  estilo:opcionFachada('estilo',f.estilo,'clasico'),fuente:opcionFachada('fuente',f.fuente,'mimos'),vidriera:opcionFachada('vidriera',f.vidriera,'recta'),puerta:opcionFachada('puerta',f.puerta,'vidrio'),marco:opcionFachada('marco',f.marco,'ninguno'),decoracion:opcionFachada('decoracion',f.decoracion,'ninguno'),item:opcionFachada('item',f.item,'auto'),
-  textoCartel:typeof f.textoCartel==='string'?f.textoCartel.trim().slice(0,60):'',colorCartel:hex(f.colorCartel),colorToldo:hex(f.colorToldo),colorSecundario:hex(f.colorSecundario),colorTexto:hex(f.colorTexto),
+  estilo:opcionFachada('estilo',f.estilo,'clasico'),fuente:opcionFachada('fuente',f.fuente,'mimos'),vidriera:opcionFachada('vidriera',f.vidriera,'recta'),puerta:opcionFachada('puerta',f.puerta,'vidrio'),marco:opcionFachada('marco',f.marco,'ninguno'),decoracion:opcionFachada('decoracion',f.decoracion,'ninguno'),item:opcionFachada('item',f.item,'auto'),item2:opcionFachada('item2',f.item2,'ninguno'),decoracion2:opcionFachada('decoracion2',f.decoracion2,'ninguno'),
+  textoCartel:typeof f.textoCartel==='string'?f.textoCartel.trim().slice(0,60):'',colorCartel:hex(f.colorCartel),colorToldo:hex(f.colorToldo),colorSecundario:hex(f.colorSecundario),colorTexto:hex(f.colorTexto),colorVidriera:hex(f.colorVidriera),colorPuerta:hex(f.colorPuerta),colorAccesorios:hex(f.colorAccesorios),
   color:opcionFachada('color',f.color,colores.includes(colorAlternativo)?colorAlternativo:'terracota'),
   materialCartel:opcionFachada('materialCartel',f.materialCartel,cartel==='madera'?'madera':'pintado'),
   materialToldo:opcionFachada('materialToldo',f.materialToldo,'tela'),
@@ -51,8 +51,8 @@ export function fachadaVista(l,alEntrar,vistaLuz='auto',logoPreview=''){
  const cartelNodo=h('div',{class:'paseo-cartel paseo-cartel-kit'},art('carteles',cartel,f.colorCartel||base,sec),h('span',{class:'paseo-cartel-texto'},logo?h('img',{class:'paseo-cartel-logo',src:logo,alt:''}):null,h('strong',{},f.textoCartel||l.nombre)));
  if(f.colorTexto)cartelNodo.style.setProperty('--pc-texto-cartel',f.colorTexto);
  const toldoNodo=h('div',{class:'paseo-toldo paseo-toldo-kit','aria-hidden':'true'},art('marquesinas',toldo,f.colorToldo||base,sec));
- const muestra=h('div',{class:'paseo-vidriera paseo-vidriera-kit'},art('vidrieras',f.vidriera),h('div',{class:'paseo-kit-exhibicion'},...(f.item==='auto'?vitrina.map(p=>h('div',{class:'paseo-exhibicion'},urlFoto(p.foto)?dibujo(p):art('items',tipo(p.nombre)),h('span',{},p.nombre))):[h('div',{class:'paseo-exhibicion'},art('items',f.item))]),f.decoracion!=='ninguno'?h('div',{class:'paseo-kit-deco'},art('decoraciones',f.decoracion)):null));
- const puertaNodo=h('div',{class:'paseo-puerta paseo-puerta-kit','aria-hidden':'true'},art('puertas',f.puerta),h('span',{},f.abierto?'ABIERTO':'CERRADO'));
+ const muestra=h('div',{class:'paseo-vidriera paseo-vidriera-kit'},art('vidrieras',f.vidriera,f.colorVidriera||base),h('div',{class:'paseo-kit-exhibicion'},...(f.item==='auto'?vitrina.map(p=>h('div',{class:'paseo-exhibicion'},urlFoto(p.foto)?dibujo(p):art('items',tipo(p.nombre),f.colorAccesorios||base),h('span',{},p.nombre))):[h('div',{class:'paseo-exhibicion'},art('items',f.item,f.colorAccesorios||base))]),f.item2!=='ninguno'?h('div',{class:'paseo-kit-deco'},art('items',f.item2,f.colorAccesorios||base)):null,...[f.decoracion,f.decoracion2].filter(x=>x!=='ninguno').map(id=>h('div',{class:'paseo-kit-deco'},art('decoraciones',id,f.colorAccesorios||base)))));
+ const puertaNodo=h('div',{class:'paseo-puerta paseo-puerta-kit','aria-hidden':'true'},art('puertas',f.puerta,f.colorPuerta||base),h('span',{},f.abierto?'ABIERTO':'CERRADO'));
  const atributos={'data-ancho-cartel':f.anchoCartel,'data-alto-cartel':f.altoCartel,'data-largo-toldo':f.largoToldo,'data-alto-toldo':f.altoToldo,'data-material-cartel':materialCartel,'data-material-toldo':materialToldo,'data-material-pared':materialPared,'data-abierto':String(f.abierto),'data-fuente':f.fuente,'data-estilo':f.estilo,'data-vista-luz':['dia','noche'].includes(vistaLuz)?vistaLuz:'auto'};
  return h(alEntrar?'button':'div',{...(alEntrar?{type:'button',onclick:alEntrar,'aria-label':'Entrar a '+l.nombre+(f.abierto?'':' (cerrado)')}:{}),...atributos,class:'paseo-local paseo-kit paseo-'+color},cartelNodo,toldoNodo,h('div',{class:'paseo-fachada'},muestra,puertaNodo,f.marco==='ninguno'?null:h('div',{class:'paseo-kit-marco'},art('marcos',f.marco))),h('div',{class:'paseo-vereda','aria-hidden':'true'}),h('div',{class:'paseo-local-pie'},h('span',{},h('small',{},l.ciudad||'Demostración'),h('strong',{},productos.length+' productos'),!f.abierto?h('small',{class:'paseo-estado-cerrado'},'Local cerrado'):null),alEntrar?h('span',{class:'paseo-entrar'},'Entrar →'):null));
 }
