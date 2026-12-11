@@ -29,7 +29,7 @@ const grupos=[
 ];
 const simbolos={revision:'☷',profesionales:'✚',proteccion:'♡',pruebas:'⚙',cuenta:'●'};
 const insignia=k=>h('span',{class:'admin-icono','aria-hidden':'true'},simbolos[k]);
-const enlace=([ruta,titulo,detalle])=>h('a',{class:'admin-opcion',href:ruta},h('span',{class:'admin-opcion-texto'},h('strong',{},titulo),h('small',{},detalle)),h('span',{class:'admin-flecha','aria-hidden':'true'},'›'));
+const enlace=([ruta,titulo,detalle])=>h('button',{type:'button',class:'btn admin-opcion','data-admin-destino':ruta,onclick:()=>location.assign(ruta)},h('span',{class:'admin-opcion-texto'},h('strong',{},titulo),h('small',{},detalle)),h('span',{class:'admin-flecha','aria-hidden':'true'},'›'));
 const grupo=g=>h('article',{class:'especial-card admin-grupo'},h('div',{class:'admin-grupo-cabecera'},insignia(g.icono),h('div',{},h('h2',{},g.titulo),h('p',{},g.descripcion))),h('div',{class:'admin-opciones'},...g.items.map(enlace)));
 export function crearAdmin(render){return ()=>{
  const autorizado=esAdmin(),rol=rolActual(),etiqueta=rol==='superadministrador'?'Superadministrador':rol==='administrador'?'Administrador':rol||'Sin permiso administrativo';
