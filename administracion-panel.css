@@ -1,0 +1,48 @@
+/* Administración: identidad Mimos, navegación uniforme y adaptable. */
+#vista .admin-panel{max-width:960px;margin-inline:auto;display:grid;gap:1rem;min-width:0}
+#vista .admin-cabecera{display:grid;gap:.3rem;padding:.3rem 0;background:transparent;border:0;box-shadow:none;color:var(--mimo-text)}
+#vista .admin-cabecera h1,#vista .admin-cabecera p{margin:0}
+#vista .admin-cabecera p{font-size:.94rem;color:var(--mimo-muted)}
+#vista .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem;align-items:start;min-width:0}
+#vista .admin-panel .admin-grupo{display:grid;gap:.7rem;min-width:0;padding:clamp(.75rem,2vw,1rem);border:1px solid var(--mimo-border);border-radius:1rem;background:var(--mimo-surface);color:var(--mimo-text)}
+#vista .admin-grupo-cabecera{display:flex;align-items:center;gap:.7rem;min-width:0}
+#vista .admin-grupo-cabecera>div{min-width:0}
+#vista .admin-icono{flex:0 0 2.55rem;height:2.55rem;display:grid;place-items:center;border-radius:.75rem;background:color-mix(in srgb,var(--mimo-primary) 14%,var(--mimo-surface));color:var(--mimo-primary);font-size:1.35rem;font-weight:800}
+#vista .admin-grupo-cabecera h2{margin:0;font-size:1.12rem;line-height:1.2}
+#vista .admin-grupo-cabecera p,#vista .admin-cuenta-info p{margin:.25rem 0 0;font-size:.83rem;line-height:1.4;color:var(--mimo-muted);overflow-wrap:anywhere}
+#vista .admin-opciones{display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;min-width:0;border:0;overflow:visible}
+#vista .admin-panel :is(a,button).admin-opcion{display:flex;justify-content:space-between;align-items:center;gap:.65rem;width:100%;min-width:0;min-height:64px;padding:.8rem .9rem;text-align:left;white-space:normal;cursor:pointer;color:var(--mimo-text);background:color-mix(in srgb,var(--mimo-primary) 10%,var(--mimo-surface));border:1px solid var(--mimo-primary);border-radius:.85rem;box-shadow:0 2px 0 color-mix(in srgb,var(--mimo-primary) 35%,transparent);box-sizing:border-box}
+#vista .admin-panel :is(a,button).admin-opcion:active{transform:translateY(1px);box-shadow:none}
+#vista .admin-opcion-texto{display:grid;gap:.22rem;min-width:0;overflow-wrap:anywhere}
+#vista .admin-opcion strong{font-size:.94rem;line-height:1.25;color:var(--mimo-text)}
+#vista .admin-opcion small{font-size:.79rem;line-height:1.35;color:var(--mimo-muted)}
+#vista .admin-flecha{flex:none;font-size:1.5rem;line-height:1;color:var(--mimo-primary)}
+#vista .admin-opcion:focus-visible{outline:2px solid var(--mimo-primary);outline-offset:-3px}
+@media(hover:hover){#vista .admin-panel :is(a,button).admin-opcion:hover{background:color-mix(in srgb,var(--mimo-primary) 18%,var(--mimo-surface))}}
+#vista .admin-cuenta-info{display:grid;gap:.35rem;justify-items:start}
+#vista .admin-rol{display:inline-block;padding:.25rem .6rem;border-radius:1rem;font-size:.78rem;font-weight:800;background:var(--mimo-soft);color:var(--mimo-text)}
+#vista .admin-cuenta-acciones{display:flex;flex-wrap:wrap;gap:.5rem}
+#vista .admin-cuenta-acciones button{flex:1 1 150px;min-height:44px}
+@media(max-width:640px){#vista .admin-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Carga independiente al final de la página: compatible con paneles previos
+   que todavía renderizan enlaces por una versión antigua del módulo. */
+#vista .admin-panel .admin-opciones{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;margin:0;padding:0;min-width:0;border:0;overflow:visible}
+#vista .admin-panel .admin-opciones>:is(a,button).admin-opcion{
+ display:flex!important;align-items:center;justify-content:space-between;gap:.75rem;
+ width:100%;min-width:0;min-height:64px;margin:0;padding:.8rem .9rem;
+ background:color-mix(in srgb,var(--mimo-primary) 12%,var(--mimo-surface))!important;
+ color:var(--mimo-text)!important;border:1px solid var(--mimo-primary)!important;
+ border-radius:.85rem!important;box-shadow:0 2px 0 color-mix(in srgb,var(--mimo-primary) 35%,transparent);
+ text-align:left;text-decoration:none!important;white-space:normal;box-sizing:border-box;cursor:pointer
+}
+#vista .admin-panel .admin-opciones>:is(a,button).admin-opcion .admin-opcion-texto{display:grid;gap:.3rem;min-width:0}
+#vista .admin-panel .admin-opciones>:is(a,button).admin-opcion :is(strong,small){display:block;text-decoration:none!important;overflow-wrap:anywhere}
+#vista .admin-panel .admin-opciones>:is(a,button).admin-opcion strong{color:var(--mimo-text);font-weight:800}
+#vista .admin-panel .admin-opciones>:is(a,button).admin-opcion small{color:var(--mimo-muted);font-weight:500}
+#vista .admin-panel .admin-opciones>:is(a,button).admin-opcion:active{transform:translateY(1px);box-shadow:none}
+@media(hover:hover){#vista .admin-panel .admin-opciones>:is(a,button).admin-opcion:hover{background:color-mix(in srgb,var(--mimo-primary) 20%,var(--mimo-surface))!important}}
+body.mimo-menu-activo #vista .admin-panel .admin-cabecera>h1{
+ position:static!important;width:auto!important;height:auto!important;padding:0!important;margin:0!important;overflow:visible!important;clip-path:none;white-space:normal!important
+}
+#vista .admin-panel .admin-cabecera{background:transparent!important}
