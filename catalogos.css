@@ -41,3 +41,73 @@
 #vista .paseo-toldo-recto{clip-path:none;background:var(--tienda)}
 #vista .paseo-local{padding:0!important}
 #vista .paseo-local .paseo-cartel-fondo{max-width:none}
+
+/* ===== INICIO DISEÑO TEMPORAL - FACHADAS CATÁLOGOS =====
+   Ajustes provisionales de encastre y materiales. Eliminar este bloque
+   cuando estén listos los PNG definitivos diseñados fuera de Mimos.
+   Los archivos originales y las preferencias guardadas no se modifican. */
+#vista .paseo-local{
+  position:relative;isolation:isolate;container-type:inline-size;
+  --pc-cartel-alto:clamp(48px,16cqw,80px);
+  --pc-toldo-alto:clamp(32px,13cqw,65px);
+  --pc-tela:repeating-linear-gradient(0deg,#fff2 0 1px,#0001 1px 2px,transparent 2px 3px),repeating-linear-gradient(90deg,#0002 0 1px,transparent 1px 3px);
+}
+#vista .paseo-local>.paseo-cartel{
+  position:relative;z-index:2;box-sizing:border-box;
+  height:var(--pc-cartel-alto);min-height:0;margin:0 0 -2px;
+}
+#vista .paseo-local>.paseo-cartel-madera{
+  overflow:hidden;background:var(--pared);
+}
+/* El PNG de 900×240 tiene el cuerpo útil entre y=30 e y=170.
+   Recortar el margen alfa inferior sin alterar el archivo. */
+#vista .paseo-local .paseo-cartel-fondo{
+  inset:-21.43% 0 auto;width:100%;height:171.43%;max-height:none;
+  object-fit:fill;filter:sepia(.48) saturate(1.25);
+}
+#vista .paseo-local>.paseo-cartel-madera::before{
+  content:"";position:absolute;pointer-events:none;
+  inset:-21.43% 0 auto;width:100%;height:171.43%;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='72'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.015 .23' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath d='M0 0H240V72H0Z' filter='url(%23g)' opacity='.6'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(1deg,#e6b77b24 0 1px,#38211135 1px 2px,transparent 2px 7px),
+    linear-gradient(180deg,#d5a06b50,#76431b70);
+  background-size:240px 72px,auto,auto;
+  -webkit-mask:url("./Imágenes/tiendas/cartel-madera-1.png") center/100% 100% no-repeat;
+  mask:url("./Imágenes/tiendas/cartel-madera-1.png") center/100% 100% no-repeat;
+  mix-blend-mode:soft-light;opacity:.8;
+}
+#vista .paseo-local .paseo-cartel-texto{
+  z-index:1;box-sizing:border-box;transform:none;padding:4px 9%;
+  text-shadow:0 1px 2px #20150ecc;
+}
+#vista .paseo-local>.paseo-cartel-liso .paseo-cartel-texto{padding:0 4px}
+#vista .paseo-local .paseo-cartel-texto strong{
+  font-size:clamp(.85rem,4.5cqw,1.45rem);
+}
+#vista .paseo-local>.paseo-toldo-imagen,
+#vista .paseo-local>.paseo-toldo{
+  position:relative;display:block;box-sizing:border-box;width:100%;
+  height:var(--pc-toldo-alto);aspect-ratio:auto;object-fit:fill;
+  z-index:1;filter:drop-shadow(0 3px 2px #30231555);
+}
+/* Trama fina de tela sobre el PNG, enmascarada para respetar sus ondas. */
+#vista .paseo-local:has(>.paseo-toldo-imagen)::before{
+  content:"";position:absolute;pointer-events:none;z-index:1;
+  top:calc(var(--pc-cartel-alto) - 2px);left:0;width:100%;
+  height:var(--pc-toldo-alto);
+  background-image:linear-gradient(180deg,#30231565 0%,#fff1 18%,transparent 55%,#30231533 100%),var(--pc-tela);
+  -webkit-mask:url("./Imágenes/tiendas/marquesina-toldo-crema.png") center/100% 100% no-repeat;
+  mask:url("./Imágenes/tiendas/marquesina-toldo-crema.png") center/100% 100% no-repeat;
+  opacity:.6;
+}
+/* Los otros modelos mantienen su forma y sus colores configurables. */
+#vista .paseo-local>.paseo-toldo-rayado{
+  background-image:linear-gradient(180deg,#30231555,transparent 28%,#30231525),var(--pc-tela),repeating-linear-gradient(90deg,var(--tienda) 0 10%,var(--toldo) 10% 20%);
+}
+#vista .paseo-local>.paseo-toldo-recto{
+  background-image:linear-gradient(180deg,#30231555,transparent 28%,#30231525),var(--pc-tela);
+}
+#vista .paseo-local>.paseo-fachada{
+  box-shadow:inset 0 5px 8px -3px #30231566;
+}
+/* ===== FIN DISEÑO TEMPORAL - FACHADAS CATÁLOGOS ===== */
