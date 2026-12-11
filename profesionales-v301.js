@@ -3,7 +3,7 @@ import {h} from './seguridad.js?v=15';
 import {cuentaActual,esAdmin} from './sesion.js?v=99';
 import {cargarMascotas} from './mascotas.js?v=80';
 import {reflejarTurnoAgenda} from './agenda-turneros.js?v=80';
-import {fachadaVista} from './catalogos.js?v=30.1';
+import {fachadaVista,normalizarFachada,FACHADA_OPCIONES,FACHADA_MEDIDAS} from './catalogos.js?v=30.1-fachada3';
 import {TIPOS,ICONOS,misEstablecimientos,directorio,solicitudes,revisar,solicitar,guardarFila,agenda,franjas,franjasTitular,reservas,fechaTurno,horaTurno,generarFranjas,urlFoto,subirFoto,quitarFoto} from './servicios-v301-api.js?v=30.1';
 const nota=t=>h('p',{class:'v301-nota'},t);
 const btn=(t,fn,cls='chip')=>h('button',{type:'button',class:cls,onclick:fn},t);
@@ -40,22 +40,36 @@ function datosEst(e={},registro=false){
 }
 function extraerEst(d){return Object.fromEntries(['nombre','ciudad','direccion','contacto','descripcion'].map(k=>[k,String(d.get(k)||'').trim()]));}
 function editorFachada(e,uid,recargar){
- const f=e.fachada||{},preview=h('div',{class:'paseo-comercial v301-preview'}),foto=h('input',{name:'logo',type:'file',accept:'image/jpeg,image/png,image/webp'});
- const cartel=select('cartel',[['madera','Cartel de madera (original)'],['liso','Cartel liso']],f.cartel||'madera'),toldo=select('toldo',[['crema','Marquesina crema (original)'],['rayado','Toldo rayado'],['recto','Toldo recto']],f.toldo||'crema'),color=select('color',[['terracota','Terracota'],['salvia','Verde salvia'],['azul','Azul'],['arena','Arena']],f.color||'terracota');
- const apertura=h('input',{type:'checkbox',name:'abierto',checked:f.abierto!==false});
+ const f=normalizarFachada(e.fachada,e.color),preview=h('div',{class:'paseo-comercial v301-preview'}),foto=h('input',{name:'logo',type:'file',accept:'image/jpeg,image/png,image/webp'});
+ const campos=Object.fromEntries(Object.entries(FACHADA_OPCIONES).map(([k,ops])=>[k,select(k,ops,f[k])]));
+ const medidas={},controlesMedidas={};
+ for(const [k,c] of Object.entries(FACHADA_MEDIDAS)){
+  const el=h('input',{type:'range',name:k,min:c.min,max:c.max,step:c.paso,value:f[k]});
+  const indicador=h('span',{class:'v301-medida-valor'},f[k]+c.unidad);
+  medidas[k]=el;controlesMedidas[k]=h('div',{class:'v301-medida'},el,indicador);
+  el.addEventListener('input',()=>{indicador.textContent=el.value+c.unidad;pintar();});
+ }
+ const apertura=h('input',{type:'checkbox',name:'abierto',checked:f.abierto});
  const quitar=h('input',{type:'checkbox',name:'sinlogo'});
+ const luz=select('vistaLuz',[['auto','Según el tema de la app'],['dia','Día'],['noche','Noche']],'auto');
  const productos=e.ofertas.filter(p=>p.tipo==='comercio'&&p.visible);
- function valores(){return {cartel:cartel.value,toldo:toldo.value,color:color.value,abierto:apertura.checked,logo:quitar.checked?'':f.logo||''};}
- function pintar(){preview.replaceChildren(fachadaVista({...e,fachada:valores(),productos}));}
- [cartel,toldo,color,apertura,quitar].forEach(el=>el.addEventListener('change',pintar));pintar();
+ function valores(){return normalizarFachada({...Object.fromEntries(Object.entries(campos).map(([k,v])=>[k,v.value])),...Object.fromEntries(Object.entries(medidas).map(([k,v])=>[k,Number(v.value)])),abierto:apertura.checked,logo:quitar.checked?'':f.logo});}
+ function pintar(){preview.replaceChildren(fachadaVista({...e,fachada:valores(),productos},null,luz.value));}
+ [...Object.values(campos),apertura,quitar,luz].forEach(el=>el.addEventListener('change',pintar));
+ const bloque=(titulo,...c)=>h('fieldset',{class:'v301-fachada-grupo'},h('legend',{},titulo),...c);
  const editor=form('Guardar fachada',async d=>{
   const siguiente=valores();let nueva='';
   try{const file=foto.files?.[0];if(file){nueva=await subirFoto(file,uid,'logos');siguiente.logo=nueva;}
-   await guardarFila('est',{fachada:siguiente},e.id);
+   await guardarFila('est',{fachada:{...(e.fachada||{}),...siguiente}},e.id);
   }catch(err){if(nueva)await quitarFoto(nueva,uid).catch(()=>{});throw err;}
   if(f.logo&&f.logo!==siguiente.logo)await quitarFoto(f.logo,uid).catch(()=>{});await recargar();
- },preview,campo('Modelo del cartel',cartel),campo('Modelo de marquesina',toldo),campo('Color de fachada',color),campo('Logotipo (JPG, PNG o WebP)',foto),nota('La imagen se optimiza y tendrá una URL pública. Usá solamente el logo comercial. La foto seleccionada aparecerá al guardar.'),h('label',{class:'v301-check'},quitar,'Quitar logotipo anterior'),h('label',{class:'v301-check'},apertura,'Local abierto'));
- return editor;
+ },h('div',{class:'v301-fachada-preview'},h('h3',{},'Vista previa de tu local'),campo('Iluminación de la vista previa',luz),preview,nota('La iluminación de prueba no se guarda. El paseo usa el tema de cada visitante.')),
+ bloque('Cartel',campo('Diseño del cartel',campos.cartel),campo('Material del cartel',campos.materialCartel),campo('Ancho del cartel',controlesMedidas.anchoCartel),campo('Alto del cartel',controlesMedidas.altoCartel),campo('Logotipo (JPG, PNG o WebP)',foto),nota('Usá solamente el logo comercial. La foto seleccionada aparecerá al guardar.'),h('label',{class:'v301-check'},quitar,'Quitar logotipo anterior')),
+ bloque('Marquesina',campo('Diseño de marquesina',campos.toldo),campo('Material de marquesina',campos.materialToldo),campo('Largo horizontal de marquesina',controlesMedidas.largoToldo),campo('Alto o caída de marquesina',controlesMedidas.altoToldo)),
+ bloque('Fachada y apertura',campo('Color de fachada',campos.color),campo('Material de pared',campos.materialPared),h('label',{class:'v301-check'},apertura,'Local abierto'),nota('En modo nocturno las vidrieras y la puerta se iluminan si el local está abierto. Si está cerrado, permanecen apagadas.')),
+ btn('Restablecer diseño',()=>{const base=normalizarFachada({});for(const [k,el] of Object.entries(campos))el.value=base[k];for(const [k,el] of Object.entries(medidas)){el.value=base[k];el.dispatchEvent(new Event('input'));}pintar();})
+ );
+ pintar();return editor;
 }
 function editorOferta(e,t,o,uid,recargar){
  const prod=t==='comercio',file=prod?h('input',{type:'file',name:'foto',accept:'image/jpeg,image/png,image/webp'}):null;
