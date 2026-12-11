@@ -43,18 +43,20 @@
 #vista .paseo-local .paseo-cartel-fondo{max-width:none}
 
 /* ===== INICIO DISEÑO TEMPORAL - FACHADAS CATÁLOGOS =====
+   Proporciones compactas de la versión anterior (cartel 47px, toldo 23px).
    Ajustes provisionales de encastre y materiales. Eliminar este bloque
    cuando estén listos los PNG definitivos diseñados fuera de Mimos.
    Los archivos originales y las preferencias guardadas no se modifican. */
 #vista .paseo-local{
   position:relative;isolation:isolate;container-type:inline-size;
-  --pc-cartel-alto:clamp(48px,16cqw,80px);
-  --pc-toldo-alto:clamp(32px,13cqw,65px);
+  --pc-cartel-alto:clamp(44px,12cqw,50px);
+  --pc-toldo-alto:clamp(22px,6.5cqw,28px);
   --pc-tela:repeating-linear-gradient(0deg,#fff2 0 1px,#0001 1px 2px,transparent 2px 3px),repeating-linear-gradient(90deg,#0002 0 1px,transparent 1px 3px);
 }
 #vista .paseo-local>.paseo-cartel{
   position:relative;z-index:3;box-sizing:border-box;
   height:var(--pc-cartel-alto);min-height:0;margin:0 0 -2px;
+  padding:0;
 }
 #vista .paseo-local>.paseo-cartel-madera{
   overflow:hidden;background:var(--pared);
@@ -82,7 +84,10 @@
 }
 #vista .paseo-local>.paseo-cartel-liso .paseo-cartel-texto{padding:0 4px}
 #vista .paseo-local .paseo-cartel-texto strong{
-  font-size:clamp(.85rem,4.5cqw,1.45rem);
+  font-size:clamp(.85rem,3.8cqw,1.15rem);line-height:1.12;min-width:0;
+}
+#vista .paseo-local .paseo-cartel-logo{
+  width:clamp(22px,6cqw,28px);height:clamp(22px,6cqw,28px);flex:none;
 }
 #vista .paseo-local>.paseo-toldo-imagen,
 #vista .paseo-local>.paseo-toldo{
