@@ -8,11 +8,45 @@ const pesos=new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maxim
 const tipo=n=>/alimento|snack|arena/.test(norm(n))?'bolsa':/rascador/.test(norm(n))?'torre':/cama/.test(norm(n))?'cama':/correa/.test(norm(n))?'correa':'caja';
 function dibujo(p){const n=typeof p==='string'?p:p.nombre;return h('img',{src:urlFoto(p?.foto)||'./Imágenes/catalogos/'+tipo(n)+'.svg',alt:'',loading:'lazy'});}
 function agrupar(productos){const m=new Map();for(const p of productos){if(!p||typeof p.nombre!=='string'||!p.nombre.trim())continue;const marca=String(p.marca||'Sin marca').trim()||'Sin marca',k=norm(marca);if(!m.has(k))m.set(k,{nombre:marca,productos:[],id:k});m.get(k).productos.push({...p,categoria:categoria(p.nombre)});}return [...m.values()].map((l,i)=>({...l,color:colores[i%colores.length],sectores:[...new Set(l.productos.map(p=>p.categoria))]}));}
-export function fachadaVista(l,alEntrar){
- const f=l.fachada||{},color=colores.includes(f.color)?f.color:colores.includes(l.color)?l.color:'terracota',cartel=f.cartel==='liso'?'liso':'madera',toldo=['recto','rayado','crema'].includes(f.toldo)?f.toldo:'crema',logo=urlFoto(f.logo),destacados=l.productos.filter(p=>p.destacado),vitrina=(destacados.length?destacados:l.productos).slice(0,3);
- const cartelNodo=h('div',{class:'paseo-cartel paseo-cartel-'+cartel},cartel==='madera'?h('img',{class:'paseo-cartel-fondo',src:'./Imágenes/tiendas/cartel-madera-1.png',alt:''}):null,h('span',{class:'paseo-cartel-texto'},logo?h('img',{class:'paseo-cartel-logo',src:logo,alt:''}):h('span',{class:'paseo-marca-icono','aria-hidden':'true'},l.nombre.slice(0,1).toUpperCase()),h('strong',{},l.nombre)));
- const toldoNodo=toldo==='crema'?h('img',{class:'paseo-toldo-imagen',src:'./Imágenes/tiendas/marquesina-toldo-crema.png',alt:''}):h('div',{class:'paseo-toldo paseo-toldo-'+toldo,'aria-hidden':'true'});
- return h(alEntrar?'button':'div',{...(alEntrar?{type:'button',onclick:alEntrar,'aria-label':'Entrar a '+l.nombre}:{}),class:'paseo-local paseo-'+color},cartelNodo,toldoNodo,h('div',{class:'paseo-fachada'},h('div',{class:'paseo-vidriera'},...vitrina.map(p=>h('div',{class:'paseo-exhibicion'},dibujo(p),h('span',{},p.nombre))),!vitrina.length?h('small',{},'Tu vidriera'):null),h('div',{class:'paseo-puerta','aria-hidden':'true'},h('span',{},f.abierto===false?'CERRADO':'TIENDA'),h('i',{}))),h('div',{class:'paseo-vereda','aria-hidden':'true'}),h('div',{class:'paseo-local-pie'},h('span',{},h('small',{},l.ciudad||'Demostración'),h('strong',{},l.productos.length+' productos')),alEntrar?h('span',{class:'paseo-entrar'},'Entrar →'):null));
+// Configuración compartida entre editor y paseo. Valores acotados para CSS sin estilos inline.
+export const FACHADA_OPCIONES={
+ cartel:[['madera','Original enmarcado'],['liso','Rectangular'],['redondo','Bordes redondeados'],['oval','Ovalado'],['clasico','Clásico']],
+ toldo:[['crema','Ondulado original'],['rayado','Rayado'],['recto','Recto'],['trapecio','Trapezoidal'],['ondas','Ondulado de color']],
+ color:[['terracota','Terracota'],['salvia','Verde salvia'],['azul','Azul'],['arena','Arena']],
+ materialCartel:[['madera','Madera'],['metal','Metal'],['pintado','Pintado'],['pizarra','Pizarra']],
+ materialToldo:[['tela','Tela'],['lona','Lona'],['metal','Metal']],
+ materialPared:[['revoque','Revoque'],['ladrillo','Ladrillo'],['madera','Madera'],['piedra','Piedra']]
+};
+export const FACHADA_MEDIDAS={
+ anchoCartel:{min:60,max:100,paso:5,def:100,unidad:'%'},
+ altoCartel:{min:35,max:80,paso:5,def:45,unidad:' px'},
+ largoToldo:{min:70,max:100,paso:5,def:100,unidad:'%'},
+ altoToldo:{min:15,max:55,paso:5,def:25,unidad:' px'}
+};
+const opcionFachada=(k,v,def)=>FACHADA_OPCIONES[k].some(([x])=>x===v)?v:def;
+const medidaFachada=(k,v)=>{
+ const {min,max,paso,def}=FACHADA_MEDIDAS[k],n=Number(v);
+ return v==null||v===''||!Number.isFinite(n)?def:Math.max(min,Math.min(max,min+Math.round((n-min)/paso)*paso));
+};
+export function normalizarFachada(f={},colorAlternativo='terracota'){
+ f=f&&typeof f==='object'&&!Array.isArray(f)?f:{};
+ const cartel=opcionFachada('cartel',f.cartel,'madera');
+ return {cartel,toldo:opcionFachada('toldo',f.toldo,'crema'),
+  color:opcionFachada('color',f.color,colores.includes(colorAlternativo)?colorAlternativo:'terracota'),
+  materialCartel:opcionFachada('materialCartel',f.materialCartel,cartel==='madera'?'madera':'pintado'),
+  materialToldo:opcionFachada('materialToldo',f.materialToldo,'tela'),
+  materialPared:opcionFachada('materialPared',f.materialPared,'revoque'),
+  ...Object.fromEntries(Object.keys(FACHADA_MEDIDAS).map(k=>[k,medidaFachada(k,f[k])])),
+  abierto:f.abierto!==false,logo:typeof f.logo==='string'?f.logo:''
+ };
+}
+export function fachadaVista(l,alEntrar,vistaLuz='auto'){
+ const f=normalizarFachada(l.fachada,l.color),{color,cartel,toldo,materialCartel,materialToldo,materialPared}=f,logo=urlFoto(f.logo),destacados=l.productos.filter(p=>p.destacado),vitrina=(destacados.length?destacados:l.productos).slice(0,3);
+ const originalCartel=cartel==='madera'&&materialCartel==='madera',originalToldo=toldo==='crema'&&materialToldo==='tela';
+ const cartelNodo=h('div',{class:'paseo-cartel paseo-cartel-'+(originalCartel?'madera':cartel==='madera'?'redondo':cartel)+(originalCartel?' paseo-cartel-original':' paseo-cartel-css')},originalCartel?h('img',{class:'paseo-cartel-fondo',src:'./Imágenes/tiendas/cartel-madera-1.png',alt:''}):null,h('span',{class:'paseo-cartel-texto'},logo?h('img',{class:'paseo-cartel-logo',src:logo,alt:''}):h('span',{class:'paseo-marca-icono','aria-hidden':'true'},l.nombre.slice(0,1).toUpperCase()),h('strong',{},l.nombre)));
+ const toldoNodo=originalToldo?h('img',{class:'paseo-toldo-imagen',src:'./Imágenes/tiendas/marquesina-toldo-crema.png',alt:''}):h('div',{class:'paseo-toldo paseo-toldo-'+(toldo==='crema'?'ondas':toldo),'aria-hidden':'true'});
+ const atributos={'data-ancho-cartel':f.anchoCartel,'data-alto-cartel':f.altoCartel,'data-largo-toldo':f.largoToldo,'data-alto-toldo':f.altoToldo,'data-material-cartel':materialCartel,'data-material-toldo':materialToldo,'data-material-pared':materialPared,'data-abierto':String(f.abierto),'data-vista-luz':['dia','noche'].includes(vistaLuz)?vistaLuz:'auto'};
+ return h(alEntrar?'button':'div',{...(alEntrar?{type:'button',onclick:alEntrar,'aria-label':'Entrar a '+l.nombre+(f.abierto?'':' (cerrado)')}:{}),...atributos,class:'paseo-local paseo-'+color},cartelNodo,toldoNodo,h('div',{class:'paseo-fachada'},h('div',{class:'paseo-vidriera'},...vitrina.map(p=>h('div',{class:'paseo-exhibicion'},dibujo(p),h('span',{},p.nombre))),!vitrina.length?h('small',{},'Tu vidriera'):null),h('div',{class:'paseo-puerta','aria-hidden':'true'},h('span',{},f.abierto?'TIENDA':'CERRADO'),h('i',{}))),h('div',{class:'paseo-vereda','aria-hidden':'true'}),h('div',{class:'paseo-local-pie'},h('span',{},h('small',{},l.ciudad||'Demostración'),h('strong',{},l.productos.length+' productos'),!f.abierto?h('small',{class:'paseo-estado-cerrado'},'Local cerrado'):null),alEntrar?h('span',{class:'paseo-entrar'},'Entrar →'):null));
 }
 export function paseoComercial(productos=[]){
  let locales=agrupar(Array.isArray(productos)?productos:[]);let sector='todos',busqueda='',local=null;const raiz=h('section',{class:'paseo-comercial','aria-label':'Paseo comercial de Mimos'});
