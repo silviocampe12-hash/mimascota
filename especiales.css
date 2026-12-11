@@ -41,15 +41,15 @@
 #vista .admin-icono{flex:0 0 2.55rem;height:2.55rem;display:grid;place-items:center;border-radius:.75rem;background:color-mix(in srgb,var(--mimo-primary) 14%,var(--mimo-surface));color:var(--mimo-primary);font-size:1.35rem;font-weight:800}
 #vista .admin-grupo-cabecera h2{margin:0;font-size:1.12rem;line-height:1.2}
 #vista .admin-grupo-cabecera p,#vista .admin-cuenta-info p{margin:.25rem 0 0;font-size:.83rem;line-height:1.4;color:var(--mimo-muted);overflow-wrap:anywhere}
-#vista .admin-opciones{display:grid;gap:0;min-width:0;border:1px solid var(--mimo-border);border-radius:.75rem;overflow:hidden}
-#vista .admin-opcion{display:flex;justify-content:space-between;align-items:center;gap:.65rem;min-width:0;min-height:58px;padding:.7rem .75rem;text-decoration:none;color:var(--mimo-text);background:var(--mimo-surface);border:0;border-radius:0;box-sizing:border-box}
-#vista .admin-opcion+.admin-opcion{border-top:1px solid var(--mimo-border)}
+#vista .admin-opciones{display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;min-width:0;border:0;overflow:visible}
+#vista .admin-panel button.admin-opcion{display:flex;justify-content:space-between;align-items:center;gap:.65rem;width:100%;min-width:0;min-height:64px;padding:.8rem .9rem;text-align:left;white-space:normal;cursor:pointer;color:var(--mimo-text);background:color-mix(in srgb,var(--mimo-primary) 10%,var(--mimo-surface));border:1px solid var(--mimo-primary);border-radius:.85rem;box-shadow:0 2px 0 color-mix(in srgb,var(--mimo-primary) 35%,transparent);box-sizing:border-box}
+#vista .admin-panel button.admin-opcion:active{transform:translateY(1px);box-shadow:none}
 #vista .admin-opcion-texto{display:grid;gap:.22rem;min-width:0;overflow-wrap:anywhere}
 #vista .admin-opcion strong{font-size:.94rem;line-height:1.25;color:var(--mimo-text)}
 #vista .admin-opcion small{font-size:.79rem;line-height:1.35;color:var(--mimo-muted)}
 #vista .admin-flecha{flex:none;font-size:1.5rem;line-height:1;color:var(--mimo-primary)}
 #vista .admin-opcion:focus-visible{outline:2px solid var(--mimo-primary);outline-offset:-3px}
-@media(hover:hover){#vista .admin-opcion:hover{background:color-mix(in srgb,var(--mimo-primary) 8%,var(--mimo-surface))}}
+@media(hover:hover){#vista .admin-panel button.admin-opcion:hover{background:color-mix(in srgb,var(--mimo-primary) 18%,var(--mimo-surface))}}
 #vista .admin-cuenta-info{display:grid;gap:.35rem;justify-items:start}
 #vista .admin-rol{display:inline-block;padding:.25rem .6rem;border-radius:1rem;font-size:.78rem;font-weight:800;background:var(--mimo-soft);color:var(--mimo-text)}
 #vista .admin-cuenta-acciones{display:flex;flex-wrap:wrap;gap:.5rem}
