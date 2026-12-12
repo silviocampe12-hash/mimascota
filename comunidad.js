@@ -151,7 +151,7 @@ export function crearComunidad(render){
       adjuntos.replaceChildren(...files.map(file=>{
         const u=URL.createObjectURL(file);urls.add(u);previewUrls.add(u);
         const preview=file.type.startsWith('image/')?h('img',{src:u,alt:'Foto seleccionada'}):h('video',{src:u,controls:true,playsinline:true,preload:'metadata'});
-        return h('div',{class:'social-adjunto'},preview,h('span',{},file.name),btn(file.type.startsWith('video/')?'✨ Editar video':'✨ Editar foto',intentar(async()=>{const {editarMedio}=await import('./editor-multimedia.js?v=30.1.4-huellitas');const nuevo=await editarMedio(file);if(!nuevo||!adjuntos.isConnected||!files.includes(file))return;const siguiente=files.map(x=>x===file?nuevo:x);detectarFormato(siguiente);files=siguiente;mostrarAdjuntos();})),btn('Quitar',()=>{files=files.filter(x=>x!==file);mostrarAdjuntos();}));
+        return h('div',{class:'social-adjunto'},preview,h('span',{},file.name),btn(file.type.startsWith('video/')?'✨ Editar video':'✨ Editar foto',intentar(async()=>{const {editarMedio}=await import('./editor-multimedia.js?v=30.1.5-editores');const nuevo=await editarMedio(file);if(!nuevo||!adjuntos.isConnected||!files.includes(file))return;const siguiente=files.map(x=>x===file?nuevo:x);detectarFormato(siguiente);files=siguiente;mostrarAdjuntos();})),btn('Quitar',()=>{files=files.filter(x=>x!==file);mostrarAdjuntos();}));
       }));
     }
     // Dos entradas nativas de cámara y una de galería. El navegador decide qué interfaz abrir.

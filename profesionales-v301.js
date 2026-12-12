@@ -79,6 +79,22 @@ function editorFachada(e,uid,recargar){
  bloque('Fachada y apertura',campo('Material de pared',campos.materialPared),h('label',{class:'v301-check'},apertura,'Local abierto'),nota('En modo nocturno las vidrieras y la puerta se iluminan si el local está abierto. Si está cerrado, permanecen apagadas.')),
  btn('Restablecer diseño',()=>{const base=normalizarFachada({});for(const [k,el] of Object.entries(campos))el.value=base[k];textoCartel.value='';for(const [k,el] of Object.entries(usarColor)){el.checked=false;coloresPersonalizados[k].disabled=true;}for(const [k,el] of Object.entries(medidas)){el.value=base[k];el.dispatchEvent(new Event('input'));}pintar();})
  );
+ editor.classList.add('v301-editor-fachada');
+ const panelVista=editor.querySelector('.v301-fachada-preview');
+ const groups=[...editor.querySelectorAll(':scope > .v301-fachada-grupo')];
+ const reset=editor.querySelector(':scope > button[type=button]');
+ const submit=editor.querySelector(':scope > button[type=submit]');
+ const message=editor.querySelector(':scope > .v301-estado');
+ const panelScroll=h('div',{class:'v301-fachada-scroll'},...groups,reset);
+ const nav=h('div',{class:'v301-fachada-tabs',role:'group','aria-label':'Partes de la tienda'});
+ const names=['Estilo','Cartel','Marquesina','Aberturas','Pared'];
+ const tabs=groups.map((g,i)=>h('button',{type:'button',class:'chip','aria-pressed':String(i===0),onclick:()=>elegirGrupo(i)},names[i]||g.querySelector('legend')?.textContent||'Opciones'));
+ nav.append(...tabs);
+ function elegirGrupo(i){groups.forEach((g,j)=>{g.hidden=j!==i;tabs[j].setAttribute('aria-pressed',String(i===j));});panelScroll.scrollTop=0;}
+ const herramientas=h('div',{class:'v301-fachada-herramientas'},nav,panelScroll);
+ const workspace=h('div',{class:'v301-fachada-workspace'},panelVista,herramientas);
+ const pie=h('div',{class:'v301-fachada-pie'},submit,message);
+ editor.replaceChildren(workspace,pie);elegirGrupo(0);
  pintar();return editor;
 }
 function editorOferta(e,t,o,uid,recargar){
