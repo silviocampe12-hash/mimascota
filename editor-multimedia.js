@@ -31,18 +31,17 @@ const PACKS={
  'Mimos':PROPIOS.map(x=>({nombre:x,url:new URL('./stickers-mimos/'+x+'.svg',import.meta.url).href})),
  'Emojis':ICONOS.map(([emoji,nombre])=>({emoji,nombre})),
  'Noto':ICONOS.map(([emoji,nombre,c])=>({emoji,nombre,url:CDN+'gh/googlefonts/noto-emoji@v2.047/png/128/emoji_u'+c+'.png',credito:'Noto Emoji · Google · Apache 2.0'})),
- 'Twemoji':ICONOS.map(([emoji,nombre,c])=>({emoji,nombre,url:CDN+'gh/twitter/twemoji@v14.0.2/assets/svg/'+c+'.svg',credito:'Twemoji · Twitter, Inc. · CC BY 4.0'})),
- 'OpenMoji':ICONOS.map(([emoji,nombre,c])=>({emoji,nombre,url:CDN+'npm/openmoji@15.0.0/color/svg/'+c.toUpperCase()+'.svg',credito:'OpenMoji · CC BY-SA 4.0'}))
+ 'Twemoji':ICONOS.map(([emoji,nombre,c])=>({emoji,nombre,url:CDN+'gh/twitter/twemoji@v14.0.2/assets/svg/'+c+'.svg',credito:'Twemoji · Twitter, Inc. · CC BY 4.0 · creativecommons.org/licenses/by/4.0/'})),
+ 'OpenMoji':ICONOS.map(([emoji,nombre,c])=>({emoji,nombre,url:CDN+'npm/openmoji@15.0.0/color/svg/'+c.toUpperCase()+'.svg',credito:'OpenMoji · CC BY-SA 4.0 · creativecommons.org/licenses/by-sa/4.0/'}))
 };
 const FLUENT=[['🐶','Dog face','dog_face'],['🐱','Cat face','cat_face'],['🐾','Paw prints','paw_prints'],['🦴','Bone','bone'],['⭐','Star','star'],['👑','Crown','crown'],['🎂','Birthday cake','birthday_cake'],['🎉','Party popper','party_popper'],['🌈','Rainbow','rainbow'],['🎀','Ribbon','ribbon']];
-PACKS.Fluent=FLUENT.map(([emoji,nombre,c])=>({emoji,nombre,url:CDN+'gh/microsoft/fluentui-emoji@main/assets/'+encodeURIComponent(nombre)+'/3D/'+c+'_3d.png',credito:'Fluent Emoji · Microsoft · MIT'}));
+PACKS.Fluent=FLUENT.map(([emoji,nombre,c])=>({emoji,nombre,url:CDN+'gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/'+encodeURIComponent(nombre)+'/3D/'+c+'_3d.png',credito:'Fluent Emoji · Microsoft · MIT'}));
 const btn=(t,fn,props={})=>h('button',{type:'button',class:'mimo-media-btn',onclick:fn,...props},t);
 const campo=(t,el)=>h('label',{class:'mimo-media-campo'},t,el);
 const cargarImagen=url=>new Promise((ok,fail)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>fail(Error('No se pudo cargar el sticker.'));i.src=url;});
 const blobCanvas=c=>new Promise((ok,fail)=>c.toBlob(b=>b?ok(b):fail(Error('No se pudo exportar la foto.')),'image/jpeg',.9));
 const limitar=(n,a,b)=>Math.max(a,Math.min(b,n));
 const fileFinal=(b,n)=>new File([b],n,{type:b.type});
-const creditoURL='https://creativecommons.org/licenses/';
 const filterCSS=p=>'brightness('+Math.max(.1,1+p[0])+') contrast('+Math.max(.1,1+p[1])+') saturate('+Math.max(0,1+p[2])+') sepia('+p[3]+') grayscale('+p[4]+') hue-rotate('+p[5]+'deg)';
 let detectorProm;
 async function detectarMascota(canvas){
@@ -222,7 +221,9 @@ export async function editarMedio(file){
     for(const el of controls.querySelectorAll('button,input,select'))el.disabled=true;
     try{
      msg(video?'Exportando en tu dispositivo. Mantené esta pantalla abierta…':'Preparando imagen…');
-     render();const b=video?await exportVideo():await blobCanvas(canvas);
+     render();let b=video?await exportVideo():await blobCanvas(canvas);
+     if(closed)return;
+     if(video&&b.type==='video/webm'){const fix=await cargarScript('npm/fix-webm-duration@1.0.6/fix-webm-duration.js','ysFixWebmDuration');b=await new Promise((ok,fail)=>{const timer=setTimeout(()=>fail(Error('No se pudo corregir la duración WebM.')),12000);fix(b,source.duration*1000,result=>{clearTimeout(timer);ok(result);},{logger:false});});}
      if(closed)return;const type=b.type==='video/mp4'?'mp4':video?'webm':'jpg';const f=fileFinal(b,file.name.replace(/\.[^.]+$/,'')+'-mimos.'+type);validarArchivo(f,!video);finish(f);
     }catch(e){if(closed)return;msg(e.message+' Podés cancelar y conservar el original.');if(video){save.disabled=true;source.pause();cancelAnimationFrame(anim);stream?.getTracks().forEach(t=>t.stop());audio?.close().catch(()=>{});}else{save.disabled=false;for(const el of controls.querySelectorAll('button,input,select'))el.disabled=false;sync();}recording=false;}
    },{class:'btn mimo-media-apply'});
