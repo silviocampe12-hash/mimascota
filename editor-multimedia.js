@@ -25,6 +25,62 @@ export const FILTROS=[
  ['Dorado',.08,.12,.32,.4,0,0],['Dramático',-.09,.35,-.25,0,0,0],['Suave',.05,-.1,-.08,0,0,0],
  ['Nostalgia',.04,.03,-.35,.35,0,0],['Brillante',.22,.12,.2,0,0,0]
 ];
+// Fuentes OFL de Google Fonts y alternativas del sistema. Cada texto conserva su estilo.
+const FUENTES={
+ sistema:{nombre:'Clásica',familia:'sans-serif',peso:700},
+ nunito:{nombre:'Nunito · redonda',familia:'Nunito',peso:800,web:true},
+ baloo:{nombre:'Baloo 2 · divertida',familia:'Baloo 2',peso:800,web:true},
+ pacifico:{nombre:'Pacifico · cursiva',familia:'Pacifico',peso:400,web:true},
+ bebas:{nombre:'Bebas Neue · titular',familia:'Bebas Neue',peso:400,web:true},
+ caveat:{nombre:'Caveat · manuscrita',familia:'Caveat',peso:700,web:true},
+ pixel:{nombre:'Press Start 2P · pixel',familia:'Press Start 2P',peso:400,web:true},
+ lilita:{nombre:'Lilita One · cómic',familia:'Lilita One',peso:400,web:true},
+ playfair:{nombre:'Playfair · elegante',familia:'Playfair Display',peso:700,web:true},
+ mono:{nombre:'Monoespaciada',familia:'monospace',peso:700},
+ serif:{nombre:'Serif clásica',familia:'serif',peso:700}
+};
+const EFECTOS={limpio:'Sin efecto',contorno:'Contorno',sombra:'Sombra suave',neon:'Neón',relieve:'Relieve 3D',degradado:'Degradado',fondo:'Fondo sólido',marcador:'Resaltador',retro:'Doble sombra'};
+const ANIMACIONES={fijo:'Sin movimiento',pulso:'Pulso',flotar:'Flotar',aparecer:'Aparecer'};
+const estiloTexto=()=>({fuente:'sistema',efecto:'contorno',color:'#ffffff',secundario:'#242424',opacidad:1,animacion:'fijo'});
+const fontCSS=(id,s)=>{const f=FUENTES[id]||FUENTES.sistema;return f.peso+' '+Math.max(1,Math.round(s))+'px '+(f.web?'"'+f.familia+'"':f.familia);};
+const cargarFuente=async(id,texto='Mimos')=>{
+ if(!FUENTES[id]?.web)return;
+ if(!document.fonts?.load)throw Error('Este navegador no permite cargar esta tipografía.');
+ let timer;
+ try{const faces=await Promise.race([document.fonts.load(fontCSS(id,32),texto),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('No se pudo cargar la tipografía.')),8000);})]);if(!faces.length)throw Error('Tipografía no disponible.');}finally{clearTimeout(timer);}
+};
+function medirTexto(target,o,s,maxWidth){
+ target.font=fontCSS(o.fuente,s);
+ const width=Math.max(1,Math.min(maxWidth,target.measureText(o.text).width));
+ return {width,height:s*1.35};
+}
+function dibujarTexto(target,o,s,maxWidth,t=0){
+ const st={...estiloTexto(),...o};
+ const {width,height}=medirTexto(target,st,s,maxWidth);
+ target.textAlign='center';target.textBaseline='middle';target.lineJoin='round';
+ target.globalAlpha=st.opacidad;
+ if(st.animacion==='pulso'){const k=1+.09*Math.sin(t*2*Math.PI);target.scale(k,k);}
+ if(st.animacion==='flotar')target.translate(0,Math.sin(t*Math.PI*2/2)*s*.18);
+ if(st.animacion==='aparecer')target.globalAlpha*=Math.min(1,Math.max(0,t/.9));
+ const fill=()=>target.fillText(st.text,0,0,maxWidth);
+ const stroke=(color,w)=>{target.strokeStyle=color;target.lineWidth=w;target.strokeText(st.text,0,0,maxWidth);};
+ target.fillStyle=st.color;
+ if(st.efecto==='fondo'||st.efecto==='marcador'){
+  const pad=s*.19;target.save();target.fillStyle=st.secundario;if(st.efecto==='marcador')target.globalAlpha*=.65;
+  target.fillRect(-width/2-pad,-height/2,width+pad*2,height);target.restore();
+ }
+ if(st.efecto==='contorno')stroke(st.secundario,Math.max(2,s*.08));
+ if(st.efecto==='sombra'){target.shadowColor=st.secundario;target.shadowBlur=s*.13;target.shadowOffsetX=s*.045;target.shadowOffsetY=s*.07;}
+ if(st.efecto==='neon'){target.shadowColor=st.secundario;target.shadowBlur=s*.23;stroke(st.secundario,Math.max(1,s*.045));target.shadowBlur=s*.12;}
+ if(st.efecto==='relieve'||st.efecto==='retro'){
+  target.fillStyle=st.secundario;const depth=Math.max(2,Math.round(s*.085));
+  for(let i=depth;i>=1;i--)target.fillText(st.text,i,i,maxWidth);
+  if(st.efecto==='retro'){target.fillStyle='#ed537c';target.fillText(st.text,-depth,-depth,maxWidth);}
+  target.fillStyle=st.color;
+ }
+ if(st.efecto==='degradado'){const g=target.createLinearGradient(-width/2,-s/2,width/2,s/2);g.addColorStop(0,st.color);g.addColorStop(1,st.secundario);target.fillStyle=g;}
+ fill();
+}
 const ICONOS=[['🐶','Perro','1f436'],['🐱','Gato','1f431'],['🐕','Perrito','1f415'],['🐈','Gatito','1f408'],['🐾','Huellas','1f43e'],['🐰','Conejo','1f430'],['🐹','Hámster','1f439'],['🐦','Pájaro','1f426'],['🦜','Loro','1f99c'],['🐢','Tortuga','1f422'],['🐟','Pez','1f41f'],['🦴','Hueso','1f9b4'],['❤️','Corazón','2764'],['⭐','Estrella','2b50'],['🌈','Arcoíris','1f308'],['🎂','Torta','1f382'],['🎉','Fiesta','1f389'],['🎁','Regalo','1f381'],['👑','Corona','1f451'],['😎','Cool','1f60e'],['😍','Amor','1f60d'],['😂','Risa','1f602'],['🥰','Cariño','1f970'],['🌸','Flor','1f338'],['🏠','Casa','1f3e0'],['💖','Corazón brillante','1f496'],['✨','Brillos','2728'],['🎀','Moño','1f380'],['🦋','Mariposa','1f98b'],['🐝','Abeja','1f41d']];
 const PROPIOS=['patita','corazon','hueso','corona','estrella','adopcion','cumple','mimos'];
 const LOCALES={"noto":["1f436"],"twemoji":["1f436","1f431"],"openmoji":["1f436","1f431"],"fluent":["dog_face"]};
@@ -89,13 +145,14 @@ export async function editarMedio(file){
    const x=o.x*canvas.width,y=o.y*canvas.height,s=o.size*Math.min(canvas.width,canvas.height);
    target.save();target.translate(x,y);target.rotate(o.angle*Math.PI/180);
    if(o.img)target.drawImage(o.img,-s/2,-s/2,s,s);
-   else{target.font=(o.text?'bold ':'')+Math.round(s)+'px sans-serif';target.textAlign='center';target.textBaseline='middle';target.lineJoin='round';if(o.text){target.lineWidth=Math.max(2,s*.06);target.strokeStyle='#222';target.strokeText(o.text,0,0,canvas.width*.85);}target.fillStyle='#fff';target.fillText(o.text||o.emoji,0,0,canvas.width*.85);}
+   else if(o.text)dibujarTexto(target,o,s,canvas.width*.85,video?(source.currentTime||0):1);
+   else{target.font=Math.round(s)+'px sans-serif';target.textAlign='center';target.textBaseline='middle';target.fillStyle='#fff';target.fillText(o.emoji,0,0,canvas.width*.85);}
    target.restore();
   }
  }
  function rebuildOverlay(){
   overlayCanvas=null;
-  if(!engine)return;
+  if(!engine||objects.some(o=>o.text))return; // Texto y stickers conservan orden y aspecto con el mismo Canvas al exportar.
   try{
    if(!stage)stage=new engine.Stage({container:document.createElement('div'),width:canvas.width,height:canvas.height});
    stage.destroyChildren();const layer=new engine.Layer({listening:false});stage.add(layer);
@@ -146,7 +203,7 @@ export async function editarMedio(file){
   }else source=await createImageBitmap(file);
   const w=video?source.videoWidth:source.width,ht=video?source.videoHeight:source.height,max=video?720:1400,s=Math.min(1,max/Math.max(w,ht));
   canvas.width=base.width=Math.max(2,Math.round(w*s/2)*2);canvas.height=base.height=Math.max(2,Math.round(ht*s/2)*2);
-  canvas.className='mimo-media-canvas';canvas.setAttribute('aria-label','Vista previa: arrastrá los stickers para moverlos.');
+  canvas.className='mimo-media-canvas';canvas.setAttribute('aria-label','Vista previa: tocá o arrastrá textos y stickers para moverlos.');
   if(!video)drawBase();
   const supportsFilter=typeof ctx.filter==='string';if(video&&!supportsFilter)msg('Este navegador no admite filtros de video; podés usar stickers o conservar el original.');
   const fselect=h('select',{'aria-label':'Filtro'},FILTROS.map((p,i)=>h('option',{value:i},p[0])));
@@ -160,9 +217,9 @@ export async function editarMedio(file){
   const packSelect=h('select',{'aria-label':'Colección de stickers'},Object.keys(PACKS).map(k=>h('option',{value:k},k)));
   const packGrid=h('div',{class:'mimo-media-stickers'});
   const packNotice=h('p',{class:'mimo-media-status'});
-  const size= h('input',{type:'range',min:8,max:55,value:22,'aria-label':'Tamaño del sticker'});
-  const rotate=h('input',{type:'range',min:-180,max:180,value:0,'aria-label':'Rotación del sticker'});
-  function sync(){size.disabled=rotate.disabled=!active;if(active){size.value=Math.round(active.size*100);rotate.value=active.angle;}}
+  const size= h('input',{type:'range',min:3,max:55,value:22,'aria-label':'Tamaño del elemento'});
+  const rotate=h('input',{type:'range',min:-180,max:180,value:0,'aria-label':'Rotación del elemento'});
+  function sync(){size.disabled=rotate.disabled=!active;if(active){size.value=Math.round(active.size*100);rotate.value=active.angle;}syncTexto();}
   size.oninput=()=>{if(active){active.size=+size.value/100;actualizar();}};
   rotate.oninput=()=>{if(active){active.angle=+rotate.value;actualizar();}};
   const remove=btn('Quitar seleccionado',()=>{objects=objects.filter(o=>o!==active);active=objects.at(-1)||null;sync();actualizar();});
@@ -179,11 +236,62 @@ export async function editarMedio(file){
     },{'aria-label':item.nombre,title:item.nombre}));
    }
   }
-  packSelect.onchange=populate;populate();sync();
-  const txt=h('input',{type:'text',maxlength:60,placeholder:'Texto sobre la imagen'});
-  const textRow=h('div',{class:'mimo-media-inline'},txt,btn('Añadir texto',()=>{if(txt.value.trim()){add({text:txt.value.trim(),size:.09});txt.value='';}}));
+  packSelect.onchange=populate;populate();
+  const txt=h('input',{type:'text',maxlength:60,placeholder:'Escribí sobre la foto o video','aria-label':'Texto del elemento'});
+  let borrador=estiloTexto(),solicitudFuente=0;
+  const fontSelect=h('select',{'aria-label':'Tipografía'},Object.entries(FUENTES).map(([k,f])=>h('option',{value:k},f.nombre)));
+  const fxSelect=h('select',{'aria-label':'Efecto de texto'},Object.entries(EFECTOS).map(([k,n])=>h('option',{value:k},n)));
+  const color=h('input',{type:'color','aria-label':'Color del texto',value:'#ffffff'});
+  const secondary=h('input',{type:'color','aria-label':'Color del efecto',value:'#242424'});
+  const opacity=h('input',{type:'range',min:10,max:100,value:100,'aria-label':'Opacidad del texto'});
+  const animation=h('select',{'aria-label':'Animación del texto'},Object.entries(ANIMACIONES).map(([k,n])=>h('option',{value:k},n)));
+  const muestra=h('div',{class:'mimo-media-text-preview','aria-live':'polite'},'Mimos');
+  const layerSelect=h('select',{'aria-label':'Elemento seleccionado'});
+  const editLabel=h('p',{class:'mimo-media-status'});
+  const addText=btn('Añadir texto',async()=>{
+   const text=txt.value.trim();if(!text||recording)return;
+   const st={...borrador};addText.disabled=true;
+   try{await cargarFuente(st.fuente,text);if(closed||recording)return;add({text,size:.09,...st});}
+   catch(e){msg(e.message+' Elegí otra tipografía.');}
+   finally{addText.disabled=false;}
+  });
+  const nuevoTexto=btn('Nuevo texto',()=>{active=null;txt.value='';borrador=estiloTexto();sync();});
+  function muestraTexto(){
+   const st=active?.text?active:borrador;
+   muestra.textContent=txt.value.trim()||'Mimos';
+   muestra.style.font=fontCSS(st.fuente,23);
+   muestra.style.color=st.color;
+   muestra.style.opacity=String(st.opacidad);
+   muestra.style.textShadow=st.efecto==='neon'?'0 0 9px '+st.secundario:st.efecto==='contorno'||st.efecto==='sombra'?'1px 2px 3px '+st.secundario:'none';
+  }
+  function syncTexto(){
+   if(active?.text){borrador={...estiloTexto(),...Object.fromEntries(Object.keys(estiloTexto()).map(k=>[k,active[k]??estiloTexto()[k]]))};txt.value=active.text;editLabel.textContent='Editando texto seleccionado. Los cambios se aplican al instante.';}
+   else{txt.value='';editLabel.textContent='Escribí y elegí el estilo antes de añadir un texto.';}
+   fontSelect.value=borrador.fuente;fxSelect.value=borrador.efecto;color.value=borrador.color;secondary.value=borrador.secundario;opacity.value=Math.round(borrador.opacidad*100);animation.value=borrador.animacion;
+   layerSelect.replaceChildren(h('option',{value:''},'Ninguno / nuevo'),...objects.map((o,i)=>h('option',{value:String(i)},(i+1)+'. '+(o.text?o.text.slice(0,24):o.emoji||'Sticker'))));
+   layerSelect.value=active?String(objects.indexOf(active)):'';
+   addText.textContent=active?.text?'Duplicar texto':'Añadir texto';
+   muestraTexto();
+  }
+  function actualizarEstilo(k,v){borrador[k]=v;if(active?.text){active[k]=v;actualizar();}muestraTexto();}
+  fontSelect.onchange=async()=>{
+   const id=fontSelect.value,objetivo=active,req=++solicitudFuente;const texto=txt.value.trim()||'Mimos';
+   try{await cargarFuente(id,texto);if(closed||recording||req!==solicitudFuente||objetivo!==active)return;actualizarEstilo('fuente',id);}
+   catch(e){if(!closed&&req===solicitudFuente){fontSelect.value=borrador.fuente;msg(e.message+' Se mantiene la anterior.');}}
+  };
+  fxSelect.onchange=()=>actualizarEstilo('efecto',fxSelect.value);
+  color.oninput=()=>actualizarEstilo('color',color.value);
+  secondary.oninput=()=>actualizarEstilo('secundario',secondary.value);
+  opacity.oninput=()=>actualizarEstilo('opacidad',+opacity.value/100);
+  animation.onchange=()=>actualizarEstilo('animacion',animation.value);
+  txt.oninput=()=>{if(active?.text&&txt.value.trim()){active.text=txt.value.trim();actualizar();}muestraTexto();};
+  layerSelect.onchange=()=>{active=layerSelect.value===''?null:objects[+layerSelect.value];solicitudFuente++;sync();};
+  const textRow=h('section',{class:'mimo-media-text-panel'},h('h3',{},'Texto y estilo'),editLabel,txt,muestra,
+   campo('Tipografía',fontSelect),campo('Efecto',fxSelect),h('div',{class:'mimo-media-colors'},campo('Texto',color),campo('Efecto',secondary)),campo('Opacidad',opacity),video?campo('Animación',animation):null,
+   h('div',{class:'mimo-media-inline'},addText,nuevoTexto));
+  sync();
   function pos(e){const r=canvas.getBoundingClientRect();return{x:limitar((e.clientX-r.left)/r.width,0,1),y:limitar((e.clientY-r.top)/r.height,0,1)};}
-  canvas.onpointerdown=e=>{if(recording)return;const p=pos(e);const o=[...objects].reverse().find(o=>Math.abs(o.x-p.x)<Math.max(.07,o.size*canvas.height/canvas.width/2)&&Math.abs(o.y-p.y)<Math.max(.07,o.size*canvas.width/canvas.height/2));if(!o)return;active=o;drag={o,dx:o.x-p.x,dy:o.y-p.y};canvas.setPointerCapture(e.pointerId);sync();};
+  canvas.onpointerdown=e=>{if(recording)return;const p=pos(e);const o=[...objects].reverse().find(o=>{const s=o.size*Math.min(canvas.width,canvas.height);let dx=(p.x-o.x)*canvas.width,dy=(p.y-o.y)*canvas.height;const a=-o.angle*Math.PI/180,x=dx*Math.cos(a)-dy*Math.sin(a),y=dx*Math.sin(a)+dy*Math.cos(a);ctx.save();const m=o.text?medirTexto(ctx,o,s,canvas.width*.85):{width:s,height:s};ctx.restore();return Math.abs(x)<Math.max(15,m.width/2+s*.15)&&Math.abs(y)<Math.max(15,m.height/2+s*.15);});if(!o)return;active=o;solicitudFuente++;drag={o,dx:o.x-p.x,dy:o.y-p.y};canvas.setPointerCapture(e.pointerId);sync();};
   canvas.onpointermove=e=>{if(!drag)return;const p=pos(e);drag.o.x=limitar(p.x+drag.dx,0,1);drag.o.y=limitar(p.y+drag.dy,0,1);actualizar();};
   canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;};
   const auto=btn('✨ Mejorar luz',()=>{try{if(video)drawBase();const data=baseCtx.getImageData(0,0,base.width,base.height).data;let sum=0,n=0;for(let i=0;i<data.length;i+=64){sum+=.2126*data[i]+.7152*data[i+1]+.0722*data[i+2];n++;}params=[limitar((135-sum/n)/255,-.18,.24),.08,.08,0,0,0];fselect.value='0';cambiarFiltro();msg('Ajuste automático de iluminación aplicado.');}catch(e){msg('No se pudo analizar el archivo.');}});
@@ -223,13 +331,14 @@ export async function editarMedio(file){
     for(const el of controls.querySelectorAll('button,input,select'))el.disabled=true;
     try{
      msg(video?'Exportando en tu dispositivo. Mantené esta pantalla abierta…':'Preparando imagen…');
+     await Promise.all(objects.filter(o=>o.text).map(o=>cargarFuente(o.fuente,o.text)));if(closed)return;
      render();let b=video?await exportVideo():await blobCanvas(canvas);
      if(closed)return;
      if(video&&b.type==='video/webm'){const fix=await cargarScript('npm/fix-webm-duration@1.0.6/fix-webm-duration.js','ysFixWebmDuration');b=await new Promise((ok,fail)=>{const timer=setTimeout(()=>fail(Error('No se pudo corregir la duración WebM.')),12000);fix(b,source.duration*1000,result=>{clearTimeout(timer);ok(result);},{logger:false});});}
      if(closed)return;const type=b.type==='video/mp4'?'mp4':video?'webm':'jpg';const f=fileFinal(b,file.name.replace(/\.[^.]+$/,'')+'-mimos.'+type);validarArchivo(f,!video);finish(f);
     }catch(e){if(closed)return;msg(e.message+' Podés cancelar y conservar el original.');if(video){save.disabled=true;source.pause();cancelAnimationFrame(anim);stream?.getTracks().forEach(t=>t.stop());audio?.close().catch(()=>{});}else{save.disabled=false;for(const el of controls.querySelectorAll('button,input,select'))el.disabled=false;sync();}recording=false;}
    },{class:'btn mimo-media-apply'});
-   const controls=h('div',{class:'mimo-media-controls'},playback,campo('Filtro',fselect),ajustes,h('div',{class:'mimo-media-inline'},auto,smart),campo('Colección',packSelect),packNotice,packGrid,textRow,campo('Tamaño',size),campo('Giro',rotate),remove);
+   const controls=h('div',{class:'mimo-media-controls'},playback,campo('Filtro',fselect),ajustes,h('div',{class:'mimo-media-inline'},auto,smart),campo('Colección',packSelect),packNotice,packGrid,textRow,campo('Elemento',layerSelect),campo('Tamaño',size),campo('Giro',rotate),remove);
    dialog=h('dialog',{class:'mimo-media-dialog','aria-label':'Editar multimedia'},h('div',{class:'mimo-media-head'},h('h2',{},video?'Editar video':'Editar foto'),cancel),canvas,controls,status,h('p',{class:'mimo-media-status'},video?'La exportación editada está limitada a 30 segundos. Se mantiene el archivo original si cancelás.':'La foto editada se exporta como JPEG; los GIF pierden animación.'),h('a',{href:'./licencias-multimedia.html',target:'_blank',rel:'noopener'},'Licencias y créditos'),save);
    dialog.addEventListener('cancel',e=>{e.preventDefault();finish(null);});document.body.append(dialog);dialog.showModal();render();
    // Carga perezosa: el editor básico funciona aunque el CDN no responda.

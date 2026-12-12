@@ -13,3 +13,6 @@ En navegador real, con cuenta y datos ficticios en backend de pruebas, sin tocar
 4. Videos con/sin audio, MP4/WebM, duración 5 y 30 s, video de >30 s debe ofrecer cancelar. Revisar audio, duración, reproducción, relación de aspecto y subida; no publicar pruebas en datos reales.
 5. Probar Chrome Android, Safari iOS y escritorio, falla CDN, falla modelo y cancelación durante exportación. Si el navegador no exporta, el original queda disponible.
 6. Revisar almacenamiento, rendimiento, dependencias, licencias y privacidad; confirmar que no hay carga de medios a dominios externos. No fusionar hasta verificar.
+
+## v30.1.2: texto creativo
+11 estilos tipográficos (8 familias OFL, 3 genéricas), 9 efectos, dos colores, opacidad, edición y selección de capas. Video: tres animaciones y opción fija. Texto y stickers se dibujan en Canvas con el mismo motor de previsualización/exportación; Konva se mantiene para composiciones sin texto. Tipografías descargadas de Google Fonts. Comprobar en Android/iOS colores, acentos, carga de fuentes, animación, selección y exportación; aún no hay prueba en navegador real.
