@@ -27,15 +27,17 @@ export const FILTROS=[
 ];
 const ICONOS=[['🐶','Perro','1f436'],['🐱','Gato','1f431'],['🐕','Perrito','1f415'],['🐈','Gatito','1f408'],['🐾','Huellas','1f43e'],['🐰','Conejo','1f430'],['🐹','Hámster','1f439'],['🐦','Pájaro','1f426'],['🦜','Loro','1f99c'],['🐢','Tortuga','1f422'],['🐟','Pez','1f41f'],['🦴','Hueso','1f9b4'],['❤️','Corazón','2764'],['⭐','Estrella','2b50'],['🌈','Arcoíris','1f308'],['🎂','Torta','1f382'],['🎉','Fiesta','1f389'],['🎁','Regalo','1f381'],['👑','Corona','1f451'],['😎','Cool','1f60e'],['😍','Amor','1f60d'],['😂','Risa','1f602'],['🥰','Cariño','1f970'],['🌸','Flor','1f338'],['🏠','Casa','1f3e0'],['💖','Corazón brillante','1f496'],['✨','Brillos','2728'],['🎀','Moño','1f380'],['🦋','Mariposa','1f98b'],['🐝','Abeja','1f41d']];
 const PROPIOS=['patita','corazon','hueso','corona','estrella','adopcion','cumple','mimos'];
+const LOCALES={"noto":["1f436"],"twemoji":["1f436","1f431"],"openmoji":["1f436","1f431"],"fluent":["dog_face"]};
+const asset=(pack,code,ext,remote)=>LOCALES[pack].includes(code)?new URL('./stickers-terceros/'+pack+'/'+code+ext,import.meta.url).href:remote;
 const PACKS={
  'Mimos':PROPIOS.map(x=>({nombre:x,url:new URL('./stickers-mimos/'+x+'.svg',import.meta.url).href})),
  'Emojis':ICONOS.map(([emoji,nombre])=>({emoji,nombre})),
- 'Noto':ICONOS.map(([emoji,nombre,c])=>({emoji,nombre,url:CDN+'gh/googlefonts/noto-emoji@v2.047/png/128/emoji_u'+c+'.png',credito:'Noto Emoji · Google · Apache 2.0'})),
- 'Twemoji':ICONOS.map(([emoji,nombre,c])=>({emoji,nombre,url:CDN+'gh/twitter/twemoji@v14.0.2/assets/svg/'+c+'.svg',credito:'Twemoji · Twitter, Inc. · CC BY 4.0 · creativecommons.org/licenses/by/4.0/'})),
- 'OpenMoji':ICONOS.map(([emoji,nombre,c])=>({emoji,nombre,url:CDN+'npm/openmoji@15.0.0/color/svg/'+c.toUpperCase()+'.svg',credito:'OpenMoji · CC BY-SA 4.0 · creativecommons.org/licenses/by-sa/4.0/'}))
+ 'Noto':ICONOS.map(([emoji,nombre,c])=>({emoji,nombre,url:asset('noto',c,'.png',CDN+'gh/googlefonts/noto-emoji@v2.047/png/128/emoji_u'+c+'.png'),credito:'Noto Emoji · Google · Apache 2.0'})),
+ 'Twemoji':ICONOS.map(([emoji,nombre,c])=>({emoji,nombre,url:asset('twemoji',c,'.svg',CDN+'gh/twitter/twemoji@v14.0.2/assets/svg/'+c+'.svg'),credito:'Twemoji · Twitter, Inc. · CC BY 4.0 · creativecommons.org/licenses/by/4.0/'})),
+ 'OpenMoji':ICONOS.map(([emoji,nombre,c])=>({emoji,nombre,url:asset('openmoji',c,'.svg',CDN+'npm/openmoji@15.0.0/color/svg/'+c.toUpperCase()+'.svg'),credito:'OpenMoji · CC BY-SA 4.0 · creativecommons.org/licenses/by-sa/4.0/'}))
 };
 const FLUENT=[['🐶','Dog face','dog_face'],['🐱','Cat face','cat_face'],['🐾','Paw prints','paw_prints'],['🦴','Bone','bone'],['⭐','Star','star'],['👑','Crown','crown'],['🎂','Birthday cake','birthday_cake'],['🎉','Party popper','party_popper'],['🌈','Rainbow','rainbow'],['🎀','Ribbon','ribbon']];
-PACKS.Fluent=FLUENT.map(([emoji,nombre,c])=>({emoji,nombre,url:CDN+'gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/'+encodeURIComponent(nombre)+'/3D/'+c+'_3d.png',credito:'Fluent Emoji · Microsoft · MIT'}));
+PACKS.Fluent=FLUENT.map(([emoji,nombre,c])=>({emoji,nombre,url:asset('fluent',c,'.png',CDN+'gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/'+encodeURIComponent(nombre)+'/3D/'+c+'_3d.png'),credito:'Fluent Emoji · Microsoft · MIT'}));
 const btn=(t,fn,props={})=>h('button',{type:'button',class:'mimo-media-btn',onclick:fn,...props},t);
 const campo=(t,el)=>h('label',{class:'mimo-media-campo'},t,el);
 const cargarImagen=url=>new Promise((ok,fail)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>fail(Error('No se pudo cargar el sticker.'));i.src=url;});
