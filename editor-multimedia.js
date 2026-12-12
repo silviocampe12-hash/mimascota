@@ -94,6 +94,40 @@ const PACKS={
 };
 const FLUENT=[['🐶','Dog face','dog_face'],['🐱','Cat face','cat_face'],['🐾','Paw prints','paw_prints'],['🦴','Bone','bone'],['⭐','Star','star'],['👑','Crown','crown'],['🎂','Birthday cake','birthday_cake'],['🎉','Party popper','party_popper'],['🌈','Rainbow','rainbow'],['🎀','Ribbon','ribbon']];
 PACKS.Fluent=FLUENT.map(([emoji,nombre,c])=>({emoji,nombre,url:asset('fluent',c,'.png',CDN+'gh/microsoft/fluentui-emoji@1ffb34c752ecf5d402f04cfb4b392c77f57c54bc/assets/'+encodeURIComponent(nombre)+'/3D/'+c+'_3d.png'),credito:'Fluent Emoji · Microsoft · MIT'}));
+// Animados: archivos oficiales bajo demanda. No se descargan bibliotecas completas.
+const NOTO_ANIM=[['🐶','Perro','1f436'],['🐱','Gato','1f431'],['🐕','Perrito','1f415'],['🐈','Gatito','1f408'],['🐾','Huellas','1f43e'],['🐰','Conejo','1f430'],['🐦','Pájaro','1f426'],['🐢','Tortuga','1f422'],['🦋','Mariposa','1f98b'],['🐝','Abeja','1f41d'],['🐟','Pez','1f41f'],['🦴','Hueso','1f9b4'],['❤️','Corazón','2764'],['💓','Latido','1f493'],['💖','Corazón brillante','1f496'],['⭐','Estrella','2b50'],['✨','Brillos','2728'],['🎉','Fiesta','1f389'],['🎊','Confeti','1f38a'],['😍','Amor','1f60d'],['😂','Risa','1f602'],['🥰','Cariño','1f970'],['😻','Gato enamorado','1f63b'],['😹','Gato riendo','1f639']];
+PACKS['Noto animados']=NOTO_ANIM.map(([emoji,nombre,c])=>({emoji,nombre,animado:true,tipo:'image/webp',url:'https://fonts.gstatic.com/s/e/notoemoji/latest/'+c+'/512.webp',alternativa:'https://fonts.gstatic.com/s/e/notoemoji/latest/'+c+'/512.gif',credito:'Noto Animated Emoji · Google · CC BY 4.0 · creativecommons.org/licenses/by/4.0/ · adaptado'}));
+const FLUENT_ANIM=[['🐱','Gato','Cat face','cat_face'],['💓','Latido','Beating heart','beating_heart'],['🦋','Mariposa','Butterfly','butterfly'],['🎂','Cumpleaños','Birthday cake','birthday_cake']];
+PACKS['Fluent animados']=FLUENT_ANIM.map(([emoji,nombre,dir,c])=>({emoji,nombre,animado:true,tipo:'image/png',url:'https://media.githubusercontent.com/media/microsoft/fluentui-emoji-animated/main/assets/'+encodeURIComponent(dir)+'/animated/'+c+'_animated.png',credito:'Fluent Emoji Animated · Microsoft · MIT'}));
+// Se decodifican fotogramas reales: drawImage(HTMLImageElement) solo no preserva la animación.
+async function cargarAnimado(item){
+ if(typeof ImageDecoder!=='function')throw Error('Este navegador no permite editar stickers animados. Probá con Chrome o Edge actualizado.');
+ let ultimo;
+ for(const [url,type] of [[item.url,item.tipo],...(item.alternativa?[[item.alternativa,'image/gif']]:[])]){
+  let decoder,frames=[];
+  try{
+   if(!await ImageDecoder.isTypeSupported(type))throw Error('Formato animado no compatible.');
+   const res=await fetch(url,{mode:'cors',credentials:'omit',signal:AbortSignal.timeout(20000)});
+   if(!res.ok)throw Error('No se pudo descargar la animación.');
+   const data=await res.arrayBuffer();if(!data.byteLength||data.byteLength>15*1024*1024)throw Error('Animación demasiado pesada.');
+   decoder=new ImageDecoder({data,type,preferAnimation:true});
+   await decoder.tracks.ready;const n=decoder.tracks.selectedTrack?.frameCount||0;
+   if(n<2||n>240)throw Error('El recurso no contiene una animación compatible.');
+   const tmp=document.createElement('canvas');tmp.width=tmp.height=160;const c=tmp.getContext('2d');
+   let total=0;
+   for(let i=0;i<n;i++){
+    const {image}=await decoder.decode({frameIndex:i});
+    try{const delay=Math.max(20,Math.min(2000,(image.duration||100000)/1000));c.clearRect(0,0,160,160);c.drawImage(image,0,0,160,160);frames.push({img:await createImageBitmap(tmp),fin:total+=delay});}finally{image.close();}
+   }
+   return {frames,total};
+  }catch(e){ultimo=e;frames.forEach(f=>f.img.close());}finally{decoder?.close();}
+ }
+ throw ultimo||Error('Animación no disponible.');
+}
+function cuadroAnimado(a,ms){
+ const t=((ms%a.total)+a.total)%a.total;return (a.frames.find(f=>f.fin>t)||a.frames[0]).img;
+}
+const liberarAnimado=o=>o?.animado?.frames.forEach(f=>f.img.close());
 const btn=(t,fn,props={})=>h('button',{type:'button',class:'mimo-media-btn',onclick:fn,...props},t);
 const campo=(t,el)=>h('label',{class:'mimo-media-campo'},t,el);
 const cargarImagen=url=>new Promise((ok,fail)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>fail(Error('No se pudo cargar el sticker.'));i.src=url;});
@@ -112,11 +146,12 @@ async function detectarMascota(canvas){
  const d=await detectorProm;
  return d.detect(canvas).detections.find(x=>x.categories.some(c=>['dog','cat','bird','horse','sheep','cow'].includes(c.categoryName.toLowerCase())))?.boundingBox;
 }
-export async function editarMedio(file){
+export async function editarMedio(file,{permitirFotoAnimada=true}={}){
  validarArchivo(file);
  const video=file.type.startsWith('video/');
  const url=URL.createObjectURL(file);
  let source,dialog,stage,anim=0,closed=false,recording=false,recorder,audio,stream,abortRender;
+ let inicioClip=null,cargandoAnimados=0;const tieneAnimados=()=>objects.some(o=>o.animado);const tiempoAnimado=()=>recording&&video?(source.currentTime||0)*1000:inicioClip!==null?performance.now()-inicioClip:performance.now();
  let overlayCanvas,engine=null,photoEngine=null,active=null,objects=[],params=[0,0,0,0,0,0],brightness=0,contrast=0,saturation=0,drag=null;
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
  const base=document.createElement('canvas'),baseCtx=base.getContext('2d',{willReadFrequently:true});
@@ -144,7 +179,8 @@ export async function editarMedio(file){
   for(const o of objects){
    const x=o.x*canvas.width,y=o.y*canvas.height,s=o.size*Math.min(canvas.width,canvas.height);
    target.save();target.translate(x,y);target.rotate(o.angle*Math.PI/180);
-   if(o.img)target.drawImage(o.img,-s/2,-s/2,s,s);
+   if(o.animado)target.drawImage(cuadroAnimado(o.animado,tiempoAnimado()),-s/2,-s/2,s,s);
+   else if(o.img)target.drawImage(o.img,-s/2,-s/2,s,s);
    else if(o.text)dibujarTexto(target,o,s,canvas.width*.85,video?(recording||!source.paused?(source.currentTime||0):Math.max(1,source.currentTime||0)):1);
    else{target.font=Math.round(s)+'px sans-serif';target.textAlign='center';target.textBaseline='middle';target.fillStyle='#fff';target.fillText(o.emoji,0,0,canvas.width*.85);}
    target.restore();
@@ -152,7 +188,7 @@ export async function editarMedio(file){
  }
  function rebuildOverlay(){
   overlayCanvas=null;
-  if(!engine||objects.some(o=>o.text))return; // Texto y stickers conservan orden y aspecto con el mismo Canvas al exportar.
+  if(!engine||objects.some(o=>o.text||o.animado))return; // Texto y stickers conservan orden y aspecto con el mismo Canvas al exportar.
   try{
    if(!stage)stage=new engine.Stage({container:document.createElement('div'),width:canvas.width,height:canvas.height});
    stage.destroyChildren();const layer=new engine.Layer({listening:false});stage.add(layer);
@@ -187,13 +223,13 @@ export async function editarMedio(file){
   credit();
  }
  function cambiarFiltro(){if(!video)cachedPhoto=fotoFabric(combined());render();}
- function actualizar(){rebuildOverlay();render();}
- function loop(){render();if(!closed&&video&&!source.paused)anim=requestAnimationFrame(loop);}
+ function actualizar(){rebuildOverlay();loop();}
+ function loop(){if(anim)cancelAnimationFrame(anim);anim=0;render();if(!closed&&(tieneAnimados()||video&&!source.paused||inicioClip!==null))anim=requestAnimationFrame(loop);}
  function limpiar(){
   if(closed)return;closed=true;cancelAnimationFrame(anim);if(abortRender)abortRender();
   if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(t=>t.stop());audio?.close().catch(()=>{});
   if(video&&source){source.pause();source.removeAttribute('src');source.load();}
-  if(!video&&source?.close)source.close();stage?.destroy();URL.revokeObjectURL(url);dialog?.remove();
+  objects.forEach(liberarAnimado);if(!video&&source?.close)source.close();stage?.destroy();URL.revokeObjectURL(url);dialog?.remove();
  }
  try{
   if(video){
@@ -222,17 +258,26 @@ export async function editarMedio(file){
   function sync(){size.disabled=rotate.disabled=remove.disabled=!active;if(active){size.value=Math.round(active.size*100);rotate.value=active.angle;}syncTexto();}
   size.oninput=()=>{if(active){active.size=+size.value/100;actualizar();}};
   rotate.oninput=()=>{if(active){active.angle=+rotate.value;actualizar();}};
-  const remove=btn('Quitar seleccionado',()=>{objects=objects.filter(o=>o!==active);active=objects.at(-1)||null;sync();actualizar();});
+  const remove=btn('Quitar seleccionado',()=>{liberarAnimado(active);objects=objects.filter(o=>o!==active);active=objects.at(-1)||null;sync();actualizar();});
   function add(o){if(objects.length>=16){msg('Hasta 16 elementos por archivo.');return null;}active={x:.5,y:.5,size:.22,angle:0,...o};objects.push(active);sync();actualizar();return active;}
   function populate(){
    const k=packSelect.value;packGrid.replaceChildren();
-   packNotice.textContent=k==='OpenMoji'?'CC BY-SA 4.0: las adaptaciones del gráfico mantienen esta licencia. El crédito se incorpora al resultado.':k==='Twemoji'?'CC BY 4.0: se incorpora atribución en el resultado.':k==='Noto'||k==='Fluent'?'Recursos de terceros: ver licencias al pie.':'';
+   packNotice.textContent=k.endsWith('animados')?'Stickers con movimiento. '+(!video?(permitirFotoAnimada?'La foto se exporta como clip de 6 segundos.':'Para animar una foto, seleccioná una sola imagen.'):'El movimiento se conserva en el video.')+' Créditos incluidos.':k==='OpenMoji'?'CC BY-SA 4.0: las adaptaciones del gráfico mantienen esta licencia. El crédito se incorpora al resultado.':k==='Twemoji'?'CC BY 4.0: se incorpora atribución en el resultado.':k==='Noto'||k==='Fluent'?'Recursos de terceros: ver licencias al pie.':'';
    for(const item of PACKS[k]){
     const image=item.url?h('img',{src:item.url,alt:item.nombre,loading:'lazy',crossorigin:'anonymous'}):null;
     if(image)image.onerror=()=>{image.replaceWith(document.createTextNode(item.emoji||item.nombre));};
     packGrid.append(btn(image||item.emoji,async()=>{
-      try{if(item.url){const img=await cargarImagen(item.url);if(!closed)add({img,credito:item.credito});}else add({emoji:item.emoji});}
-      catch(e){msg('No se pudo descargar este recurso. Probá con Emojis o Mimos.');}
+      try{
+       if(recording||closed)return;
+       if(item.animado){
+        if(!video&&!permitirFotoAnimada)throw Error('Seleccioná una sola foto para convertirla en un clip animado.');
+        if(objects.length>=16||objects.filter(o=>o.animado).length+cargandoAnimados>=4)throw Error('Hasta cuatro stickers animados por archivo.');
+        cargandoAnimados++;msg('Cargando sticker animado…');
+        let animado;try{animado=await cargarAnimado(item);}finally{cargandoAnimados--;}
+        if(closed||recording||!add({animado,emoji:item.emoji,credito:item.credito})){liberarAnimado({animado});return;}
+        msg('Sticker animado agregado. Podés moverlo, girarlo y cambiar su tamaño.');
+       }else if(item.url){const img=await cargarImagen(item.url);if(!closed&&!recording)add({img,credito:item.credito});}else add({emoji:item.emoji});
+      }catch(e){if(!closed)msg(e.message||'No se pudo cargar el sticker.');}
     },{'aria-label':item.nombre,title:item.nombre}));
    }
   }
@@ -302,7 +347,7 @@ export async function editarMedio(file){
   const auto=btn('✨ Mejorar luz',()=>{try{if(video)drawBase();const data=baseCtx.getImageData(0,0,base.width,base.height).data;let sum=0,n=0;for(let i=0;i<data.length;i+=64){sum+=.2126*data[i]+.7152*data[i+1]+.0722*data[i+2];n++;}params=[limitar((135-sum/n)/255,-.18,.24),.08,.08,0,0,0];fselect.value='0';cambiarFiltro();msg('Ajuste automático de iluminación aplicado.');}catch(e){msg('No se pudo analizar el archivo.');}});
   if(video&&!supportsFilter)auto.disabled=true;
   const smart=btn('🐾 Detectar mascota',async()=>{smart.disabled=true;msg('Cargando detector local de animales…');try{if(video)drawBase();const b=await detectarMascota(base);if(closed)return;if(!b){msg('No se detectó una mascota con suficiente confianza.');return;}const img=await cargarImagen(PACKS.Mimos.find(x=>x.nombre==='corona').url);if(closed)return;add({img,x:limitar((b.originX+b.width/2)/base.width,0,1),y:limitar((b.originY-b.height*.06)/base.height,.06,.94),size:limitar(b.width/base.width*.35,.09,.33)});msg('Corona ubicada sobre el animal. Ajustala a mano si hace falta. No sigue la cara.');}catch(e){if(!closed)msg('Detector no disponible en este dispositivo. Podés poner la corona manualmente.');}finally{smart.disabled=false;}});
-  const playback=video?btn('▶ Previsualizar',async()=>{if(recording)return;if(source.paused){try{await source.play();loop();playback.textContent='Pausar';}catch(e){msg('No se pudo reproducir.');}}else{source.pause();cancelAnimationFrame(anim);playback.textContent='▶ Previsualizar';}}):null;
+  const playback=video?btn('▶ Previsualizar',async()=>{if(recording)return;if(source.paused){try{await source.play();loop();playback.textContent='Pausar';}catch(e){msg('No se pudo reproducir.');}}else{source.pause();loop();playback.textContent='▶ Previsualizar';}}):null;
   if(video)source.onended=()=>{if(!recording&&playback)playback.textContent='▶ Previsualizar';};
   async function exportVideo(){
    if(!window.MediaRecorder||!canvas.captureStream||!window.AudioContext)throw Error('Este navegador no permite exportar videos editados. Conservá el original.');
@@ -328,19 +373,41 @@ export async function editarMedio(file){
     render();recorder.start(500);source.play().then(loop).catch(error);
    });
   }
+  const duracionFotoAnimada=6;
+  async function exportFotoAnimada(){
+   if(!window.MediaRecorder||!canvas.captureStream)throw Error('Este navegador no permite crear clips animados.');
+   const mime=['video/mp4','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));
+   if(!mime)throw Error('No hay un formato de video compatible.');
+   const salida=document.createElement('canvas'),escala=Math.min(1,720/Math.max(canvas.width,canvas.height));
+   salida.width=Math.max(2,Math.round(canvas.width*escala/2)*2);salida.height=Math.max(2,Math.round(canvas.height*escala/2)*2);
+   const dest=salida.getContext('2d');stream=salida.captureStream(24);
+   recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1800000});
+   return new Promise((ok,fail)=>{
+    const chunks=[];let raf=0,timer=0,done=false;
+    const terminar=(err,b)=>{if(done)return;done=true;cancelAnimationFrame(raf);clearTimeout(timer);inicioClip=null;abortRender=null;stream?.getTracks().forEach(t=>t.stop());if(recorder.state==='recording')recorder.stop();err?fail(err):ok(b);};
+    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+    recorder.onerror=()=>terminar(Error('No se pudo grabar el clip animado.'));
+    recorder.onstop=()=>{const type=recorder.mimeType.startsWith('video/mp4')?'video/mp4':'video/webm';const b=new Blob(chunks,{type});terminar(b.size?null:Error('Clip vacío.'),b);};
+    abortRender=()=>terminar(Error('Exportación cancelada.'));
+    inicioClip=performance.now();
+    const tick=()=>{if(done||closed)return;render();dest.drawImage(canvas,0,0,salida.width,salida.height);if(performance.now()-inicioClip>=duracionFotoAnimada*1000){if(recorder.state==='recording')recorder.stop();return;}raf=requestAnimationFrame(tick);};
+    render();dest.drawImage(canvas,0,0,salida.width,salida.height);recorder.start(250);raf=requestAnimationFrame(tick);
+    timer=setTimeout(()=>terminar(Error('Se agotó el tiempo de exportación.')),16000);
+   });
+  }
   return await new Promise(resolve=>{
    const finish=f=>{limpiar();resolve(f);};
    const cancel=btn('Cancelar',()=>finish(null));
    const save=btn('Aplicar cambios',async()=>{
-    if(recording)return;recording=true;save.disabled=true;
+    if(recording)return;if(cargandoAnimados){msg('Esperá a que termine de cargar el sticker.');return;}recording=true;save.disabled=true;
     for(const el of controls.querySelectorAll('button,input,select'))el.disabled=true;if(playback)playback.disabled=true;
     try{
-     msg(video?'Exportando en tu dispositivo. Mantené esta pantalla abierta…':'Preparando imagen…');
+     const clip=video||tieneAnimados();msg(clip?'Exportando en tu dispositivo. Mantené esta pantalla abierta…':'Preparando imagen…');
      await Promise.all(objects.filter(o=>o.text).map(async o=>{try{await cargarFuente(o.fuente,o.text);}catch{ o.fuente='sistema'; }}));if(closed)return;
-     render();let b=video?await exportVideo():await blobCanvas(canvas);
+     render();let b=video?await exportVideo():clip?await exportFotoAnimada():await blobCanvas(canvas);
      if(closed)return;
-     if(video&&b.type==='video/webm'){const fix=await cargarScript('npm/fix-webm-duration@1.0.6/fix-webm-duration.js','ysFixWebmDuration');b=await new Promise((ok,fail)=>{const timer=setTimeout(()=>fail(Error('No se pudo corregir la duración WebM.')),12000);fix(b,source.duration*1000,result=>{clearTimeout(timer);ok(result);},{logger:false});});}
-     if(closed)return;const type=b.type==='video/mp4'?'mp4':video?'webm':'jpg';const f=fileFinal(b,file.name.replace(/\.[^.]+$/,'')+'-mimos.'+type);validarArchivo(f,!video);finish(f);
+     if(clip&&b.type==='video/webm'){const fix=await cargarScript('npm/fix-webm-duration@1.0.6/fix-webm-duration.js','ysFixWebmDuration');b=await new Promise((ok,fail)=>{const timer=setTimeout(()=>fail(Error('No se pudo corregir la duración WebM.')),12000);fix(b,(video?source.duration:duracionFotoAnimada)*1000,result=>{clearTimeout(timer);ok(result);},{logger:false});});}
+     if(closed)return;const type=b.type==='video/mp4'?'mp4':clip?'webm':'jpg';const f=fileFinal(b,file.name.replace(/\.[^.]+$/,'')+'-mimos.'+type);validarArchivo(f,!clip);finish(f);
     }catch(e){if(closed)return;msg(e.message+' Podés cancelar y conservar el original.');if(video){save.disabled=true;source.pause();cancelAnimationFrame(anim);stream?.getTracks().forEach(t=>t.stop());audio?.close().catch(()=>{});}else{save.disabled=false;for(const el of controls.querySelectorAll('button,input,select'))el.disabled=false;sync();}recording=false;}
    },{class:'btn mimo-media-apply'});
    const panels=[
@@ -357,7 +424,7 @@ export async function editarMedio(file){
    mostrarPanel(0);
    const stageBox=h('div',{class:'mimo-media-stage'},canvas,playback);
    const workspace=h('div',{class:'mimo-media-workspace'},stageBox,controls);
-   const footer=h('div',{class:'mimo-media-footer'},status,h('small',{},video?'Video editado: hasta 30 s.':'Salida JPEG.'),h('a',{href:'./licencias-multimedia.html',target:'_blank',rel:'noopener'},'Licencias'),save);
+   const footer=h('div',{class:'mimo-media-footer'},status,h('small',{},video?'Video editado: hasta 30 s.':'JPEG o clip de 6 s con stickers animados.'),h('a',{href:'./licencias-multimedia.html',target:'_blank',rel:'noopener'},'Licencias'),save);
    dialog=h('dialog',{class:'mimo-media-dialog','aria-label':'Editar multimedia'},h('div',{class:'mimo-media-head'},h('h2',{},video?'Editar video':'Editar foto'),cancel),workspace,footer);
    dialog.addEventListener('cancel',e=>{e.preventDefault();finish(null);});document.body.append(dialog);dialog.showModal();render();
    // Carga perezosa: el editor básico funciona aunque el CDN no responda.
