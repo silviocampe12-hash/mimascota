@@ -36,7 +36,9 @@ function imagenIlustrada(cat,id,estilo,primario,secundario){
  const familia=nueva?'naranja':estilo==='clasico'?'clasico-ilustrado':estilo==='lapiz'?'lapiz-ilustrado':'';
  if(!nueva&&!ILUSTRACIONES[familia]?.[cat]?.includes(id))return null;
  const url='./Imágenes/tiendas/'+familia+'/'+cat+'/'+id+'.webp?v=1';
- const im=document.createElement('img');im.className='paseo-pieza pieza-'+cat+' pieza-ilustrada';im.alt='';im.decoding='async';im.dataset.piezaId=id;
+ const im=document.createElement('img');im.className='paseo-pieza pieza-'+cat+' pieza-ilustrada';im.alt='';im.decoding='async';im.dataset.piezaId=id;im.dataset.familia=familia;
+ const cortes={vidrieras:{recta:.365,doble:.365,mirador:.31},puertas:{vidrio:.325,madera:.325,doble:.31,acogedora:.31}};
+ if(nueva&&cortes[cat]?.[id])im.dataset.recorteToldo=String(cortes[cat][id]);
  // La combinación terracota inicial usa los colores de las láminas sin modificaciones.
  const p=hex(primario)&&primario!==(nueva?'#ff922e':'#a9573e')?primario:'',s=hex(secundario)&&secundario!==(nueva?'#fce2be':'#f2c8a5')?secundario:'';
  const clave=url+'|'+p+'|'+s;
