@@ -330,3 +330,81 @@ nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publ
 #vista .paseo-kit[data-estilo="clasico"]>.paseo-fachada{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
 #vista .paseo-kit[data-estilo="clasico"] .paseo-kit-exhibicion{bottom:13%;left:10%;right:10%;height:32%;align-items:end}
 #vista .paseo-kit[data-estilo="clasico"] .paseo-exhibicion :is(img,svg){max-height:40px}
+
+/* Fachadas adaptables: relación de aspecto original, misma geometría en móvil y PC.
+   Los controles de ancho y alto son límites proporcionales, no deformación de la imagen. */
+#vista .paseo-comercial,#vista .paseo-contenido,#vista .paseo-resultados{min-width:0;max-width:100%}
+#vista .paseo-avenida{justify-items:center;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr))}
+#vista .paseo-local.paseo-kit{width:100%;max-width:340px;min-width:0;margin-inline:auto;container-type:inline-size;--pc-cartel-escala:1;--pc-toldo-escala:1}
+#vista .paseo-kit[data-alto-cartel="35"]{--pc-cartel-escala:0.77778}
+#vista .paseo-kit[data-alto-cartel="40"]{--pc-cartel-escala:0.88889}
+#vista .paseo-kit[data-alto-cartel="45"]{--pc-cartel-escala:1.00000}
+#vista .paseo-kit[data-alto-cartel="50"]{--pc-cartel-escala:1.11111}
+#vista .paseo-kit[data-alto-cartel="55"]{--pc-cartel-escala:1.22222}
+#vista .paseo-kit[data-alto-cartel="60"]{--pc-cartel-escala:1.33333}
+#vista .paseo-kit[data-alto-cartel="65"]{--pc-cartel-escala:1.44444}
+#vista .paseo-kit[data-alto-cartel="70"]{--pc-cartel-escala:1.55556}
+#vista .paseo-kit[data-alto-cartel="75"]{--pc-cartel-escala:1.66667}
+#vista .paseo-kit[data-alto-cartel="80"]{--pc-cartel-escala:1.77778}
+#vista .paseo-kit[data-alto-toldo="15"]{--pc-toldo-escala:0.60000}
+#vista .paseo-kit[data-alto-toldo="20"]{--pc-toldo-escala:0.80000}
+#vista .paseo-kit[data-alto-toldo="25"]{--pc-toldo-escala:1.00000}
+#vista .paseo-kit[data-alto-toldo="30"]{--pc-toldo-escala:1.20000}
+#vista .paseo-kit[data-alto-toldo="35"]{--pc-toldo-escala:1.40000}
+#vista .paseo-kit[data-alto-toldo="40"]{--pc-toldo-escala:1.60000}
+#vista .paseo-kit[data-alto-toldo="45"]{--pc-toldo-escala:1.80000}
+#vista .paseo-kit[data-alto-toldo="50"]{--pc-toldo-escala:2.00000}
+#vista .paseo-kit[data-alto-toldo="55"]{--pc-toldo-escala:2.20000}
+#vista .paseo-kit>.paseo-cartel-kit{--pc-ratio:3.333333;width:min(var(--pc-cartel-ancho),calc(22cqw * var(--pc-cartel-escala) * var(--pc-ratio)));height:auto;min-height:0;aspect-ratio:var(--pc-ratio);margin:0 auto -1px}
+#vista .paseo-kit>.paseo-toldo-kit{--pc-ratio:3.529412;width:min(var(--pc-toldo-ancho),calc(27cqw * var(--pc-toldo-escala) * var(--pc-ratio)));height:auto;min-height:0;aspect-ratio:var(--pc-ratio);margin:0 auto -1px;clip-path:none}
+#vista .paseo-kit>.paseo-toldo-kit>.paseo-pieza{position:absolute;inset:0}
+#vista .paseo-kit :is(.paseo-cartel-kit,.paseo-toldo-kit)>.pieza-ilustrada{object-fit:contain;object-position:center}
+#vista .paseo-kit .paseo-cartel-texto{position:absolute;inset:0;min-width:0;padding:5% 13%;gap:3px}
+#vista .paseo-kit .paseo-cartel-texto strong{font-size:clamp(.62rem,4.1cqw,1.1rem);min-width:0;line-height:1.08}
+#vista .paseo-kit .paseo-cartel-logo{width:clamp(14px,7cqw,28px);height:65%;max-height:28px;object-fit:contain}
+#vista .paseo-kit[data-estilo="clasico"]>.paseo-fachada,#vista .paseo-kit>.paseo-fachada{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:3px;align-items:end;min-height:0;padding:4px 5px 0;border-inline-width:4px}
+#vista .paseo-kit .paseo-vidriera-kit{--pc-ratio:1.466667}
+#vista .paseo-kit .paseo-puerta-kit{--pc-ratio:.625}
+#vista .paseo-kit :is(.paseo-vidriera-kit,.paseo-puerta-kit){min-height:0;height:auto;width:100%;aspect-ratio:var(--pc-ratio);align-self:end}
+#vista .paseo-kit :is(.paseo-vidriera-kit,.paseo-puerta-kit)>.pieza-ilustrada{object-fit:contain}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-cartel-kit:has(>.pieza-ilustrada[data-pieza-id="arco"]){--pc-ratio:2.424242}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-cartel-kit:has(>.pieza-ilustrada[data-pieza-id="cinta"]){--pc-ratio:3.453237}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-cartel-kit:has(>.pieza-ilustrada[data-pieza-id="clasico"]){--pc-ratio:2.944785}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-cartel-kit:has(>.pieza-ilustrada[data-pieza-id="colgante"]){--pc-ratio:2.622951}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-cartel-kit:has(>.pieza-ilustrada[data-pieza-id="liso"]){--pc-ratio:2.857143}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-cartel-kit:has(>.pieza-ilustrada[data-pieza-id="madera"]){--pc-ratio:2.823529}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-cartel-kit:has(>.pieza-ilustrada[data-pieza-id="oval"]){--pc-ratio:2.264151}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-cartel-kit:has(>.pieza-ilustrada[data-pieza-id="redondo"]){--pc-ratio:2.891566}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-toldo-kit:has(>.pieza-ilustrada[data-pieza-id="compacta"]){--pc-ratio:2.696629}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-toldo-kit:has(>.pieza-ilustrada[data-pieza-id="crema"]){--pc-ratio:3.116883}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-toldo-kit:has(>.pieza-ilustrada[data-pieza-id="domo"]){--pc-ratio:2.077922}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-toldo-kit:has(>.pieza-ilustrada[data-pieza-id="ondas"]){--pc-ratio:3.692308}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-toldo-kit:has(>.pieza-ilustrada[data-pieza-id="rayado"]){--pc-ratio:2.500000}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-toldo-kit:has(>.pieza-ilustrada[data-pieza-id="recto"]){--pc-ratio:4.485981}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-toldo-kit:has(>.pieza-ilustrada[data-pieza-id="trapecio"]){--pc-ratio:3.018868}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-toldo-kit:has(>.pieza-ilustrada[data-pieza-id="vintage"]){--pc-ratio:2.981366}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-puerta-kit:has(>.pieza-ilustrada[data-pieza-id="acogedora"]){--pc-ratio:0.923077}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-puerta-kit:has(>.pieza-ilustrada[data-pieza-id="arco"]){--pc-ratio:0.800000}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-puerta-kit:has(>.pieza-ilustrada[data-pieza-id="doble"]){--pc-ratio:0.922912}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-puerta-kit:has(>.pieza-ilustrada[data-pieza-id="madera"]){--pc-ratio:0.818750}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-puerta-kit:has(>.pieza-ilustrada[data-pieza-id="moderna"]){--pc-ratio:0.780172}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-puerta-kit:has(>.pieza-ilustrada[data-pieza-id="vidrio"]){--pc-ratio:0.837500}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-vidriera-kit:has(>.pieza-ilustrada[data-pieza-id="arco"]){--pc-ratio:1.472393}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-vidriera-kit:has(>.pieza-ilustrada[data-pieza-id="doble"]){--pc-ratio:1.600000}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-vidriera-kit:has(>.pieza-ilustrada[data-pieza-id="mirador"]){--pc-ratio:1.660900}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-vidriera-kit:has(>.pieza-ilustrada[data-pieza-id="moderna"]){--pc-ratio:1.771218}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-vidriera-kit:has(>.pieza-ilustrada[data-pieza-id="panelada"]){--pc-ratio:1.839080}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-vidriera-kit:has(>.pieza-ilustrada[data-pieza-id="recta"]){--pc-ratio:1.558442}
+#vista .paseo-kit .paseo-kit-exhibicion{min-height:0;gap:2px}
+#vista .paseo-kit .paseo-exhibicion{min-height:0;min-width:0;gap:1px}
+#vista .paseo-kit .paseo-exhibicion :is(img,svg){min-height:0;max-height:100%;object-fit:contain}
+#vista .paseo-kit .paseo-puerta-kit span{font-size:clamp(.34rem,1.75cqw,.54rem);max-width:90%;overflow:hidden}
+#vista .paseo-kit .paseo-local-pie{min-width:0;padding:8px;gap:5px}
+#vista .paseo-kit .paseo-local-pie>span:first-child{min-width:0;overflow-wrap:anywhere}
+#vista .v301-fachada-preview .v301-preview{width:100%;max-width:340px;min-width:0}
+@media(max-width:600px){
+ #vista .paseo-avenida{grid-template-columns:minmax(0,1fr);padding:clamp(6px,2.5vw,12px);gap:16px}
+ #vista .paseo-local.paseo-kit{max-width:300px}
+ #vista .v301-fachada-preview .v301-preview{max-width:300px}
+}
+@media(max-width:360px){#vista .paseo-local.paseo-kit{max-width:100%}#vista .paseo-kit .paseo-local-pie{padding:6px}}
