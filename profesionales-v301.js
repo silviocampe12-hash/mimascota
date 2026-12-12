@@ -1,6 +1,6 @@
 // v30.1 · Panel de establecimientos y directorio compartido.
 import {h} from './seguridad.js?v=15';
-import {cuentaActual,esAdmin} from './sesion.js?v=99';
+import {cuentaActual,esAdmin} from './sesion.js?v=30.1.6-local';
 import {cargarMascotas} from './mascotas.js?v=80';
 import {reflejarTurnoAgenda} from './agenda-turneros.js?v=80';
 import {fachadaVista,normalizarFachada,FACHADA_OPCIONES,FACHADA_MEDIDAS} from './catalogos.js?v=30.1-fachada7';

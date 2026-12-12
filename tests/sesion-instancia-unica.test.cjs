@@ -15,6 +15,7 @@ test('Todos los módulos que importan sesión comparten la misma instancia',()=>
   }
  }
  assert.ok(imports.includes('perritos-comunitarios.js'));
+ assert.ok(imports.includes('profesionales-v301.js'));
 });
 test('Comunidad y la aplicación comparten la instancia de Huellitas',()=>{
  const a=fs.readFileSync(path.join(root,'aplicacion.js'),'utf8');
