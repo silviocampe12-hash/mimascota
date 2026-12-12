@@ -1,6 +1,6 @@
 import {h} from './seguridad.js?v=15';
 import {directorio,urlFoto} from './servicios-v301-api.js?v=30.1-kit1';
-import {PIEZAS,ESTILOS,FUENTES,COLORES,hex,pieza} from './tiendas-recursos.js?v=2';
+import {PIEZAS,ESTILOS,FUENTES,COLORES,hex,pieza} from './tiendas-recursos.js?v=3';
 const sectores=[['todos','Avenida principal','Todas las vidrieras','✦'],['alimentos','Alimentos','Nutrición y premios','♧'],['accesorios','Accesorios','Paseo, juegos y descanso','◇'],['higiene','Higiene','Cuidado cotidiano','✧'],['salud','Salud y servicios','Espacio para futuros locales','♡']];
 const colores=['terracota','salvia','azul','arena'];
 const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -47,7 +47,7 @@ export function normalizarFachada(f={},colorAlternativo='terracota'){
 }
 export function fachadaVista(l,alEntrar,vistaLuz='auto',logoPreview=''){
  const f=normalizarFachada(l.fachada,l.color),{color,cartel,toldo,materialCartel,materialToldo,materialPared}=f,logo=logoPreview||urlFoto(f.logo),productos=Array.isArray(l.productos)?l.productos:[],destacados=productos.filter(p=>p.destacado),vitrina=(destacados.length?destacados:productos).slice(0,3);
- const [base,claro]=COLORES[color],sec=f.colorSecundario||claro,art=(cat,id,p=base,s=sec)=>pieza(cat,id,f.estilo,p,s);
+ const [base,claro]=f.estilo==='clasico'&&color==='terracota'?['#ff922e','#fce2be']:COLORES[color],sec=f.colorSecundario||claro,art=(cat,id,p=base,s=sec)=>pieza(cat,id,f.estilo,p,s);
  const cartelNodo=h('div',{class:'paseo-cartel paseo-cartel-kit'},art('carteles',cartel,f.colorCartel||base,sec),h('span',{class:'paseo-cartel-texto'},logo?h('img',{class:'paseo-cartel-logo',src:logo,alt:''}):null,h('strong',{},f.textoCartel||l.nombre)));
  if(f.colorTexto)cartelNodo.style.setProperty('--pc-texto-cartel',f.colorTexto);
  const toldoNodo=h('div',{class:'paseo-toldo paseo-toldo-kit','aria-hidden':'true'},art('marquesinas',toldo,f.colorToldo||base,sec));

@@ -321,3 +321,12 @@ nav.mimo-nav:has([data-nav="catalogos"][aria-current="page"]) .mimo-carrera-publ
 #vista .paseo-kit[data-estilo="lapiz"] .paseo-cartel-kit:has(.pieza-ilustrada[data-pieza-id="arco"]) .paseo-cartel-texto{padding-bottom:12%}
 :is(:root[data-tema="oscuro"] #vista .paseo-kit:not([data-vista-luz="dia"]),#vista .paseo-kit[data-vista-luz="noche"])[data-abierto="true"] :is(.paseo-vidriera-kit,.paseo-puerta-kit)>.pieza-ilustrada{filter:brightness(1.05) drop-shadow(0 0 5px #ffbf5266)}
 :is(:root[data-tema="oscuro"] #vista .paseo-kit:not([data-vista-luz="dia"]),#vista .paseo-kit[data-vista-luz="noche"])[data-abierto="false"] :is(.paseo-vidriera-kit,.paseo-puerta-kit)>.pieza-ilustrada{filter:brightness(.35) saturate(.65)}
+
+/* Colección naranja: piezas reales de las siete láminas, no sustitutos vectoriales. */
+#vista .paseo-kit[data-estilo="clasico"] .paseo-cartel-kit:has([data-pieza-id="colgante"]) .paseo-cartel-texto{padding-top:28%;padding-bottom:3%}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-cartel-kit:has([data-pieza-id="arco"]) .paseo-cartel-texto{padding-top:9%;padding-bottom:6%}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-cartel-kit:has([data-pieza-id="cinta"]) .paseo-cartel-texto{padding-inline:19%;padding-bottom:9%}
+#vista .paseo-kit[data-estilo="clasico"] :is(.pieza-vidrieras,.pieza-puertas).pieza-ilustrada{object-fit:contain;object-position:center bottom}
+#vista .paseo-kit[data-estilo="clasico"]>.paseo-fachada{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-kit-exhibicion{bottom:13%;left:10%;right:10%;height:32%;align-items:end}
+#vista .paseo-kit[data-estilo="clasico"] .paseo-exhibicion :is(img,svg){max-height:40px}
