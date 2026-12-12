@@ -4,7 +4,7 @@ import {h} from './seguridad.js?v=15';
 import {sb,resultado} from './supabase.js?v=11';
 import {perfilVisible} from './usuario.js?v=80';
 import {centroCiudad} from './ubicacion.js?v=32';
-import {esAdmin} from './sesion.js?v=30.1.3-admin';
+import {esAdmin} from './sesion.js?v=30.1.4-huellitas';
 
 const tabla='mimo_perritos_comunitarios',novedades='mimo_perritos_novedades',propuestas='mimo_perritos_propuestas';
 const DEMO={pais:'AR',provincia:'Córdoba',ciudad:'Marcos Juárez'};
@@ -102,6 +102,44 @@ function formularioPropuesta(zona,actualizar){
  }},label('Nombre del perro',input('nombre','text')),label('Provincia',input('provincia','text',zona.provincia)),label('Ciudad',input('ciudad','text',zona.ciudad)),label('Barrio (opcional)',input('barrio','text','',{required:false})),label('Historia breve y por qué se considera comunitario',h('textarea',{name:'descripcion',rows:4,minlength:20,maxlength:1000,required:true})),h('button',{type:'submit',class:'btn'},'Enviar propuesta'));
  root.append(form,mensaje);return root;
 }
+// Autorización fresca para moderación: no depende de una variable de sesión en memoria.
+async function verificarModeracionComunitaria(){
+ const data=await resultado(sb.auth.getUser());
+ if(!data?.user?.id)return null;
+ const permiso=await resultado(sb.from('permisos').select('rol').eq('usuario_id',data.user.id).maybeSingle());
+ return permiso?.rol||null;
+}
+function vistaModeracionComunitaria(vigente){
+ const root=h('section',{class:'perritos-pila'});
+ const back=h('a',{href:'#admin',class:'chip'},'← Administración');
+ const status=nota('Comprobando permiso administrativo…');
+ status.setAttribute('role','status');
+ const area=h('div',{class:'perritos-pila'});
+ root.append(back,nota('Moderación comunitaria · v30.1.4'),status,area);
+ let revision=0;
+ async function comprobar(){
+  const n=++revision;
+  status.textContent='Comprobando permiso administrativo…';
+  area.replaceChildren();
+  try{
+   const rol=await verificarModeracionComunitaria();
+   if(n!==revision||!vigente())return;
+   if(!['administrador','superadministrador'].includes(rol)){
+    status.textContent='Acceso no autorizado. Rol de la cuenta actual: '+(rol||'sin permiso administrativo')+'.';
+    area.replaceChildren(btn('Reintentar',comprobar),h('a',{href:'#admin',class:'chip'},'Volver a Administración'));
+    return;
+   }
+   status.textContent='Acceso verificado · '+(rol==='superadministrador'?'Superadministrador':'Administrador');
+   area.replaceChildren(moderacion(()=>{}));
+  }catch(e){
+   if(n!==revision||!vigente())return;
+   status.textContent='No se pudo verificar el permiso: '+(e?.message||'Error de conexión.');
+   area.replaceChildren(btn('Reintentar',comprobar));
+  }
+ }
+ comprobar();
+ return root;
+}
 function moderacion(onDone){
  const root=card(titulo('h2','Propuestas pendientes · administración'),nota('Verificá duplicados y posible propietario antes de aprobar. La revisión de campo no puede automatizarse.'));
  const list=h('div',{},nota('Cargando propuestas…'));root.append(list);
@@ -147,7 +185,7 @@ export function vistaPerritosComunitarios(){
   if(!vigente||!destino.isConnected)return;
   destino.querySelectorAll('.perritos-mapa-contenedor').forEach(el=>{try{el.mimoMapa?.remove();}catch{}});
   const actual=slug();
-  if(actual==='moderacion'){destino.replaceChildren(h('a',{href:'#admin',class:'chip'},'← Administración'),esAdmin()?moderacion(()=>cargar()):nota('Acceso no autorizado.'));return;}
+  if(actual==='moderacion'){destino.replaceChildren(vistaModeracionComunitaria(()=>vigente&&destino.isConnected&&slug()==='moderacion'));return;}
   if(actual&&actual!=='proponer'){const p=perros.find(x=>x.slug===actual);destino.replaceChildren(p?fichaPerro(p,posts,cargar):card(titulo('h2','Perrito no encontrado'),h('a',{href:'#perritos'},'Volver al directorio')));return;}
   const zonas=new Map(perros.map(p=>[p.ciudad_clave,{pais:p.pais,provincia:p.provincia,ciudad:p.ciudad}]));
   if(perfil)zonas.set(claveCiudad(perfil),{pais:perfil.pais,provincia:perfil.provincia,ciudad:perfil.ciudad});
@@ -192,7 +230,7 @@ export function vistaPerritosComunitarios(){
   try{const [d,n]=await Promise.all([leerPerrosComunitarios(),leerNovedadesComunitarias()]);if(!vigente)return;perros=d;posts=n;dibujar();}
   catch(err){if(vigente)destino.replaceChildren(card(titulo('h2','No se pudo abrir Huellitas del barrio'),nota(err.message),btn('Reintentar',cargar)));}
  }
- cargar();
+ if(slug()==='moderacion'){destino.replaceChildren(vistaModeracionComunitaria(()=>vigente&&destino.isConnected&&slug()==='moderacion'));}else cargar();
  root.limpiar=()=>{vigente=false;destino.querySelectorAll('.perritos-mapa-contenedor').forEach(el=>{try{el.mimoMapa?.remove();}catch{}});};
  limpiarAnterior=root.limpiar;
  return root;
