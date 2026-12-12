@@ -4,7 +4,7 @@ import {h} from './seguridad.js?v=15';
 import {sb,resultado} from './supabase.js?v=11';
 import {perfilVisible} from './usuario.js?v=80';
 import {centroCiudad} from './ubicacion.js?v=32';
-import {esAdmin} from './sesion.js?v=99';
+import {esAdmin} from './sesion.js?v=30.1.3-admin';
 
 const tabla='mimo_perritos_comunitarios',novedades='mimo_perritos_novedades',propuestas='mimo_perritos_propuestas';
 const DEMO={pais:'AR',provincia:'Córdoba',ciudad:'Marcos Juárez'};

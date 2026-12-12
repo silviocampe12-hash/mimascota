@@ -1,5 +1,5 @@
 import {selectorMusica,controlMusica,musicaDisponible,guardarMusica,detenerMusica} from './musica.js?v=86';
-import { esAdmin } from './sesion.js?v=30.1.2-text';
+import { esAdmin } from './sesion.js?v=30.1.3-admin';
 import { datosMascotaPublica,rpcPerfiles } from './perfiles-v17.js?v=47';
 import {audienciaPredeterminada,opcionesAudiencia,audienciaValida} from './audiencia-publicaciones.js?v=52';
 import { almacen,cuentaAlmacen } from './almacenamiento.js?v=15';
@@ -11,7 +11,7 @@ import { POSTS } from './datos.js';
 import { avatar, huella, nuevoId } from './mascotas.js?v=80';
 import { perfilVisible } from './usuario.js?v=80';
 import { miniaturaMascota } from './foto-mascota.js?v=48';
-import {leerFeedPerritos} from './perritos-comunitarios.js?v=99';
+import {leerFeedPerritos} from './perritos-comunitarios.js?v=30.1.3-admin';
 import { preferenciasComunidad } from './preferencias-comunidad.js?v=53';
 import { validarArchivo, guardarArchivo, leerArchivo, borrarArchivo } from './multimedia.js?v=15';
 const KEY='mimo_comunidad_v1';
@@ -151,7 +151,7 @@ export function crearComunidad(render){
       adjuntos.replaceChildren(...files.map(file=>{
         const u=URL.createObjectURL(file);urls.add(u);previewUrls.add(u);
         const preview=file.type.startsWith('image/')?h('img',{src:u,alt:'Foto seleccionada'}):h('video',{src:u,controls:true,playsinline:true,preload:'metadata'});
-        return h('div',{class:'social-adjunto'},preview,h('span',{},file.name),btn(file.type.startsWith('video/')?'✨ Editar video':'✨ Editar foto',intentar(async()=>{const {editarMedio}=await import('./editor-multimedia.js?v=30.1.2-text');const nuevo=await editarMedio(file);if(!nuevo||!adjuntos.isConnected||!files.includes(file))return;const siguiente=files.map(x=>x===file?nuevo:x);detectarFormato(siguiente);files=siguiente;mostrarAdjuntos();})),btn('Quitar',()=>{files=files.filter(x=>x!==file);mostrarAdjuntos();}));
+        return h('div',{class:'social-adjunto'},preview,h('span',{},file.name),btn(file.type.startsWith('video/')?'✨ Editar video':'✨ Editar foto',intentar(async()=>{const {editarMedio}=await import('./editor-multimedia.js?v=30.1.3-admin');const nuevo=await editarMedio(file);if(!nuevo||!adjuntos.isConnected||!files.includes(file))return;const siguiente=files.map(x=>x===file?nuevo:x);detectarFormato(siguiente);files=siguiente;mostrarAdjuntos();})),btn('Quitar',()=>{files=files.filter(x=>x!==file);mostrarAdjuntos();}));
       }));
     }
     // Dos entradas nativas de cámara y una de galería. El navegador decide qué interfaz abrir.
