@@ -1,5 +1,5 @@
 import {selectorMusica,controlMusica,musicaDisponible,guardarMusica,detenerMusica} from './musica.js?v=86';
-import { esAdmin } from './sesion.js?v=99';
+import { esAdmin } from './sesion.js?v=30.1.1-media';
 import { datosMascotaPublica,rpcPerfiles } from './perfiles-v17.js?v=47';
 import {audienciaPredeterminada,opcionesAudiencia,audienciaValida} from './audiencia-publicaciones.js?v=52';
 import { almacen,cuentaAlmacen } from './almacenamiento.js?v=15';
@@ -151,7 +151,7 @@ export function crearComunidad(render){
       adjuntos.replaceChildren(...files.map(file=>{
         const u=URL.createObjectURL(file);urls.add(u);previewUrls.add(u);
         const preview=file.type.startsWith('image/')?h('img',{src:u,alt:'Foto seleccionada'}):h('video',{src:u,controls:true,playsinline:true,preload:'metadata'});
-        return h('div',{class:'social-adjunto'},preview,h('span',{},file.name),btn('Editar',intentar(async()=>{const {editarMedio}=await import('./editor-multimedia.js?v=1');const nuevo=await editarMedio(file);if(!nuevo||!adjuntos.isConnected||!files.includes(file))return;const siguiente=files.map(x=>x===file?nuevo:x);detectarFormato(siguiente);files=siguiente;mostrarAdjuntos();})),btn('Quitar',()=>{files=files.filter(x=>x!==file);mostrarAdjuntos();}));
+        return h('div',{class:'social-adjunto'},preview,h('span',{},file.name),btn(file.type.startsWith('video/')?'✨ Editar video':'✨ Editar foto',intentar(async()=>{const {editarMedio}=await import('./editor-multimedia.js?v=30.1.1-media');const nuevo=await editarMedio(file);if(!nuevo||!adjuntos.isConnected||!files.includes(file))return;const siguiente=files.map(x=>x===file?nuevo:x);detectarFormato(siguiente);files=siguiente;mostrarAdjuntos();})),btn('Quitar',()=>{files=files.filter(x=>x!==file);mostrarAdjuntos();}));
       }));
     }
     // Dos entradas nativas de cámara y una de galería. El navegador decide qué interfaz abrir.
@@ -191,7 +191,7 @@ export function crearComunidad(render){
         if(!p||p.remote){await guardarPublicacionNube(post);if(seleccionMusical||p?.musica){try{await guardarMusica(post.id,seleccionMusical);}catch(e){alert('La publicación quedó guardada, pero no se pudo guardar su música. Podés volver a intentarlo desde sus opciones. '+e.message);}}}else{cambiar('posts',cargarComunidad().posts.map(x=>x.id===p.id?post:x));}persistido=true;detenerMusica();editId=null;compositorAbierto=false;filtro={seguidos:'Todos',tipo:'Todos'};q='';location.hash=audiencia==='solo_yo'||!preferenciasComunidad().mostrar?'mascota/'+encodeURIComponent(m.id):'social';
       }catch(err){// No borrar adjuntos de nube ante una respuesta de guardado ambigua.
         throw err;}finally{b.disabled=false;}
-    })},h('div',{class:'social-compositor'},textoInput,p?null:boton),p?null:menu,galeria,camara,grabar,adjuntos,
+    })},h('div',{class:'social-compositor'},textoInput,p?null:boton),p?null:menu,galeria,camara,grabar,p?null:nota('Añadí una foto o video y tocá Editar para usar filtros, stickers y emojis.'),adjuntos,
       p&&p.media.length?nota('Podés editar el texto y las opciones. Los archivos adjuntos se conservan.'):null,
       musica.elemento,campoMascota,campoVisibilidad,
       fila(h('button',{type:'submit',class:'btn'},p?'Guardar cambios':'Publicar'),btn('Cancelar',()=>{editId=null;compositorAbierto=false;location.hash='social';})));

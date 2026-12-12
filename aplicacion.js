@@ -3,22 +3,22 @@ import {miEstablecimiento,revisionServicios,directorioServicios,turneroDirecto} 
 import {vistaAvisos} from './avisos-centro.js?v=80';
 import {directorioVeterinario} from './veterinarios.js?v=80';
 import {aparienciaVista} from './apariencia.js?v=89';
-import {configuracionVista} from './configuracion.js?v=30.1';
+import {configuracionVista} from './configuracion.js?v=30.1.1-media';
 // Mimo · router, estado y vistas
 import { h, limpiar, numero, leer, guardar } from './seguridad.js?v=15'
 import { PRODUCTOS } from './datos.js'
 import { crearVistaMascotas, limpiarMedios } from './perfiles.js?v=99'
 import { crearVistaGuardias } from './guardias.js?v=58'
 import { crearAyuda } from './ayuda.js?v=54'
-import { crearVistasRescate } from './rescate-vistas.js?v=99'
+import { crearVistasRescate } from './rescate-vistas.js?v=30.1.1-media'
 import { crearBiblioteca } from './biblioteca.js?v=15'
-import { crearComunidad } from './comunidad.js?v=99'
+import { crearComunidad } from './comunidad.js?v=30.1.1-media'
 import { vistaInicio, vistaPaseos } from './inicio.js?v=80'
 
 import { centroCiudad } from './ubicacion.js?v=32'
 import { crearPersona, mascotasReales, perfilVisible } from './usuario.js?v=80'
-import { accesoRuta, crearAdmin } from './admin.js?v=30.1-panel3'
-import { esAdmin, verificar, salir } from './sesion.js?v=99'
+import { accesoRuta, crearAdmin } from './admin.js?v=30.1.1-media'
+import { esAdmin, verificar, salir } from './sesion.js?v=30.1.1-media'
 import { crearEspeciales } from './perfiles-especiales.js?v=99'
 
 import { misTurnosVista,turneroPerfil } from './turnos.js?v=80'

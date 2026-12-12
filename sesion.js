@@ -53,7 +53,7 @@ window.addEventListener('pagehide',()=>{
  try{fijarPantallaInicio();}catch(e){console.warn('No se pudo preparar Inicio para la próxima apertura',e);}
 });
 
-async function entrar({nuevoIngreso=false}={}){if(cargando||arrancado||recovery)return;cargando=true;pantallaCarga();try{await verificar();iniciarCuenta();await prepararNube();await cargarPreferenciasComunidad().catch(e=>console.warn('Preferencias sociales no disponibles',e));sincronizarFotoPublica().catch(e=>console.warn('Miniatura pública no sincronizada',e));if(nuevoIngreso)fijarPantallaInicio();document.querySelector('.dock').hidden=false;await import('./aplicacion.js?v=30.1-fachada7');arrancado=true;}catch(e){pantallaAcceso('login','No se pudo verificar el acceso: '+e.message);}finally{cargando=false;}}
+async function entrar({nuevoIngreso=false}={}){if(cargando||arrancado||recovery)return;cargando=true;pantallaCarga();try{await verificar();iniciarCuenta();await prepararNube();await cargarPreferenciasComunidad().catch(e=>console.warn('Preferencias sociales no disponibles',e));sincronizarFotoPublica().catch(e=>console.warn('Miniatura pública no sincronizada',e));if(nuevoIngreso)fijarPantallaInicio();document.querySelector('.dock').hidden=false;await import('./aplicacion.js?v=30.1.1-media');arrancado=true;}catch(e){pantallaAcceso('login','No se pudo verificar el acceso: '+e.message);}finally{cargando=false;}}
 export async function iniciar(){
  pantallaCarga();
  if(!sb){pantallaAcceso('login','No se pudo cargar Supabase. Recargá la página.');return;}
